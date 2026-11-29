@@ -16,7 +16,9 @@ POLL_INTERVAL="${HORNERO_POLKIT_POLL_INTERVAL:-0.25}"
 
 shell_process_running() {
   if command -v pgrep >/dev/null 2>&1; then
-    pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1
+    local uid
+    uid="$(id -u)"
+    pgrep -u "$uid" -x qs >/dev/null 2>&1 || pgrep -u "$uid" -x quickshell >/dev/null 2>&1
     return $?
   fi
   return 1
@@ -45,7 +47,7 @@ while (( step < WAIT_STEPS )); do
   step=$((step + 1))
 done
 
-if shell_process_running || shell_ipc_ready; then
+if shell_process_running && shell_ipc_ready; then
   exit 0
 fi
 

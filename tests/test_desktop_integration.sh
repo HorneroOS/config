@@ -185,13 +185,15 @@ EOF
 chmod 755 "$POLKIT_TMP/bin/pgrep"
 cat > "$POLKIT_TMP/bin/qs" <<'EOF'
 #!/usr/bin/env bash
-[[ "${HORNERO_FAKE_QS_UP:-0}" == "1" ]]
+[[ "${HORNERO_FAKE_IPC_OK:-1}" == "1" && "${HORNERO_FAKE_QS_UP:-0}" == "1" ]]
 EOF
 chmod 755 "$POLKIT_TMP/bin/qs"
 
-# When Hornero Shell is running, fallback must NOT launch.
-PATH="$POLKIT_TMP/bin:$PATH" \
+# When Hornero Shell is running and exposes drawers IPC, fallback must NOT launch.
+env -u QS_CONFIG_PATH \
+  PATH="$POLKIT_TMP/bin:$PATH" \
   HORNERO_FAKE_QS_UP=1 \
+  HORNERO_FAKE_IPC_OK=1 \
   HORNERO_QS_BIN="$POLKIT_TMP/bin/qs" \
   HORNERO_POLKIT_FALLBACK_BIN="$POLKIT_TMP/bin/fake-polkit-agent" \
   HORNERO_POLKIT_WAIT_STEPS=1 \
@@ -201,9 +203,11 @@ PATH="$POLKIT_TMP/bin:$PATH" \
 [[ ! -e "$POLKIT_TMP/log1" ]] \
   || fail "hornero-polkit-fallback launched fallback while Hornero Shell was running"
 
-# When Hornero Shell is not running, fallback must launch.
-PATH="$POLKIT_TMP/bin:$PATH" \
+# When Hornero Shell is not running (or an unrelated qs lacks drawers IPC), fallback must launch.
+env -u QS_CONFIG_PATH \
+  PATH="$POLKIT_TMP/bin:$PATH" \
   HORNERO_FAKE_QS_UP=0 \
+  HORNERO_FAKE_IPC_OK=0 \
   HORNERO_QS_BIN="$POLKIT_TMP/bin/qs" \
   HORNERO_POLKIT_FALLBACK_BIN="$POLKIT_TMP/bin/fake-polkit-agent" \
   HORNERO_POLKIT_WAIT_STEPS=0 \
@@ -212,6 +216,19 @@ PATH="$POLKIT_TMP/bin:$PATH" \
   "$REPO_ROOT/bin/hornero-polkit-fallback"
 grep -qx 'fallback-ran' "$POLKIT_TMP/log2" \
   || fail "hornero-polkit-fallback did not launch fallback when Hornero Shell was absent"
+
+env -u QS_CONFIG_PATH \
+  PATH="$POLKIT_TMP/bin:$PATH" \
+  HORNERO_FAKE_QS_UP=1 \
+  HORNERO_FAKE_IPC_OK=0 \
+  HORNERO_QS_BIN="$POLKIT_TMP/bin/qs" \
+  HORNERO_POLKIT_FALLBACK_BIN="$POLKIT_TMP/bin/fake-polkit-agent" \
+  HORNERO_POLKIT_WAIT_STEPS=0 \
+  HORNERO_POLKIT_POLL_INTERVAL=0 \
+  HORNERO_POLKIT_LOG="$POLKIT_TMP/log3" \
+  "$REPO_ROOT/bin/hornero-polkit-fallback"
+grep -qx 'fallback-ran' "$POLKIT_TMP/log3" \
+  || fail "hornero-polkit-fallback suppressed fallback for unrelated qs without drawers IPC"
 pass "Hyprland and Niri prefer native Hornero Polkit agent with safe polkit-gnome fallback"
 
 # --- Native Hornero Clipboard integration (CopyQ retired) ---------------------
@@ -254,7 +271,8 @@ EOF
 chmod 755 "$CLIP_TMP/bin/horneroctl"
 
 # Native QS IPC succeeds -> calls `qs -c hornero ipc call clipboard toggle`.
-HORNERO_FAKE_CLIP_MODE=ok \
+env -u QS_CONFIG_PATH \
+  HORNERO_FAKE_CLIP_MODE=ok \
   HORNERO_QS_BIN="$CLIP_TMP/bin/qs" \
   HORNERO_CTL_BIN="$CLIP_TMP/bin/horneroctl" \
   HORNERO_CLIP_LOG="$CLIP_TMP/log_ok" \
@@ -264,7 +282,8 @@ grep -qx -- '-c hornero ipc call clipboard toggle' "$CLIP_TMP/log_ok" \
 
 # Missing target or stopped shell -> falls back to `horneroctl capture clipboard`.
 for mode in missing-target down; do
-  HORNERO_FAKE_CLIP_MODE="$mode" \
+  env -u QS_CONFIG_PATH \
+    HORNERO_FAKE_CLIP_MODE="$mode" \
     HORNERO_QS_BIN="$CLIP_TMP/bin/qs" \
     HORNERO_CTL_BIN="$CLIP_TMP/bin/horneroctl" \
     HORNERO_CLIP_LOG="$CLIP_TMP/log_$mode" \
