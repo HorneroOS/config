@@ -127,7 +127,11 @@ seed_file "$XDG_SYS/git/config" "$DEST/.config/git/config"
 # when absent and when the packaged flagship wallpaper raster exists, so
 # existing accounts keep their chosen wallpaper and dry-run stays safe.
 default_wallpaper="$SHARE/wallpapers/hornero-signal-night/hornero-signal-night-01.png"
-wallpaper_pointer="$DEST/.local/state/hornero/wallpaper/path"
+state_home="$DEST/.local/state"
+if [[ $DEST == "${HOME}" ]]; then
+  state_home="${XDG_STATE_HOME:-$DEST/.local/state}"
+fi
+wallpaper_pointer="$state_home/hornero/wallpaper/path"
 if [[ -f $default_wallpaper ]]; then
   if [[ -e $wallpaper_pointer || -L $wallpaper_pointer ]]; then
     skipped=$((skipped + 1))

@@ -110,9 +110,9 @@ input {
     // automatically.
     position x=1280 y=0
 
-    // Enable adaptive sync (VRR) only when a fullscreen window or matching rule
-    // requests it, avoiding desktop flicker while keeping games tear-free
-    // (mirrors Hyprland's misc.vrr = 2).
+    // Enable adaptive sync (VRR) only when a window matching a rule with
+    // variable-refresh-rate=true is open, avoiding desktop flicker while
+    // keeping games tear-free (mirrors Hyprland's misc.vrr = 2).
     // variable-refresh-rate on-demand=true
 }
 

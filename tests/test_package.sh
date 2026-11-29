@@ -191,8 +191,8 @@ cmp -s "$REPO_ROOT/system/systemd-preset/90-hornero-workstation.preset" \
   && pass "workstation systemd preset at /usr/lib/systemd/system-preset" \
   || fail "workstation systemd preset missing/different"
 [[ -f "$ROOT/usr/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png" ]] \
-  && grep -qx "/usr/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png" \
-    "$ROOT/etc/skel/.local/state/hornero/wallpaper/path" \
+  && [[ -f "$ROOT/etc/skel/.local/state/hornero/wallpaper/path" ]] \
+  && [[ "$(cat "$ROOT/etc/skel/.local/state/hornero/wallpaper/path")" == "/usr/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png" ]] \
   && pass "skel Signal Night wallpaper pointer seeded and target raster shipped" \
   || fail "skel Signal Night wallpaper pointer missing/wrong"
 [[ ! -e "$ROOT/etc/bluetooth/main.conf" && ! -e "$ROOT/etc/xdg/wireplumber" ]] \
