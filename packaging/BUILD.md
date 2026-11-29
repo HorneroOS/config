@@ -52,7 +52,6 @@ pacman metadata dotfiles `.PKGINFO`/`.BUILDINFO`/`.MTREE`).
 /etc/skel/.config/btop/btop.conf
 /etc/skel/.config/cava/config
 /etc/skel/.config/cava/themes/Hornero Dynamic
-/etc/xdg/copyq/copyq.conf
 /etc/xdg/fastfetch/config.jsonc
 /etc/xdg/fontconfig/fonts.conf
 /etc/xdg/git/config
@@ -67,6 +66,8 @@ pacman metadata dotfiles `.PKGINFO`/`.BUILDINFO`/`.MTREE`).
 /etc/xdg/kitty/kitty.conf
 /etc/xdg/Thunar/accels.scm
 /etc/xdg/Thunar/renamerc
+/usr/bin/hornero-clipboard (755)
+/usr/bin/hornero-polkit-fallback (755)
 /usr/share/hornero/HORNERO_PROFILE
 /usr/share/hornero/bin/hornero-appearance (755)
 /usr/share/hornero/bin/hornero-gtk-theme (755)

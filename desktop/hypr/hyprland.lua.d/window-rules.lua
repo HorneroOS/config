@@ -59,15 +59,6 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	name = "copyq-float",
-	match = { class = ".*copyq.*" },
-	float = true,
-	center = true,
-	size = "35% 50%",
-	stay_focused = true,
-})
-
-hl.window_rule({
 	name = "auto-cpufreq-float",
 	match = { class = ".*auto-cpufreq.*" },
 	float = true,

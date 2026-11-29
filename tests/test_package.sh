@@ -168,6 +168,18 @@ for cli in "$STAGE"/.local/bin/hornero-*; do
     || fail "bin adapter $(basename "$cli") differs"
 done
 pass "bin adapters"
+for wrapper in hornero-clipboard hornero-polkit-fallback; do
+  [[ -x "$ROOT/usr/bin/$wrapper" ]] \
+    && cmp -s "$REPO_ROOT/bin/$wrapper" "$ROOT/usr/bin/$wrapper" \
+    && pass "session wrapper /usr/bin/$wrapper shipped executable" \
+    || fail "session wrapper /usr/bin/$wrapper missing or differs"
+done
+[[ ! -e "$ROOT/etc/xdg/copyq" ]] \
+  && pass "retired /etc/xdg/copyq is absent" \
+  || fail "retired /etc/xdg/copyq shipped"
+grep -q '^depends=.*polkit-gnome' "$PKGDIR/PKGBUILD" \
+  && fail "polkit-gnome must be optional fallback, not a hard dependency" \
+  || pass "polkit-gnome is not a hard dependency"
 cmp -s "$REPO_ROOT/desktop/bluetooth/main.conf" "$ROOT/usr/share/hornero/bluetooth/main.conf" \
   && pass "BlueZ factory template under /usr/share/hornero/bluetooth" \
   || fail "BlueZ factory template missing/different"
@@ -225,9 +237,9 @@ rm -rf "$STAGE"
 # /usr/share, and the pacman metadata dotfiles. Anything else fails.
 if find "$ROOT" -path "$ROOT/.BUILDINFO" -prune -o -path "$ROOT/.PKGINFO" -prune \
     -o -path "$ROOT/.MTREE" -prune -o -path "$ROOT/.INSTALL" -prune -o -print \
-    | grep -vE "^$ROOT/(etc/xdg|etc/systemd|etc/niri|etc/alacritty|etc/skel|etc/wireplumber|usr/share|usr/lib/systemd/system-preset|usr/lib/systemd|usr/lib)(/|$)" | grep -vE "^$ROOT/(etc|usr)$" \
+    | grep -vE "^$ROOT/(etc/xdg|etc/systemd|etc/niri|etc/alacritty|etc/skel|etc/wireplumber|usr/bin|usr/share|usr/lib/systemd/system-preset|usr/lib/systemd|usr/lib)(/|$)" | grep -vE "^$ROOT/(etc|usr)$" \
     | grep -vE "^$ROOT$" | grep -q .; then
-  fail "files outside documented prefixes (incl. /etc/wireplumber, system-preset)"
+  fail "files outside documented prefixes (incl. /etc/wireplumber, /usr/bin, system-preset)"
 else
   pass "install prefixes"
 fi
@@ -240,6 +252,8 @@ fi
 [[ -x "$ROOT/usr/share/hornero/bin/hornero-gtk-theme" ]] \
   && [[ -x "$ROOT/usr/share/hornero/bin/hornero-snappy-switcher" ]] \
   && [[ -x "$ROOT/usr/share/hornero/bin/hornero-flathub-ensure" ]] \
+  && [[ -x "$ROOT/usr/bin/hornero-clipboard" ]] \
+  && [[ -x "$ROOT/usr/bin/hornero-polkit-fallback" ]] \
   && pass "executables preserved" || fail "executables preserved"
 
 # --- installed tree carries no identity or secrets ------------------------------

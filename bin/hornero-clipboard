@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# hornero-clipboard - open Hornero Shell's native clipboard history, with
+# clean fallback to `horneroctl capture clipboard` when Quickshell is down.
+set -euo pipefail
+
+if [[ ${1:-} == "-h" || ${1:-} == "--help" ]]; then
+  printf 'Usage: hornero-clipboard\n'
+  exit 0
+fi
+
+QS_BIN="${HORNERO_QS_BIN:-qs}"
+HORNEROCTL_BIN="${HORNERO_CTL_BIN:-horneroctl}"
+
+try_qs_ipc() {
+  local out rc
+  set +e
+  out="$("$QS_BIN" "$@" ipc call clipboard toggle 2>&1)"
+  rc=$?
+  set -e
+  if [[ $rc -eq 0 ]] && [[ $out != *"Target not found"* ]] && [[ $out != *"Function not found"* ]] && [[ $out != *"No running instances"* ]]; then
+    return 0
+  fi
+  return 1
+}
+
+if command -v "$QS_BIN" >/dev/null 2>&1; then
+  # 1. Explicit QS_CONFIG_PATH (if set by caller/environment).
+  if [[ -n ${QS_CONFIG_PATH:-} ]] && try_qs_ipc; then
+    exit 0
+  fi
+  # 2. Named Hornero Shell configuration (`qs -c hornero`).
+  if try_qs_ipc -c hornero; then
+    exit 0
+  fi
+  # 3. Default Quickshell configuration (`qs` without -c).
+  if [[ -z ${QS_CONFIG_PATH:-} ]] && try_qs_ipc; then
+    exit 0
+  fi
+fi
+
+if command -v "$HORNEROCTL_BIN" >/dev/null 2>&1; then
+  exec "$HORNEROCTL_BIN" capture clipboard
+fi
+
+echo "hornero-clipboard: neither Quickshell clipboard IPC nor horneroctl is available" >&2
+exit 1

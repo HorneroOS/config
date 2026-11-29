@@ -113,10 +113,9 @@ for line_no, line in enumerate(ghostty_theme.read_text().splitlines(), 1):
     if stripped.startswith("palette = "): palette_entries += 1
 if palette_entries != 16: err(f"{ghostty_theme}: expected 16 palette entries, got {palette_entries}")
 
-# INI with sections: gtk settings, thunar renamerc, copyq, xdg-desktop-portal, systemd unit, desktop entries
+# INI with sections: gtk settings, thunar renamerc, xdg-desktop-portal, systemd unit, desktop entries
 for f in (root/"desktop"/"gtk"/"settings.ini",
-          root/"desktop"/"thunar"/"renamerc",
-          root/"desktop"/"copyq"/"copyq.conf"):
+          root/"desktop"/"thunar"/"renamerc"):
     try:
         cp = configparser.ConfigParser(strict=True)
         cp.read_string(f.read_text())

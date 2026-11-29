@@ -120,10 +120,6 @@ target = "{config}/cava"
 source = "desktop/thunar"
 target = "{config}/Thunar"
 
-[modules.copyq]
-source = "desktop/copyq/copyq.conf"
-target = "{config}/copyq/copyq.conf"
-
 [modules.xdg-defaults]
 source = "desktop/xdg"
 target = "{config}"

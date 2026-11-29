@@ -22,8 +22,8 @@ hl.bind("SUPER + Return", hl.dsp.exec_cmd("exo-open --launch TerminalEmulator"))
 hl.bind("SUPER + T", hl.dsp.exec_cmd("exo-open --launch TerminalEmulator"))
 -- Application launcher
 hl.bind("CTRL + Space", hl.dsp.exec_cmd("horneroctl apps launch"))
--- Clipboard manager
-hl.bind("SUPER + V", hl.dsp.exec_cmd("horneroctl capture clipboard"))
+-- Clipboard manager (native Hornero Clipboard, fallback to horneroctl)
+hl.bind("SUPER + V", hl.dsp.exec_cmd("hornero-clipboard"))
 -- File manager (GUI)
 hl.bind("SUPER + F", hl.dsp.exec_cmd("exo-open --launch FileManager"))
 -- File manager (terminal — yazi)

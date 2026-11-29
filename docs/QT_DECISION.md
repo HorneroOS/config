@@ -4,10 +4,10 @@
 
 Evidence from this repo (inspected, not assumed):
 
-- `desktop/copyq/copyq.conf` + `packaging/PKGBUILD` (`copyq: clipboard
-  defaults`) — **CopyQ is the one shipped Qt app.** Verified on the
-  reference host: `copyq 16.0.0` links `libQt6Widgets`/`libQt6Gui`
-  (Qt6 Widgets), so it honors `QT_QPA_PLATFORMTHEME`.
+- `desktop/copyq/copyq.conf` + `packaging/PKGBUILD` (`copyq` optdep) — **CopyQ
+  was previously shipped as the default Qt6 Widgets app** (`copyq 16.0.0`
+  links `libQt6Widgets`/`libQt6Gui`), and has since been retired in favor of
+  native Hornero Clipboard in `HorneroOS/shell` (wired via `bin/hornero-clipboard`).
 - `desktop/hypr/hyprland.lua.d/window-rules.lua` names `dolphin`, `vlc`,
   and `lxqt-config` classes — compatibility float/opacity rules only.
   Neither app ships config or a packaging dependency here; they are
@@ -17,11 +17,11 @@ Evidence from this repo (inspected, not assumed):
   Widgets platform theme. It is owned by `HorneroOS/shell`,
   not this repo.
 - Everything else curated here (Thunar, pavucontrol references,
-  polkit-gnome agent, nm/blueman applets) is GTK.
+  optional `polkit-gnome` fallback agent, nm/blueman applets) is GTK.
 
-So the Qt surface that this repo must theme is exactly: **Qt6 Widgets
-apps, in practice CopyQ**, running inside a Hyprland session with no
-Plasma/KDE component.
+So the Qt surface that this repo must theme is **user-installed Qt5/Qt6
+Widgets and KDE Frameworks apps** (such as Dolphin, Kate, Okular, VLC),
+running inside a Hyprland or Niri session with no Plasma/KDE component.
 
 ## Decision: keep `qt6ct`, defer Kvantum, no native palette
 

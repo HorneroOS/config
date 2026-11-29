@@ -67,7 +67,7 @@ previews, or Hyprland window geometry picker. See
 [`docs/COMPOSITORS.md`](https://github.com/HorneroOS/shell/blob/main/docs/COMPOSITORS.md).
 
 Curated from generic dotfiles material: Hyprland, Niri, Kitty, Alacritty,
-Ghostty, GTK 2/3, Qt6ct, fontconfig, fastfetch, btop, cava, Thunar, CopyQ,
+Ghostty, GTK 2/3, Qt6ct, fontconfig, fastfetch, btop, cava, Thunar,
 handlr, git-minus-identity, 21 Hornero Signal theme packs (schema v2: the
 Signal Night/Day/High Contrast flagships, ten Hornero Originals and eight
 community ports), `lib/hornero`
@@ -85,7 +85,8 @@ In Signal mode, wallpapers do not recolour the UI; opt-in wallpaper-derived
 recolouring is provided by Hornero Chromatic (RFC 0002) via first-party
 templates under `share/hornero/chromatic/templates/`. Factory default: Hornero Signal Night in
 the Cockpit layout, set in IBM Plex (`ttf-ibm-plex`, a hard package
-dependency alongside `bash`, `git`, `polkit-gnome` and `python`).
+dependency alongside `bash`, `git`, and `python`; `polkit-gnome` ships as an
+optional fallback when Hornero Shell is not running).
 Optional non-terminal palette integrations are recorded
 in `profiles/factory.json` and validated against their packaged configuration
 and renderer outputs.
