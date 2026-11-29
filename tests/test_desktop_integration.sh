@@ -151,17 +151,147 @@ grep -qx 'TerminalEmulator=kitty' "$TMP_HOME/.config/xfce4/helpers.rc" \
   || fail "Exo default terminal is missing from the materialized Hornero profile"
 pass "Niri, Hyprland and Thunar use the package-owned default terminal"
 
-# Both compositors must start a polkit authentication agent (hornero#366):
-# without a registered session agent every pkexec flow fails with
-# "No session for cookie". The polkit-gnome package itself comes from the
-# edition catalogue desktop set; these lines are the config-side contract.
-grep -Fq '/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1' \
+# Both compositors must prefer Hornero Shell's native Polkit agent
+# (Quickshell.Services.Polkit) via hornero-polkit-fallback, falling back to
+# polkit-gnome only when Hornero Shell is absent so pkexec never fails with
+# "No session for cookie" (hornero#366) while native Signal PolkitDialog wins.
+grep -Fq 'hl.exec_cmd("hornero-polkit-fallback")' \
   "$TMP_HOME/.config/hypr/hyprland.lua.d/autostart.lua" \
-  || fail "Hyprland autostart does not start the polkit agent"
-grep -Fq 'spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"' \
+  || fail "Hyprland autostart does not launch hornero-polkit-fallback"
+if grep -Fq 'polkit-gnome-authentication-agent-1' \
+    "$TMP_HOME/.config/hypr/hyprland.lua.d/autostart.lua"; then
+  fail "Hyprland autostart still unconditionally launches polkit-gnome"
+fi
+grep -Fq 'spawn-at-startup "hornero-polkit-fallback"' \
   "$TMP_HOME/.config/niri/config.kdl" \
-  || fail "Niri config does not spawn the polkit agent at startup"
-pass "Hyprland and Niri both start the polkit authentication agent"
+  || fail "Niri config does not spawn hornero-polkit-fallback at startup"
+if grep -Fq 'polkit-gnome-authentication-agent-1' \
+    "$TMP_HOME/.config/niri/config.kdl"; then
+  fail "Niri config still unconditionally launches polkit-gnome"
+fi
+
+# Exercise hornero-polkit-fallback behavior hermetically (no sleep).
+POLKIT_TMP="$TMP_HOME/polkit-probe"
+mkdir -p "$POLKIT_TMP/bin"
+cat > "$POLKIT_TMP/bin/fake-polkit-agent" <<'EOF'
+#!/usr/bin/env bash
+printf 'fallback-ran\n' > "${HORNERO_POLKIT_LOG:?}"
+EOF
+chmod 755 "$POLKIT_TMP/bin/fake-polkit-agent"
+cat > "$POLKIT_TMP/bin/pgrep" <<'EOF'
+#!/usr/bin/env bash
+[[ "${HORNERO_FAKE_QS_UP:-0}" == "1" ]]
+EOF
+chmod 755 "$POLKIT_TMP/bin/pgrep"
+cat > "$POLKIT_TMP/bin/qs" <<'EOF'
+#!/usr/bin/env bash
+[[ "${HORNERO_FAKE_IPC_OK:-1}" == "1" && "${HORNERO_FAKE_QS_UP:-0}" == "1" ]]
+EOF
+chmod 755 "$POLKIT_TMP/bin/qs"
+
+# When Hornero Shell is running and exposes drawers IPC, fallback must NOT launch.
+env -u QS_CONFIG_PATH \
+  PATH="$POLKIT_TMP/bin:$PATH" \
+  HORNERO_FAKE_QS_UP=1 \
+  HORNERO_FAKE_IPC_OK=1 \
+  HORNERO_QS_BIN="$POLKIT_TMP/bin/qs" \
+  HORNERO_POLKIT_FALLBACK_BIN="$POLKIT_TMP/bin/fake-polkit-agent" \
+  HORNERO_POLKIT_WAIT_STEPS=1 \
+  HORNERO_POLKIT_POLL_INTERVAL=0 \
+  HORNERO_POLKIT_LOG="$POLKIT_TMP/log1" \
+  "$REPO_ROOT/bin/hornero-polkit-fallback"
+[[ ! -e "$POLKIT_TMP/log1" ]] \
+  || fail "hornero-polkit-fallback launched fallback while Hornero Shell was running"
+
+# When Hornero Shell is not running (or an unrelated qs lacks drawers IPC), fallback must launch.
+env -u QS_CONFIG_PATH \
+  PATH="$POLKIT_TMP/bin:$PATH" \
+  HORNERO_FAKE_QS_UP=0 \
+  HORNERO_FAKE_IPC_OK=0 \
+  HORNERO_QS_BIN="$POLKIT_TMP/bin/qs" \
+  HORNERO_POLKIT_FALLBACK_BIN="$POLKIT_TMP/bin/fake-polkit-agent" \
+  HORNERO_POLKIT_WAIT_STEPS=0 \
+  HORNERO_POLKIT_POLL_INTERVAL=0 \
+  HORNERO_POLKIT_LOG="$POLKIT_TMP/log2" \
+  "$REPO_ROOT/bin/hornero-polkit-fallback"
+grep -qx 'fallback-ran' "$POLKIT_TMP/log2" \
+  || fail "hornero-polkit-fallback did not launch fallback when Hornero Shell was absent"
+
+env -u QS_CONFIG_PATH \
+  PATH="$POLKIT_TMP/bin:$PATH" \
+  HORNERO_FAKE_QS_UP=1 \
+  HORNERO_FAKE_IPC_OK=0 \
+  HORNERO_QS_BIN="$POLKIT_TMP/bin/qs" \
+  HORNERO_POLKIT_FALLBACK_BIN="$POLKIT_TMP/bin/fake-polkit-agent" \
+  HORNERO_POLKIT_WAIT_STEPS=0 \
+  HORNERO_POLKIT_POLL_INTERVAL=0 \
+  HORNERO_POLKIT_LOG="$POLKIT_TMP/log3" \
+  "$REPO_ROOT/bin/hornero-polkit-fallback"
+grep -qx 'fallback-ran' "$POLKIT_TMP/log3" \
+  || fail "hornero-polkit-fallback suppressed fallback for unrelated qs without drawers IPC"
+pass "Hyprland and Niri prefer native Hornero Polkit agent with safe polkit-gnome fallback"
+
+# --- Native Hornero Clipboard integration (CopyQ retired) ---------------------
+[[ ! -e "$REPO_ROOT/desktop/copyq" ]] \
+  || fail "retired desktop/copyq still exists"
+if grep -Fq 'copyq-float' "$TMP_HOME/.config/hypr/hyprland.lua.d/window-rules.lua"; then
+  fail "retired copyq-float window rule still present"
+fi
+grep -Fq 'hl.bind("SUPER + V", hl.dsp.exec_cmd("hornero-clipboard"))' \
+  "$TMP_HOME/.config/hypr/hyprland.lua.d/keybindings.lua" \
+  || fail "Hyprland SUPER + V is not wired to hornero-clipboard"
+grep -Fq 'Mod+V hotkey-overlay-title="Open Clipboard History" { spawn "hornero-clipboard"; }' \
+  "$TMP_HOME/.config/niri/config.kdl" \
+  || fail "Niri Mod+V is not wired to hornero-clipboard"
+
+CLIP_TMP="$TMP_HOME/clip-probe"
+mkdir -p "$CLIP_TMP/bin"
+cat > "$CLIP_TMP/bin/qs" <<'EOF'
+#!/usr/bin/env bash
+case "${HORNERO_FAKE_CLIP_MODE:-ok}" in
+  ok)
+    printf '%s\n' "$*" > "${HORNERO_CLIP_LOG:?}"
+    exit 0
+    ;;
+  missing-target)
+    printf 'Target not found.\n'
+    exit 0
+    ;;
+  down)
+    printf 'No running instances\n' >&2
+    exit 255
+    ;;
+esac
+EOF
+chmod 755 "$CLIP_TMP/bin/qs"
+cat > "$CLIP_TMP/bin/horneroctl" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "horneroctl $*" > "${HORNERO_CLIP_LOG:?}"
+EOF
+chmod 755 "$CLIP_TMP/bin/horneroctl"
+
+# Native QS IPC succeeds -> calls `qs -c hornero ipc call clipboard toggle`.
+env -u QS_CONFIG_PATH \
+  HORNERO_FAKE_CLIP_MODE=ok \
+  HORNERO_QS_BIN="$CLIP_TMP/bin/qs" \
+  HORNERO_CTL_BIN="$CLIP_TMP/bin/horneroctl" \
+  HORNERO_CLIP_LOG="$CLIP_TMP/log_ok" \
+  "$REPO_ROOT/bin/hornero-clipboard"
+grep -qx -- '-c hornero ipc call clipboard toggle' "$CLIP_TMP/log_ok" \
+  || fail "hornero-clipboard did not invoke qs -c hornero ipc call clipboard toggle"
+
+# Missing target or stopped shell -> falls back to `horneroctl capture clipboard`.
+for mode in missing-target down; do
+  env -u QS_CONFIG_PATH \
+    HORNERO_FAKE_CLIP_MODE="$mode" \
+    HORNERO_QS_BIN="$CLIP_TMP/bin/qs" \
+    HORNERO_CTL_BIN="$CLIP_TMP/bin/horneroctl" \
+    HORNERO_CLIP_LOG="$CLIP_TMP/log_$mode" \
+    "$REPO_ROOT/bin/hornero-clipboard"
+  grep -qx -- 'horneroctl capture clipboard' "$CLIP_TMP/log_$mode" \
+    || fail "hornero-clipboard did not fall back to horneroctl on mode=$mode"
+done
+pass "SUPER+V / Mod+V wire to native Hornero Clipboard with clean horneroctl fallback"
 
 # Optional terminal configs use their native lookup paths and all share the
 # same dynamic Hornero palette output. Kitty remains Exo's default terminal.

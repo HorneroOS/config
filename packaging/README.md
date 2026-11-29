@@ -46,7 +46,8 @@ the `thunar` package on Arch. The curated custom actions stay available in the
 user config managed by `~/.dotfiles` at `~/.config/Thunar/uca.xml`.
 
 Only `/etc/xdg`, `/etc/skel`, `/etc/systemd/user`, `/etc/niri`, `/etc/wireplumber`, `/usr/lib/systemd/system-preset`,
-`/etc/alacritty`, `/usr/share/btop/themes`, `/usr/share/ghostty/themes`,
+`/etc/alacritty`, `/usr/bin` (session-invoked helpers `hornero-clipboard` and `hornero-polkit-fallback`),
+`/usr/share/btop/themes`, `/usr/share/ghostty/themes`,
 `/usr/share/hornero`, and `/usr/share/themes` (plus the standard license dir)
 are written.
 

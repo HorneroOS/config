@@ -71,9 +71,9 @@ PY
 echo "TEST-PASS: every global combo has exactly one bind"
 
 rules=$(grep -c 'hl\.window_rule' "$HYPR/hyprland.lua.d/window-rules.lua")
-# 44 frozen from the retired tree + ghostty-opacity (all supported terminals).
-[[ "$rules" -eq 45 ]] || fail "window-rule parity: expected 45, got $rules"
-echo "TEST-PASS: window-rule parity 45/45"
+# 44 frozen from the retired tree + ghostty-opacity - copyq-float (retired).
+[[ "$rules" -eq 44 ]] || fail "window-rule parity: expected 44, got $rules"
+echo "TEST-PASS: window-rule parity 44/44"
 
 execs=$(grep -c 'hl\.exec_cmd' "$HYPR/hyprland.lua.d/autostart.lua")
 # 20 frozen from the retired tree + hornero-gtk-theme ensure (first-session

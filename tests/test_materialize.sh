@@ -82,7 +82,9 @@ check ".config/btop/themes/Hornero Dynamic.theme"
 check ".config/cava/config"
 check ".config/cava/themes/Hornero Dynamic"
 check ".config/Thunar/uca.xml"
-check ".config/copyq/copyq.conf"
+[[ ! -e "$TMP_HOME/.config/copyq/copyq.conf" ]] \
+  && echo "TEST-PASS: retired copyq.conf not materialized" \
+  || { echo "TEST-FAIL: retired copyq.conf was materialized" >&2; exit 1; }
 check ".config/handlr/handlr.toml"
 check ".config/git/config"
 check ".config/git/ignore"
@@ -91,8 +93,10 @@ check ".local/lib/hornero/wallpaper-resolver.sh"
 check ".local/bin/hornero-gtk-theme"
 check ".local/bin/hornero-hyprlock-theme"
 check ".local/bin/hornero-appearance"
-# hornero-launcher, hornero-power-menu, hornero-clipboard are gone: launcher,
-# session drawer and clipboard history are horneroctl verbs now.
+# hornero-launcher and hornero-power-menu are horneroctl/shell verbs;
+# hornero-clipboard and hornero-polkit-fallback wrap native shell/fallback paths.
+check ".local/bin/hornero-clipboard"
+check ".local/bin/hornero-polkit-fallback"
 check ".local/bin/hornero-night-mode"
 check ".local/bin/hornero-wallpaper-set"
 check ".local/bin/hornero-wallpaper-current"
@@ -209,6 +213,8 @@ echo "TEST-PASS: no identity in installed git config"
 # executables survived with +x
 for f in "$TMP_HOME/.local/bin/hornero-gtk-theme" "$TMP_HOME/.local/bin/hornero-hyprlock-theme" \
          "$TMP_HOME/.local/bin/hornero-appearance" \
+         "$TMP_HOME/.local/bin/hornero-clipboard" \
+         "$TMP_HOME/.local/bin/hornero-polkit-fallback" \
          "$TMP_HOME/.local/bin/hornero-night-mode" \
          "$TMP_HOME/.local/bin/hornero-flathub-ensure" \
          "$TMP_HOME/.local/bin/hornero-wallpaper-set" "$TMP_HOME/.local/bin/hornero-wallpaper-current"; do
@@ -256,7 +262,6 @@ printf '%s\n' '# user edit' >> "$TMP_HOME/.config/wireplumber/wireplumber.conf.d
 printf '%s\n' '-- user monitor edit' >> "$TMP_HOME/.config/hypr/hyprland.lua.d/monitors-user.lua"
 printf '%s\n' '// user niri edit' >> "$TMP_HOME/.config/niri/config.kdl"
 printf '%s\n' '# user kitty edit' >> "$TMP_HOME/.config/kitty/kitty.conf"
-printf '%s\n' '; user copyq edit' >> "$TMP_HOME/.config/copyq/copyq.conf"
 printf '%s\n' '{"verifiedOnly": true}' > "$TMP_HOME/.config/hornero/apps/policy.json"
 mkdir -p "$TMP_HOME/.local/state/hornero/wallpaper"
 printf '%s\n' '/tmp/user-custom-wallpaper.png' > "$TMP_HOME/.local/state/hornero/wallpaper/path"
@@ -271,7 +276,6 @@ for preserved in \
   ".config/hypr/hyprland.lua.d/monitors-user.lua:user monitor edit" \
   ".config/niri/config.kdl:user niri edit" \
   ".config/kitty/kitty.conf:user kitty edit" \
-  ".config/copyq/copyq.conf:user copyq edit" \
   ".config/hornero/apps/policy.json:verifiedOnly" \
   ".local/state/hornero/wallpaper/path:user-custom-wallpaper.png"; do
   rel="${preserved%%:*}"

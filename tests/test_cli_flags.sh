@@ -50,8 +50,8 @@ out="$(run_with_home "$T_HOME" "$REPO_ROOT/bin/hornero-gtk-theme" -q current 2>&
 pass "hornero-gtk-theme parses -q without which"
 
 # Long flag on another shared-parser consumer stays working too
-# (hornero-clipboard was removed: clipboard history is `horneroctl capture
-# clipboard`, so hornero-night-mode covers the second consumer here).
+# (hornero-clipboard is a minimal IPC/fallback wrapper without easyoptions,
+# so hornero-night-mode covers the second consumer here).
 out="$(run_with_home "$T_HOME" "$REPO_ROOT/bin/hornero-night-mode" --help 2>&1)" \
   || fail "hornero-night-mode --help exits nonzero without which: $out"
 pass "hornero-night-mode parses --help without which"
