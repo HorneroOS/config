@@ -1,0 +1,7 @@
+# HorneroOS workstation systemd presets (systemd-oomd for app-models and
+# app-agents slices, package cache trim, and SSD TRIM). Applied via
+# `systemctl preset` on first install; admin policy files under
+# /etc/systemd/system-preset/ override this file.
+enable systemd-oomd.service
+enable paccache.timer
+enable fstrim.timer

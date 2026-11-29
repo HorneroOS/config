@@ -17,6 +17,54 @@
           "target": ".config/obs-studio/basic/profiles/Hornero Studio/basic.ini"
         }
       ]
+    },
+    {
+      "id": "obs-studio-recording-vaapi-1080p60",
+      "app": "obs-studio",
+      "version": 1,
+      "title": "OBS Studio 1080p60 VAAPI recording",
+      "description": "1080p60 canvas/output with MKV recording using hardware VAAPI (AMD/Intel). No stream key, no account data, no hardcoded bitrate.",
+      "source": "HorneroOS/config (original template)",
+      "license": "MIT",
+      "strategy": "create-if-absent",
+      "files": [
+        {
+          "template": "obs-studio/vaapi-1080p60.ini",
+          "target": ".config/obs-studio/basic/profiles/Hornero Studio VAAPI/basic.ini"
+        }
+      ]
+    },
+    {
+      "id": "obs-studio-recording-nvenc-1080p60",
+      "app": "obs-studio",
+      "version": 1,
+      "title": "OBS Studio 1080p60 NVENC recording",
+      "description": "1080p60 canvas/output with MKV recording using hardware NVENC (NVIDIA). No stream key, no account data, no hardcoded bitrate.",
+      "source": "HorneroOS/config (original template)",
+      "license": "MIT",
+      "strategy": "create-if-absent",
+      "files": [
+        {
+          "template": "obs-studio/nvenc-1080p60.ini",
+          "target": ".config/obs-studio/basic/profiles/Hornero Studio NVENC/basic.ini"
+        }
+      ]
+    },
+    {
+      "id": "pipewire-audio-interface-low-latency",
+      "app": "pipewire",
+      "version": 1,
+      "title": "PipeWire Audio Interface low-latency baseline (128/48000)",
+      "description": "Opt-in PipeWire drop-in proposing a 128-frame quantum at 48 kHz (min 64, max 256) for external audio interfaces. Pairs with WirePlumber ALSA/USB anti-suspend.",
+      "source": "HorneroOS/config (original template)",
+      "license": "MIT",
+      "strategy": "create-if-absent",
+      "files": [
+        {
+          "template": "pipewire/audio-interface-128-48k.conf",
+          "target": ".config/pipewire/pipewire.conf.d/50-hornero-studio-low-latency.conf"
+        }
+      ]
     }
   ]
 }

@@ -16,4 +16,14 @@ fi
 if grep -rn 'steam' "$ROOT/desktop/niri/" | grep -v 'config.kdl' ; then
   echo "duplicate steam rule outside config.kdl"; exit 1
 fi
+grep -q 'allow_tearing = true' "$ROOT/desktop/hypr/hyprland.lua.d/static.lua" \
+  || { echo "Hyprland static.lua missing allow_tearing = true"; exit 1; }
+grep -q 'vrr = 2' "$ROOT/desktop/hypr/hyprland.lua.d/static.lua" \
+  || { echo "Hyprland static.lua missing misc.vrr = 2"; exit 1; }
+grep -q 'gamescope' "$ROOT/desktop/hypr/hyprland.lua.d/window-rules.lua" \
+  || { echo "Hyprland steam-games rule missing gamescope"; exit 1; }
+grep -q 'content = "game"' "$ROOT/desktop/hypr/hyprland.lua.d/window-rules.lua" \
+  || { echo "Hyprland steam-games rule missing content = game"; exit 1; }
+grep -q 'variable-refresh-rate on-demand=true' "$ROOT/desktop/niri/config.kdl" \
+  || { echo "Niri config.kdl missing variable-refresh-rate on-demand=true guidance"; exit 1; }
 echo "gaming window rules: OK"

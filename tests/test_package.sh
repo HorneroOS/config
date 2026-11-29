@@ -175,9 +175,26 @@ cmp -s "$REPO_ROOT/desktop/wireplumber/wireplumber.conf.d/51-hornero-bluetooth.c
   "$ROOT/etc/wireplumber/wireplumber.conf.d/51-hornero-bluetooth.conf" \
   && pass "WirePlumber Bluetooth policy at /etc/wireplumber" \
   || fail "WirePlumber Bluetooth policy missing/different"
+cmp -s "$REPO_ROOT/desktop/wireplumber/wireplumber.conf.d/52-hornero-studio-nosuspend.conf" \
+  "$ROOT/etc/wireplumber/wireplumber.conf.d/52-hornero-studio-nosuspend.conf" \
+  && pass "WirePlumber Studio ALSA/USB anti-suspend policy at /etc/wireplumber" \
+  || fail "WirePlumber Studio ALSA/USB anti-suspend policy missing/different"
 cmp -s "$REPO_ROOT/desktop/systemd/90-hornero-bluetooth.preset" \
   "$ROOT/usr/lib/systemd/system-preset/90-hornero-bluetooth.preset" \
   && pass "bluetooth.service systemd preset" || fail "bluetooth preset missing/different"
+cmp -s "$REPO_ROOT/system/sysctl.d/99-hornero-workstation.conf" \
+  "$ROOT/usr/lib/sysctl.d/99-hornero-workstation.conf" \
+  && pass "workstation sysctl defaults at /usr/lib/sysctl.d" \
+  || fail "workstation sysctl defaults missing/different"
+cmp -s "$REPO_ROOT/system/systemd-preset/90-hornero-workstation.preset" \
+  "$ROOT/usr/lib/systemd/system-preset/90-hornero-workstation.preset" \
+  && pass "workstation systemd preset at /usr/lib/systemd/system-preset" \
+  || fail "workstation systemd preset missing/different"
+[[ -f "$ROOT/usr/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png" ]] \
+  && grep -qx "/usr/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png" \
+    "$ROOT/etc/skel/.local/state/hornero/wallpaper/path" \
+  && pass "skel Signal Night wallpaper pointer seeded and target raster shipped" \
+  || fail "skel Signal Night wallpaper pointer missing/wrong"
 [[ ! -e "$ROOT/etc/bluetooth/main.conf" && ! -e "$ROOT/etc/xdg/wireplumber" ]] \
   && pass "package does not own /etc/bluetooth/main.conf or /etc/xdg/wireplumber" \
   || fail "package owns a forbidden Bluetooth path"

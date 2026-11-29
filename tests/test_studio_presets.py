@@ -9,12 +9,12 @@ ROOT = Path(__file__).resolve().parent.parent
 PRESETS = ROOT / "desktop" / "studio-presets"
 INDEX = PRESETS / "presets.json"
 
-# Application IDs from the canonical Hornero catalogue (hornero#285).
+# Application / platform IDs from the canonical Hornero catalogue (hornero#285).
 CATALOGUE_APPS = {
     "ardour", "guitarix", "carla", "audacity", "reaper", "yabridge",
     "obs-studio", "kdenlive", "blender", "krita", "gimp", "inkscape",
     "darktable", "rawtherapee", "graphite", "penpot", "scribus",
-    "freecad", "godot",
+    "freecad", "godot", "pipewire",
 }
 
 SECRET_PATTERNS = [
@@ -56,12 +56,27 @@ def test_preset_templates_omit_secrets_bitrates_and_personal_paths():
 
 
 def test_obs_baseline_is_recording_only_and_not_streaming():
-    preset = _index()["presets"][0]
-    assert preset["app"] == "obs-studio"
-    ini = (PRESETS / "obs-studio" / "basic.ini").read_text(encoding="utf-8")
-    assert "RecFormat=mkv" in ini
-    assert "server" not in ini.lower()
-    assert "key" not in ini.lower()
+    presets = {p["id"]: p for p in _index()["presets"]}
+    assert _index()["presets"][0]["id"] == "obs-studio-recording-baseline"
+    for pid, rel, encoder in (
+        ("obs-studio-recording-baseline", "obs-studio/basic.ini", None),
+        ("obs-studio-recording-vaapi-1080p60", "obs-studio/vaapi-1080p60.ini", "ffmpeg_vaapi"),
+        ("obs-studio-recording-nvenc-1080p60", "obs-studio/nvenc-1080p60.ini", "ffmpeg_nvenc"),
+    ):
+        assert presets[pid]["app"] == "obs-studio"
+        ini = (PRESETS / rel).read_text(encoding="utf-8")
+        assert "RecFormat=mkv" in ini or "RecFormat2=mkv" in ini
+        if encoder:
+            assert f"RecEncoder={encoder}" in ini
+            assert "FPSCommon=60" in ini
+        assert "server" not in ini.lower()
+        assert "key" not in ini.lower()
+
+    pw = presets["pipewire-audio-interface-low-latency"]
+    assert pw["app"] == "pipewire"
+    pw_conf = (PRESETS / "pipewire" / "audio-interface-128-48k.conf").read_text(encoding="utf-8")
+    assert "default.clock.rate = 48000" in pw_conf
+    assert "default.clock.quantum = 128" in pw_conf
 
 
 def test_presets_install_as_data_never_into_app_config():

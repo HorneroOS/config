@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # guard-personal-data.sh - fail if curated content leaks identity or secrets.
 # Usage: scripts/guard-personal-data.sh
-# Scans desktop/, xdg/, profiles/, lib/, bin/, scripts/ and shell/.
+# Scans desktop/, system/, xdg/, profiles/, lib/, bin/, scripts/ and shell/.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCAN_DIRS=(desktop xdg profiles lib bin scripts shell)
+SCAN_DIRS=(desktop system xdg profiles lib bin scripts shell)
 FAIL=0
 
 allowlist() {

@@ -45,6 +45,7 @@ grep -Fq 'horneroctl shell start --yes' "$TMP_HOME/.config/niri/config.kdl"
 grep -q 'Mod+Shift+B.*layoutPicker' "$TMP_HOME/.config/niri/config.kdl"
 check ".config/pipewire/pipewire.conf.d/10-hornero-studio-balanced.conf"
 check ".config/wireplumber/wireplumber.conf.d/51-hornero-bluetooth.conf"
+check ".config/wireplumber/wireplumber.conf.d/52-hornero-studio-nosuspend.conf"
 check ".config/hornero/bluetooth/main.conf"
 grep -q '^AutoEnable = true$' "$TMP_HOME/.config/hornero/bluetooth/main.conf" \
   && echo "TEST-PASS: BlueZ template keeps AutoEnable=true" \
@@ -53,6 +54,9 @@ check ".config/hornero/studio-audio/low-latency.conf"
 check ".config/hornero/studio-audio/advanced.conf"
 check ".config/hornero/studio-presets/presets.json"
 check ".config/hornero/studio-presets/obs-studio/basic.ini"
+check ".config/hornero/studio-presets/obs-studio/vaapi-1080p60.ini"
+check ".config/hornero/studio-presets/obs-studio/nvenc-1080p60.ini"
+check ".config/hornero/studio-presets/pipewire/audio-interface-128-48k.conf"
 check ".config/hornero/studio-storage/storage-policy.json"
 check ".config/hornero/apps/policy.json"
 check ".local/share/applications/hornero-apps.desktop"
@@ -104,6 +108,13 @@ for photo in \
     || { echo "TEST-FAIL: photo wallpaper not staged: $photo" >&2; exit 1; }
 done
 echo "TEST-PASS: shipped wallpaper collection staged"
+if command -v rsvg-convert >/dev/null 2>&1; then
+  expected_wp="$TMP_HOME/.local/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png"
+  wp_ptr="$TMP_HOME/.local/state/hornero/wallpaper/path"
+  [[ -f "$expected_wp" ]] || { echo "TEST-FAIL: flagship Signal Night wallpaper not rendered" >&2; exit 1; }
+  grep -qx "$expected_wp" "$wp_ptr" || { echo "TEST-FAIL: default wallpaper pointer missing/wrong" >&2; exit 1; }
+  echo "TEST-PASS: default Signal Night wallpaper pointer seeded"
+fi
 
 # theme packs: every curated pack in profiles/themes lands in canonical
 # hornero/* (rows 1+8). The expected count is derived from the repo so
@@ -247,6 +258,8 @@ printf '%s\n' '// user niri edit' >> "$TMP_HOME/.config/niri/config.kdl"
 printf '%s\n' '# user kitty edit' >> "$TMP_HOME/.config/kitty/kitty.conf"
 printf '%s\n' '; user copyq edit' >> "$TMP_HOME/.config/copyq/copyq.conf"
 printf '%s\n' '{"verifiedOnly": true}' > "$TMP_HOME/.config/hornero/apps/policy.json"
+mkdir -p "$TMP_HOME/.local/state/hornero/wallpaper"
+printf '%s\n' '/tmp/user-custom-wallpaper.png' > "$TMP_HOME/.local/state/hornero/wallpaper/path"
 bash "$REPO_ROOT/scripts/materialize.sh" --dest "$TMP_HOME" >/dev/null
 if grep -q '# user edit' "$TMP_HOME/.config/wireplumber/wireplumber.conf.d/51-hornero-bluetooth.conf"; then
   echo "TEST-PASS: user-edited WirePlumber Bluetooth policy kept on rerun"
@@ -259,7 +272,8 @@ for preserved in \
   ".config/niri/config.kdl:user niri edit" \
   ".config/kitty/kitty.conf:user kitty edit" \
   ".config/copyq/copyq.conf:user copyq edit" \
-  ".config/hornero/apps/policy.json:verifiedOnly"; do
+  ".config/hornero/apps/policy.json:verifiedOnly" \
+  ".local/state/hornero/wallpaper/path:user-custom-wallpaper.png"; do
   rel="${preserved%%:*}"
   marker="${preserved#*:}"
   if grep -q "$marker" "$TMP_HOME/$rel"; then

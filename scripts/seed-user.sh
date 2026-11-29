@@ -123,6 +123,25 @@ seed_file "$SKEL/.zshrc" "$DEST/.zshrc"
 # copy only when absent so personal identity edits have a home.
 seed_file "$XDG_SYS/git/config" "$DEST/.config/git/config"
 
+# Default Signal Night wallpaper pointer (HorneroOS/config#200): seed only
+# when absent and when the packaged flagship wallpaper raster exists, so
+# existing accounts keep their chosen wallpaper and dry-run stays safe.
+default_wallpaper="$SHARE/wallpapers/hornero-signal-night/hornero-signal-night-01.png"
+wallpaper_pointer="$DEST/.local/state/hornero/wallpaper/path"
+if [[ -f $default_wallpaper ]]; then
+  if [[ -e $wallpaper_pointer || -L $wallpaper_pointer ]]; then
+    skipped=$((skipped + 1))
+  elif [[ $DRY_RUN -eq 1 ]]; then
+    log "would seed $wallpaper_pointer"
+    seeded=$((seeded + 1))
+  else
+    mkdir -p "$(dirname "$wallpaper_pointer")"
+    printf '%s\n' "$default_wallpaper" >"$wallpaper_pointer"
+    chmod 0644 "$wallpaper_pointer"
+    seeded=$((seeded + 1))
+  fi
+fi
+
 # Packaged helpers become available on the user's PATH via symlinks.
 if [[ -d $SHARE/bin ]]; then
   for helper in "$SHARE"/bin/hornero-*; do
