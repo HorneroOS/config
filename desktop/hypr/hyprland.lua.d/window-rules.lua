@@ -269,11 +269,13 @@ hl.window_rule({
 
 hl.window_rule({
 	name = "steam-games",
-	match = { class = "^steam_app.*" },
+	match = { class = "^(steam_app.*|gamescope|steam_proton|.*[.]exe)$" },
 	fullscreen = true,
 	immediate = true,
 	workspace = "special:games silent",
 	no_blur = true,
+	idle_inhibit = "always",
+	content = "game",
 })
 
 hl.window_rule({

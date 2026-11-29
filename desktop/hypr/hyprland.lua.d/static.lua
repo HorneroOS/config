@@ -11,7 +11,7 @@ hl.config({
 		gaps_out = 18,
 		border_size = 1,
 		layout = "scrolling",
-		allow_tearing = false,
+		allow_tearing = true,
 		resize_on_border = true,
 		extend_border_grab_area = 15,
 		hover_icon_on_border = true,
@@ -45,7 +45,7 @@ hl.config({
 		dim_strength = 0.08,
 	},
 	misc = {
-		vrr = 0,
+		vrr = 2,
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
 		force_default_wallpaper = 0,

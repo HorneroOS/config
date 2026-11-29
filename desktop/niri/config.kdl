@@ -109,6 +109,11 @@ input {
     // If the position is unset or results in an overlap, the output is instead placed
     // automatically.
     position x=1280 y=0
+
+    // Enable adaptive sync (VRR) only when a window matching a rule with
+    // variable-refresh-rate=true is open, avoiding desktop flicker while
+    // keeping games tear-free (mirrors Hyprland's misc.vrr = 2).
+    // variable-refresh-rate on-demand=true
 }
 
 // Settings that influence how windows are positioned and sized.

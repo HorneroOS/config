@@ -14,7 +14,8 @@ share="$work/share"
 dest="$work/home"
 
 mkdir -p "$skel/.config/hypr/hyprland.lua.d" "$skel/.config/environment.d" \
-  "$xdg/git" "$share/bin" "$dest/.config/hypr" "$dest/.local/bin"
+  "$xdg/git" "$share/bin" "$share/wallpapers/hornero-signal-night" \
+  "$dest/.config/hypr" "$dest/.local/bin"
 
 printf 'factory entrypoint\n' >"$skel/.config/hypr/hyprland.lua"
 printf 'factory module\n' >"$skel/.config/hypr/hyprland.lua.d/autostart.lua"
@@ -23,6 +24,7 @@ printf 'factory zshrc\n' >"$skel/.zshrc"
 printf '[user]\n\tname =\n' >"$xdg/git/config"
 printf '#!/bin/sh\nexit 0\n' >"$share/bin/hornero-fake-helper"
 chmod 755 "$share/bin/hornero-fake-helper"
+printf 'fake-png\n' >"$share/wallpapers/hornero-signal-night/hornero-signal-night-01.png"
 
 # Pre-existing user files that must survive byte-for-byte.
 printf 'MY OWN HYPRLAND\n' >"$dest/.config/hypr/hyprland.lua"
@@ -34,6 +36,8 @@ export HORNERO_SEED_SKEL="$skel" HORNERO_SEED_XDG="$xdg" HORNERO_SEED_SHARE="$sh
 bash "$script" --dest "$dest" --dry-run >/dev/null
 [[ ! -e $dest/.config/environment.d/50-hornero-path.conf ]] || {
   echo "FAIL: dry run wrote files" >&2; exit 1; }
+[[ ! -e $dest/.local/state/hornero/wallpaper/path ]] || {
+  echo "FAIL: dry run wrote wallpaper pointer" >&2; exit 1; }
 
 bash "$script" --dest "$dest"
 
@@ -45,6 +49,9 @@ grep -qx 'PATH line' "$dest/.config/environment.d/50-hornero-path.conf" || {
   echo "FAIL: environment.d not seeded" >&2; exit 1; }
 grep -qx 'factory zshrc' "$dest/.zshrc" || { echo "FAIL: .zshrc not seeded" >&2; exit 1; }
 [[ -f $dest/.config/git/config ]] || { echo "FAIL: git config not seeded" >&2; exit 1; }
+grep -qx "$share/wallpapers/hornero-signal-night/hornero-signal-night-01.png" \
+  "$dest/.local/state/hornero/wallpaper/path" || {
+  echo "FAIL: default Signal Night wallpaper pointer not seeded" >&2; exit 1; }
 grep -qx 'my own helper' "$dest/.local/bin/hornero-fake-helper" || {
   echo "FAIL: existing helper replaced by symlink" >&2; exit 1; }
 [[ ! -L $dest/.local/bin/hornero-fake-helper ]] || {
@@ -70,5 +77,11 @@ rm "$dest/.local/bin/hornero-fake-helper"
 bash "$script" --dest "$dest" >/dev/null
 [[ $(readlink "$dest/.local/bin/hornero-fake-helper") == "$share/bin/hornero-fake-helper" ]] || {
   echo "FAIL: helper symlink missing/wrong" >&2; exit 1; }
+
+# Pre-existing user wallpaper pointer is preserved (never overwritten).
+printf '/tmp/my-custom-wallpaper.png\n' >"$dest/.local/state/hornero/wallpaper/path"
+bash "$script" --dest "$dest" >/dev/null
+grep -qx '/tmp/my-custom-wallpaper.png' "$dest/.local/state/hornero/wallpaper/path" || {
+  echo "FAIL: existing user wallpaper pointer was overwritten" >&2; exit 1; }
 
 echo "PASS: packaged user seeding is missing-only, idempotent and guarded"

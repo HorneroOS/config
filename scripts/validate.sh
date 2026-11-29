@@ -64,8 +64,8 @@ root = Path(sys.argv[1])
 errors = []
 def err(msg): errors.append(msg)
 
-# JSON: theme packs + manifest + Hornero Apps policy (strict)
-for f in sorted((root/"profiles"/"themes").rglob("*.json")) + [root/"desktop"/"hornero-apps"/"policy.json"]:
+# JSON: theme packs + manifest + Hornero Apps policy + Studio presets (strict)
+for f in sorted((root/"profiles"/"themes").rglob("*.json")) + [root/"desktop"/"hornero-apps"/"policy.json", root/"desktop"/"studio-presets"/"presets.json"]:
     try: json.loads(f.read_text())
     except Exception as e: err(f"{f}: {e}")
 # theme.json: schema v2 (structure + contrast) is gated by check-contrast.py
@@ -126,6 +126,9 @@ for f in (root/"desktop"/"gtk"/"settings.ini",
 for f in (root/"desktop"/"xdg-desktop-portal"/"hyprland-portals.conf",
           root/"desktop"/"xdg-desktop-portal"/"niri-portals.conf",
           root/"desktop"/"systemd"/"user"/"hornero-flathub-setup.service",
+          root/"desktop"/"studio-presets"/"obs-studio"/"basic.ini",
+          root/"desktop"/"studio-presets"/"obs-studio"/"vaapi-1080p60.ini",
+          root/"desktop"/"studio-presets"/"obs-studio"/"nvenc-1080p60.ini",
           root/"share"/"applications"/"hornero-apps.desktop",
           root/"share"/"applications"/"hornero-appimage-import.desktop"):
     try:
@@ -405,6 +408,65 @@ then
   pass "Bluetooth (AutoEnable=true, JustWorksRepairing=never, WirePlumber codecs, preset)"
 else
   fail "Bluetooth config contract"
+fi
+
+# --- Workstation sysctl + systemd preset + Studio ALSA anti-suspend -----------
+if python3 - "$REPO_ROOT" <<'PY'
+import re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+errors = []
+
+sysctl = root / "system/sysctl.d/99-hornero-workstation.conf"
+kv = {}
+for idx, raw in enumerate(sysctl.read_text().splitlines(), 1):
+    line = raw.strip()
+    if not line or line.startswith("#"):
+        continue
+    m = re.fullmatch(r"([a-z0-9_.-]+)\s*=\s*(\S+)", line)
+    if not m:
+        errors.append(f"{sysctl}:{idx}: invalid sysctl line: {line}")
+    else:
+        kv[m.group(1)] = m.group(2)
+expected_sysctl = {
+    "vm.swappiness": "180",
+    "vm.page-cluster": "0",
+    "vm.watermark_boost_factor": "0",
+    "vm.watermark_scale_factor": "125",
+    "vm.max_map_count": "1048576",
+    "fs.inotify.max_user_watches": "524288",
+    "fs.inotify.max_user_instances": "1024",
+    "net.core.default_qdisc": "fq",
+    "net.ipv4.tcp_congestion_control": "bbr",
+}
+for k, v in expected_sysctl.items():
+    if kv.get(k) != v:
+        errors.append(f"{sysctl}: expected {k} = {v}, got {kv.get(k)!r}")
+
+preset = root / "system/systemd-preset/90-hornero-workstation.preset"
+directives = [
+    line.strip()
+    for line in preset.read_text().splitlines()
+    if line.strip() and not line.strip().startswith("#")
+]
+for unit in ("systemd-oomd.service", "paccache.timer", "fstrim.timer"):
+    if f"enable {unit}" not in directives:
+        errors.append(f"{preset}: missing enable {unit}")
+
+wp_studio = root / "desktop/wireplumber/wireplumber.conf.d/52-hornero-studio-nosuspend.conf"
+wp_text = wp_studio.read_text()
+for needle in ("monitor.alsa.rules", "~alsa_output.*", "~alsa_input.*", "session.suspend-timeout-seconds = 0"):
+    if needle not in wp_text:
+        errors.append(f"{wp_studio}: missing {needle}")
+
+for e in errors:
+    print("VALIDATE-FAIL: workstation/studio:", e, file=sys.stderr)
+sys.exit(1 if errors else 0)
+PY
+then
+  pass "Workstation sysctl, systemd preset, and Studio ALSA anti-suspend"
+else
+  fail "Workstation sysctl, systemd preset, and Studio ALSA anti-suspend"
 fi
 
 # --- personal-data guard ------------------------------------------------------------
