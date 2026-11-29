@@ -11,7 +11,7 @@ fi
 
 QS_BIN="${HORNERO_QS_BIN:-qs}"
 FALLBACK_BIN="${HORNERO_POLKIT_FALLBACK_BIN:-/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1}"
-WAIT_STEPS="${HORNERO_POLKIT_WAIT_STEPS:-12}"
+WAIT_STEPS="${HORNERO_POLKIT_WAIT_STEPS:-24}"
 POLL_INTERVAL="${HORNERO_POLKIT_POLL_INTERVAL:-0.25}"
 
 shell_process_running() {
@@ -24,19 +24,28 @@ shell_process_running() {
   return 1
 }
 
-shell_ipc_ready() {
-  command -v "$QS_BIN" >/dev/null 2>&1 || return 1
-  if [[ -n ${QS_CONFIG_PATH:-} ]]; then
-    "$QS_BIN" ipc call drawers list >/dev/null 2>&1 && return 0
-  fi
-  "$QS_BIN" -c hornero ipc call drawers list >/dev/null 2>&1 && return 0
-  if [[ -z ${QS_CONFIG_PATH:-} ]]; then
-    "$QS_BIN" ipc call drawers list >/dev/null 2>&1 && return 0
+try_drawers_ipc() {
+  local out rc
+  set +e
+  out="$("$QS_BIN" "$@" ipc call drawers list 2>&1)"
+  rc=$?
+  set -e
+  if [[ $rc -eq 0 ]] && [[ $out != *"Target not found"* ]] && [[ $out != *"Function not found"* ]] && [[ $out != *"No running instances"* ]]; then
+    return 0
   fi
   return 1
 }
 
-# Wait briefly (~3s by default) for Hornero Shell to start and register its
+shell_ipc_ready() {
+  command -v "$QS_BIN" >/dev/null 2>&1 || return 1
+  if [[ -n ${QS_CONFIG_PATH:-} ]]; then
+    try_drawers_ipc
+    return $?
+  fi
+  try_drawers_ipc -c hornero || try_drawers_ipc
+}
+
+# Wait briefly (~6s by default) for Hornero Shell to start and register its
 # native PolkitAgent before falling back to polkit-gnome.
 step=0
 while (( step < WAIT_STEPS )); do
