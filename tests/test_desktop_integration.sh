@@ -185,6 +185,23 @@ EOF
 chmod 755 "$POLKIT_TMP/bin/pgrep"
 cat > "$POLKIT_TMP/bin/qs" <<'EOF'
 #!/usr/bin/env bash
+if [[ -n "${HORNERO_QS_LOG:-}" ]]; then
+  printf '%s\n' "$*" >> "$HORNERO_QS_LOG"
+fi
+case "${HORNERO_FAKE_IPC_MODE:-}" in
+  missing-target)
+    printf 'Target not found.\n'
+    exit 0
+    ;;
+  missing-fn)
+    printf 'Function not found.\n' >&2
+    exit 0
+    ;;
+  no-instances)
+    printf 'No running instances\n'
+    exit 0
+    ;;
+esac
 [[ "${HORNERO_FAKE_IPC_OK:-1}" == "1" && "${HORNERO_FAKE_QS_UP:-0}" == "1" ]]
 EOF
 chmod 755 "$POLKIT_TMP/bin/qs"
@@ -229,6 +246,53 @@ env -u QS_CONFIG_PATH \
   "$REPO_ROOT/bin/hornero-polkit-fallback"
 grep -qx 'fallback-ran' "$POLKIT_TMP/log3" \
   || fail "hornero-polkit-fallback suppressed fallback for unrelated qs without drawers IPC"
+
+# Even if qs exits 0 with "Target not found" / "Function not found" / "No running instances",
+# shell_ipc_ready must treat IPC as unready and launch the fallback agent.
+for mode in missing-target missing-fn no-instances; do
+  env -u QS_CONFIG_PATH \
+    PATH="$POLKIT_TMP/bin:$PATH" \
+    HORNERO_FAKE_QS_UP=1 \
+    HORNERO_FAKE_IPC_MODE="$mode" \
+    HORNERO_QS_BIN="$POLKIT_TMP/bin/qs" \
+    HORNERO_POLKIT_FALLBACK_BIN="$POLKIT_TMP/bin/fake-polkit-agent" \
+    HORNERO_POLKIT_WAIT_STEPS=0 \
+    HORNERO_POLKIT_POLL_INTERVAL=0 \
+    HORNERO_POLKIT_LOG="$POLKIT_TMP/log_$mode" \
+    "$REPO_ROOT/bin/hornero-polkit-fallback"
+  grep -qx 'fallback-ran' "$POLKIT_TMP/log_$mode" \
+    || fail "hornero-polkit-fallback treated exit-0 '$mode' as ready IPC"
+done
+
+# When QS_CONFIG_PATH is explicitly set, probe only that config (no -c hornero fallback).
+QS_CONFIG_PATH="/tmp/custom-shell.qml" \
+  PATH="$POLKIT_TMP/bin:$PATH" \
+  HORNERO_FAKE_QS_UP=1 \
+  HORNERO_FAKE_IPC_OK=0 \
+  HORNERO_QS_LOG="$POLKIT_TMP/qs_scoped.log" \
+  HORNERO_QS_BIN="$POLKIT_TMP/bin/qs" \
+  HORNERO_POLKIT_FALLBACK_BIN="$POLKIT_TMP/bin/fake-polkit-agent" \
+  HORNERO_POLKIT_WAIT_STEPS=0 \
+  HORNERO_POLKIT_POLL_INTERVAL=0 \
+  HORNERO_POLKIT_LOG="$POLKIT_TMP/log_scoped" \
+  "$REPO_ROOT/bin/hornero-polkit-fallback"
+grep -qx 'fallback-ran' "$POLKIT_TMP/log_scoped" \
+  || fail "hornero-polkit-fallback did not launch fallback when scoped QS_CONFIG_PATH IPC failed"
+if grep -Fq -- '-c hornero' "$POLKIT_TMP/qs_scoped.log"; then
+  fail "hornero-polkit-fallback fell back to -c hornero despite QS_CONFIG_PATH being set"
+fi
+
+# Verify autostart.lua places hornero-polkit-fallback after horneroctl shell start --yes
+# and scopes cliphist pgrep checks to the current UID.
+python3 - "$TMP_HOME/.config/hypr/hyprland.lua.d/autostart.lua" <<'PY' || fail "autostart.lua polkit/pgrep contract"
+import sys
+text = open(sys.argv[1]).read().replace('\\"', '"')
+assert text.index('horneroctl shell start --yes') < text.index('hornero-polkit-fallback'), (
+    "hornero-polkit-fallback must be started after horneroctl shell start --yes"
+)
+assert text.count('pgrep -u "$(id -u)" -x qs') == 2, "cliphist text/image qs pgrep must be UID-scoped"
+assert text.count('pgrep -u "$(id -u)" -x quickshell') == 2, "cliphist text/image quickshell pgrep must be UID-scoped"
+PY
 pass "Hyprland and Niri prefer native Hornero Polkit agent with safe polkit-gnome fallback"
 
 # --- Native Hornero Clipboard integration (CopyQ retired) ---------------------
@@ -291,6 +355,25 @@ for mode in missing-target down; do
   grep -qx -- 'horneroctl capture clipboard' "$CLIP_TMP/log_$mode" \
     || fail "hornero-clipboard did not fall back to horneroctl on mode=$mode"
 done
+
+# Explicit QS_CONFIG_PATH skips `-c hornero` and falls straight back to horneroctl on failure.
+cat > "$CLIP_TMP/bin/qs-log" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${HORNERO_CLIP_QS_LOG:?}"
+exit 255
+EOF
+chmod 755 "$CLIP_TMP/bin/qs-log"
+QS_CONFIG_PATH="/tmp/custom-shell.qml" \
+  HORNERO_QS_BIN="$CLIP_TMP/bin/qs-log" \
+  HORNERO_CTL_BIN="$CLIP_TMP/bin/horneroctl" \
+  HORNERO_CLIP_QS_LOG="$CLIP_TMP/qs_scoped.log" \
+  HORNERO_CLIP_LOG="$CLIP_TMP/log_scoped" \
+  "$REPO_ROOT/bin/hornero-clipboard"
+grep -qx -- 'horneroctl capture clipboard' "$CLIP_TMP/log_scoped" \
+  || fail "hornero-clipboard did not fall back to horneroctl when QS_CONFIG_PATH probe failed"
+if grep -Fq -- '-c hornero' "$CLIP_TMP/qs_scoped.log"; then
+  fail "hornero-clipboard fell back to -c hornero despite QS_CONFIG_PATH being set"
+fi
 pass "SUPER+V / Mod+V wire to native Hornero Clipboard with clean horneroctl fallback"
 
 # Optional terminal configs use their native lookup paths and all share the

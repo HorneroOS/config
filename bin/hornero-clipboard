@@ -24,17 +24,16 @@ try_qs_ipc() {
 }
 
 if command -v "$QS_BIN" >/dev/null 2>&1; then
-  # 1. Explicit QS_CONFIG_PATH (if set by caller/environment).
-  if [[ -n ${QS_CONFIG_PATH:-} ]] && try_qs_ipc; then
-    exit 0
-  fi
-  # 2. Named Hornero Shell configuration (`qs -c hornero`).
-  if try_qs_ipc -c hornero; then
-    exit 0
-  fi
-  # 3. Default Quickshell configuration (`qs` without -c).
-  if [[ -z ${QS_CONFIG_PATH:-} ]] && try_qs_ipc; then
-    exit 0
+  if [[ -n ${QS_CONFIG_PATH:-} ]]; then
+    # 1. Explicit QS_CONFIG_PATH: probe only that config, do not fall through to `-c hornero`.
+    if try_qs_ipc; then
+      exit 0
+    fi
+  else
+    # 2. Named Hornero Shell configuration (`qs -c hornero`), then default (`qs`).
+    if try_qs_ipc -c hornero || try_qs_ipc; then
+      exit 0
+    fi
   fi
 fi
 
