@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "source": "profiles/themes",
-  "count": 24,
+  "count": 25,
   "entries": [
     {
       "id": "buenos-aires-nocturno",
@@ -243,6 +243,36 @@
       },
       "defaultWallpaper": "sunflowers-cumulus-teal-sky.jpg",
       "wallpaperDir": "gruvbox"
+    },
+    {
+      "id": "hornero-signal-alabaster",
+      "name": "Hornero Signal Alabaster",
+      "description": "Flagship Neutral Light: crisp neutral-cool architectural alabaster panels, deep slate ink, Signal amber accent and technical cyan cue",
+      "tags": [
+        "hornero",
+        "signal",
+        "flagship",
+        "alabaster",
+        "neutral",
+        "cool",
+        "amber",
+        "cyan",
+        "light"
+      ],
+      "mode": "light",
+      "version": "",
+      "collection": "hornero-signal",
+      "collectionOrder": 5,
+      "gtkTheme": "Hornero-Signal-Alabaster",
+      "swatch": {
+        "base": "#F3F5F9",
+        "panel": "#F9FAFC",
+        "ink": "#1F2937",
+        "signal": "#9A4D00",
+        "cue": "#0E6288"
+      },
+      "defaultWallpaper": "hornero-signal-day-01.png",
+      "wallpaperDir": "hornero-signal-day"
     },
     {
       "id": "hornero-signal-contrast",
@@ -630,7 +660,7 @@
     {
       "id": "sierras",
       "name": "Sierras",
-      "description": "The golden Sierras de Córdoba: dry-grass paper, a deep golden signal, highland-olive phosphor and a condor-sky cue",
+      "description": "The golden Sierras de Córdoba: warm-stone paper, a deep golden signal, highland-olive phosphor and a condor-sky cue",
       "tags": [
         "argentina",
         "sierras",
@@ -645,9 +675,9 @@
       "collectionOrder": 9,
       "gtkTheme": "Hornero-Sierras",
       "swatch": {
-        "base": "#F3EDDD",
-        "panel": "#F7F3E7",
-        "ink": "#1E1D17",
+        "base": "#F6F3EE",
+        "panel": "#FAF8F4",
+        "ink": "#211F19",
         "signal": "#815100",
         "cue": "#1D6189"
       },
