@@ -23,6 +23,11 @@
       "wallpaperDir": "hornero-signal-night"
     },
     {
+      "id": "hornero-signal-alabaster",
+      "defaultWallpaper": "hornero-signal-day-01.png",
+      "wallpaperDir": "hornero-signal-day"
+    },
+    {
       "id": "catppuccin-latte",
       "defaultWallpaper": "cherry-blossom-blue-sky.jpg",
       "wallpaperDir": "catppuccin-latte"
