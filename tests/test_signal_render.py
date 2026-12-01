@@ -132,6 +132,33 @@ class SignalRenderTests(unittest.TestCase):
             self.assertFalse(kitty.exists())
             self.assertFalse(alacritty.exists())
 
+    def test_new_compositors_map_from_signal_roles(self) -> None:
+        theme = night()
+        p = theme["palette"]
+        mango = sr.render_mango(theme)
+        self.assertIn(f"focuscolor=0x{p['signal'][1:].lower()}ff", mango)
+        self.assertIn(f"rootcolor=0x{p['ground'][1:].lower()}ff", mango)
+        self.assertIn(f"urgentcolor=0x{p['alert'][1:].lower()}ff", mango)
+        sway = sr.render_sway(theme)
+        self.assertIn(f"client.focused {p['signal']} {p['panel']} {p['ink']}", sway)
+        self.assertEqual(sr.render_scroll(theme), sway)
+        # Miracle/labwc patches preserve non-colour content.
+        yaml_in = 'border:\n  focus_color: "0x000000EE"\n  color: "0x111111CC"\nstartup_apps: []\n'
+        patched = sr.patch_miracle_yaml(yaml_in, theme)
+        self.assertIn(f'focus_color: "0x{p["signal"][1:].upper()}EE"', patched)
+        self.assertIn("startup_apps", patched)
+        rc_in = '<openbox_config><theme><window><active><borderColor>#000000</borderColor><titleColor>#111111</titleColor><titleBgColor>#222222</titleBgColor></active><inactive><borderColor>#000000</borderColor><titleColor>#111111</titleColor><titleBgColor>#222222</titleBgColor></inactive></window></theme><keyboard><keybind key="W-x"/></keyboard></openbox_config>'
+        patched_rc = sr.patch_labwc_rc(rc_in, theme)
+        self.assertIn(f"<borderColor>{p['signal']}</borderColor>", patched_rc)
+        self.assertIn('key="W-x"', patched_rc)
+        # CLI writes mango/sway/scroll atomically via render_outputs.
+        import tempfile as _tf
+        with _tf.TemporaryDirectory() as td:
+            root = Path(td)
+            outs = {"mango": root/"mango.conf", "sway": root/"sway.conf", "scroll": root/"scroll.conf"}
+            sr.render_outputs(theme, outs)
+            self.assertIn("focuscolor=", outs["mango"].read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
