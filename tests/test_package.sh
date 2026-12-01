@@ -72,6 +72,23 @@ cmp -s "$STAGE/.config/xdg-desktop-portal/hyprland-portals.conf" \
   "$ROOT/etc/xdg/xdg-desktop-portal/hyprland-portals.conf" \
   && pass "Hyprland portal selection packages as an XDG default" \
   || fail "Hyprland portal selection package path/content"
+# PR-COMP-4: experimental compositor trees flow through the generic
+# /etc/xdg loop; greeter entries land in /usr/share/wayland-sessions.
+for comp in mango sway scroll miracle-wm labwc; do
+  [[ -d "$ROOT/etc/xdg/$comp" ]] \
+    && pass "experimental compositor $comp packages under /etc/xdg" \
+    || fail "experimental compositor $comp missing from /etc/xdg"
+  cmp -s "$STAGE/.config/xdg-desktop-portal/$comp-portals.conf" \
+    "$ROOT/etc/xdg/xdg-desktop-portal/$comp-portals.conf" \
+    && pass "$comp portal selection packages as an XDG default" \
+    || fail "$comp portal selection package path/content"
+done
+for sess in hyprland niri mango sway scroll miracle-wm labwc; do
+  cmp -s "$REPO_ROOT/desktop/wayland-sessions/hornero-$sess.desktop" \
+    "$ROOT/usr/share/wayland-sessions/hornero-$sess.desktop" \
+    && pass "session entry hornero-$sess.desktop ships under /usr/share/wayland-sessions" \
+    || fail "session entry hornero-$sess.desktop missing or differs"
+done
 cmp -s "$REPO_ROOT/desktop/hornero-apps/policy.json" \
   "$ROOT/etc/xdg/hornero/apps/policy.json" \
   && cmp -s "$REPO_ROOT/desktop/hornero-apps/policy.json" \

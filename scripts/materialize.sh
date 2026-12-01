@@ -82,6 +82,19 @@ install_dir "desktop/hypr" "$CONFIG_HOME/hypr"
 install_dir "desktop/niri" "$CONFIG_HOME/niri" preserve
 install_file "desktop/xdg-desktop-portal/niri-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/niri-portals.conf"
 install_file "desktop/xdg-desktop-portal/hyprland-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/hyprland-portals.conf"
+# Experimental compositor sessions (PR-COMP-4): provided configs only;
+# Hyprland/Niri remain the supported sessions until QA certifies the rest.
+install_dir "desktop/mango" "$CONFIG_HOME/mango" preserve
+install_dir "desktop/sway" "$CONFIG_HOME/sway" preserve
+install_dir "desktop/scroll" "$CONFIG_HOME/scroll" preserve
+install_dir "desktop/miracle-wm" "$CONFIG_HOME/miracle-wm" preserve
+install_dir "desktop/labwc" "$CONFIG_HOME/labwc" preserve
+install_file "desktop/xdg-desktop-portal/mango-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/mango-portals.conf"
+install_file "desktop/xdg-desktop-portal/sway-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/sway-portals.conf"
+install_file "desktop/xdg-desktop-portal/scroll-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/scroll-portals.conf"
+install_file "desktop/xdg-desktop-portal/miracle-wm-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/miracle-wm-portals.conf"
+install_file "desktop/xdg-desktop-portal/labwc-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/labwc-portals.conf"
+install_dir "desktop/wayland-sessions" "$DATA_HOME/wayland-sessions"
 install_dir "desktop/kitty" "$CONFIG_HOME/kitty" preserve
 install_file "desktop/xfce4/helpers.rc" "$CONFIG_HOME/xfce4/helpers.rc"
 # preserve: never overwrite a user-edited qt6ct/qt5ct.conf; horneroctl owns the

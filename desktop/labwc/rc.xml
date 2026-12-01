@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- HorneroOS labwc defaults (experimental session).
+     Signal Night factory palette; user copies under ~/.config/labwc win. -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <core>
+    <decoration>server</decoration>
+    <gap left="18" right="18" top="18" bottom="18" />
+  </core>
+  <theme>
+    <name>Hornero-Signal</name>
+    <titlebar>
+      <layout>iconify,max,close</layout>
+    </titlebar>
+    <font place="ActiveWindow">
+      <name>IBM Plex Sans</name>
+      <size>10</size>
+    </font>
+    <font place="InactiveWindow">
+      <name>IBM Plex Sans</name>
+      <size>10</size>
+    </font>
+    <cornerRadius>5</cornerRadius>
+    <border>
+      <width>1</width>
+    </border>
+    <window>
+      <active>
+        <borderColor>#F2AC52</borderColor>
+        <titleColor>#E6EBF1</titleColor>
+        <titleBgColor>#1B2430</titleBgColor>
+      </active>
+      <inactive>
+        <borderColor>#2D3B4B</borderColor>
+        <titleColor>#8999AB</titleColor>
+        <titleBgColor>#10151C</titleBgColor>
+      </inactive>
+    </window>
+  </theme>
+  <keyboard>
+    <keybind key="W-Return">
+      <action name="Execute"><command>exo-open --launch TerminalEmulator</command></action>
+    </keybind>
+    <keybind key="W-t">
+      <action name="Execute"><command>exo-open --launch TerminalEmulator</command></action>
+    </keybind>
+    <keybind key="W-d">
+      <action name="Execute"><command>horneroctl apps launch</command></action>
+    </keybind>
+    <keybind key="W-S-d">
+      <action name="Execute"><command>horneroctl shell ipc -- call drawers toggle dashboard</command></action>
+    </keybind>
+    <keybind key="W-S-b">
+      <action name="Execute"><command>horneroctl shell ipc -- call drawers toggle layoutPicker</command></action>
+    </keybind>
+    <keybind key="W-x">
+      <action name="Execute"><command>horneroctl shell ipc -- call drawers toggle session</command></action>
+    </keybind>
+    <keybind key="W-comma">
+      <action name="Execute"><command>horneroctl shell ipc -- call controlCenter open appearance</command></action>
+    </keybind>
+    <keybind key="W-e">
+      <action name="Execute"><command>horneroctl apps terminal-file --new-window --last-dir</command></action>
+    </keybind>
+    <keybind key="W-v">
+      <action name="Execute"><command>hornero-clipboard</command></action>
+    </keybind>
+    <keybind key="W-l">
+      <action name="Execute"><command>horneroctl shell ipc -- call lock lock</command></action>
+    </keybind>
+    <keybind key="Print">
+      <action name="Execute"><command>horneroctl capture screenshot --yes</command></action>
+    </keybind>
+    <keybind key="S-Print">
+      <action name="Execute"><command>horneroctl capture screenshot --region --yes</command></action>
+    </keybind>
+    <keybind key="XF86AudioRaiseVolume">
+      <action name="Execute"><command>wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0</command></action>
+    </keybind>
+    <keybind key="XF86AudioLowerVolume">
+      <action name="Execute"><command>wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1-</command></action>
+    </keybind>
+    <keybind key="XF86AudioMute">
+      <action name="Execute"><command>wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle</command></action>
+    </keybind>
+    <keybind key="XF86MonBrightnessUp">
+      <action name="Execute"><command>brightnessctl --class=backlight set +10%</command></action>
+    </keybind>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute"><command>brightnessctl --class=backlight set 10%-</command></action>
+    </keybind>
+    <keybind key="W-q">
+      <action name="Close" />
+    </keybind>
+    <keybind key="W-S-q">
+      <action name="Exit" />
+    </keybind>
+    <keybind key="W-f">
+      <action name="ToggleFullscreen" />
+    </keybind>
+    <keybind key="A-Tab">
+      <action name="NextWindow" />
+    </keybind>
+  </keyboard>
+  <windowRules>
+    <windowRule title="^(Picture-in-Picture|Picture in picture)$">
+      <action name="AlwaysOnTop" />
+    </windowRule>
+    <windowRule identifier="^(yazi-popup|com\.horneroos\.yazi-popup)$">
+      <action name="AlwaysOnTop" />
+    </windowRule>
+    <windowRule identifier="^steam_app.*$">
+      <action name="ToggleFullscreen" />
+    </windowRule>
+  </windowRules>
+</openbox_config>

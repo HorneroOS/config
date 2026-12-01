@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=HorneroOS (Miracle-WM) (Experimental)
+Comment=HorneroOS desktop session on Miracle-WM (Experimental)
+Exec=miracle-wm
+TryExec=miracle-wm
+Type=Application
+DesktopNames=miracle-wm;

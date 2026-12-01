@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=HorneroOS (Hyprland)
+Comment=HorneroOS desktop session on Hyprland
+Exec=Hyprland
+TryExec=Hyprland
+Type=Application
+DesktopNames=Hyprland;

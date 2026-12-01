@@ -23,6 +23,10 @@ fi
 
 # --- desktop entries (desktop-file-validate when available) --------------------
 if command -v desktop-file-validate >/dev/null 2>&1; then
+  # Session entries under desktop/wayland-sessions/ are INI-checked in the
+  # Python block below instead: desktop-file-validate does not know the
+  # DesktopNames session key that display managers use to set
+  # XDG_CURRENT_DESKTOP, so it false-positives on every session file.
   if desktop-file-validate "$REPO_ROOT"/share/applications/*.desktop; then
     pass "desktop-file-validate"
   else
@@ -124,6 +128,12 @@ for f in (root/"desktop"/"gtk"/"settings.ini",
 
 for f in (root/"desktop"/"xdg-desktop-portal"/"hyprland-portals.conf",
           root/"desktop"/"xdg-desktop-portal"/"niri-portals.conf",
+          root/"desktop"/"xdg-desktop-portal"/"mango-portals.conf",
+          root/"desktop"/"xdg-desktop-portal"/"sway-portals.conf",
+          root/"desktop"/"xdg-desktop-portal"/"scroll-portals.conf",
+          root/"desktop"/"xdg-desktop-portal"/"miracle-wm-portals.conf",
+          root/"desktop"/"xdg-desktop-portal"/"labwc-portals.conf",
+          *sorted((root/"desktop"/"wayland-sessions").glob("*.desktop")),
           root/"desktop"/"systemd"/"user"/"hornero-flathub-setup.service",
           root/"desktop"/"studio-presets"/"obs-studio"/"basic.ini",
           root/"desktop"/"studio-presets"/"obs-studio"/"vaapi-1080p60.ini",
@@ -260,6 +270,43 @@ else
     && pass "Niri config presence and Hornero binding contract (niri parser unavailable)" \
     || fail "Niri config Hornero binding contract"
 fi
+
+# --- Experimental compositor configs (PR-COMP-4) --------------------------------
+# Static contracts only (compositor binaries are optional on this host):
+# every provided session must start Hornero Shell + the Polkit fallback,
+# carry the Signal Night focus color, and parse in its native format.
+SEVEN_FAIL=0
+for comp_file in \
+  "$REPO_ROOT/desktop/mango/config.conf" \
+  "$REPO_ROOT/desktop/sway/config" \
+  "$REPO_ROOT/desktop/scroll/config" \
+  "$REPO_ROOT/desktop/miracle-wm/config.yaml" \
+  "$REPO_ROOT/desktop/labwc/autostart"; do
+  grep -q 'horneroctl shell start --yes' "$comp_file" || SEVEN_FAIL=1
+  grep -q 'hornero-polkit-fallback' "$comp_file" || SEVEN_FAIL=1
+done
+grep -qi 'F2AC52' "$REPO_ROOT/desktop/mango/hornero-colors.conf" || SEVEN_FAIL=1
+grep -q '#F2AC52' "$REPO_ROOT/desktop/sway/hornero-colors.conf" || SEVEN_FAIL=1
+grep -q '#F2AC52' "$REPO_ROOT/desktop/scroll/hornero-colors.conf" || SEVEN_FAIL=1
+grep -q 'F2AC52' "$REPO_ROOT/desktop/miracle-wm/config.yaml" || SEVEN_FAIL=1
+grep -q '#F2AC52' "$REPO_ROOT/desktop/labwc/rc.xml" || SEVEN_FAIL=1
+if ! python3 - "$REPO_ROOT" <<'PY'
+import sys, xml.etree.ElementTree as ET
+from pathlib import Path
+root = Path(sys.argv[1])
+ET.parse(root / "desktop" / "labwc" / "rc.xml")
+try:
+    import yaml
+    yaml.safe_load((root / "desktop" / "miracle-wm" / "config.yaml").read_text())
+except ImportError:
+    pass  # yamllint/PyYAML are CI-side gates; XML parse above is the hard local one
+PY
+then
+  SEVEN_FAIL=1
+fi
+[[ $SEVEN_FAIL -eq 0 ]] \
+  && pass "experimental compositor configs (startup contract, Signal colors, XML/YAML parse)" \
+  || fail "experimental compositor configs"
 
 # --- Hornero GTK theme (parser errors + index.theme + src sync) -----------------
 if ! python3 - "$REPO_ROOT" <<'PY'

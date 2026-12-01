@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=HorneroOS (MangoWC) (Experimental)
+Comment=HorneroOS desktop session on MangoWC (Experimental)
+Exec=mango
+TryExec=mango
+Type=Application
+DesktopNames=mango;

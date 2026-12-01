@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=HorneroOS (Sway) (Experimental)
+Comment=HorneroOS desktop session on Sway (Experimental)
+Exec=sway
+TryExec=sway
+Type=Application
+DesktopNames=sway;

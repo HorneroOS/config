@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=HorneroOS (Niri)
+Comment=HorneroOS desktop session on Niri
+Exec=niri-session
+TryExec=niri
+Type=Application
+DesktopNames=niri;

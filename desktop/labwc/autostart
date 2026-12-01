@@ -1,0 +1,4 @@
+#!/bin/sh
+# HorneroOS labwc autostart (experimental session).
+horneroctl shell start --yes &
+hornero-polkit-fallback &

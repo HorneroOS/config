@@ -3,7 +3,7 @@
 
 [profile]
 name = "base"
-description = "HorneroOS Wayland-first desktop defaults (Hyprland validated; Niri experimental)."
+description = "HorneroOS Wayland-first desktop defaults (Hyprland/Niri supported; MangoWC, Sway, Scroll, Miracle-WM and Labwc experimental provided configs)."
 provenance = "ulises-jeremias/dotfiles@b26db04 (curated subset, see docs/DECISIONS.md)"
 
 [modules.hypr]
@@ -25,6 +25,41 @@ description = "Use GTK for fallback and file chooser portals and GNOME for Niri 
 source = "desktop/xdg-desktop-portal/hyprland-portals.conf"
 target = "{config}/xdg-desktop-portal/hyprland-portals.conf"
 description = "Hyprland portal selection covering ScreenCast, Screenshot, GlobalShortcuts, FileChooser, OpenURI, Notification, and Settings."
+
+[modules.mango]
+source = "desktop/mango"
+target = "{config}/mango"
+description = "MangoWC session defaults (experimental; provided config, shell parity not yet QA-certified)."
+
+[modules.sway]
+source = "desktop/sway"
+target = "{config}/sway"
+description = "Sway session defaults (experimental; provided config, shell parity not yet QA-certified)."
+
+[modules.scroll]
+source = "desktop/scroll"
+target = "{config}/scroll"
+description = "Scroll session defaults (experimental; provided config, shell parity not yet QA-certified)."
+
+[modules.miracle-wm]
+source = "desktop/miracle-wm"
+target = "{config}/miracle-wm"
+description = "Miracle-WM session defaults (experimental; provided config, shell parity not yet QA-certified)."
+
+[modules.labwc]
+source = "desktop/labwc"
+target = "{config}/labwc"
+description = "Labwc session defaults (experimental; provided config, shell parity not yet QA-certified)."
+
+[modules.wlr-portals]
+source = "desktop/xdg-desktop-portal"
+target = "{config}/xdg-desktop-portal"
+description = "Portal selection for the five experimental wlroots sessions (wlr for ScreenCast/Screenshot, GTK for the rest)."
+
+[modules.wayland-sessions]
+source = "desktop/wayland-sessions"
+target = "{data}/wayland-sessions"
+description = "Greeter session entries for all 7 compositors; TryExec hides uninstalled ones."
 
 [modules.kitty]
 source = "desktop/kitty"
