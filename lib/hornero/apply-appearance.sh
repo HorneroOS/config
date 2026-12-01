@@ -307,7 +307,30 @@ _hornero_appearance_render_theme() {
 		--btop-output "${XDG_CONFIG_HOME:-$HOME/.config}/btop/themes/Hornero Dynamic.theme" \
 		--cava-output "${XDG_CONFIG_HOME:-$HOME/.config}/cava/themes/Hornero Dynamic" \
 		--hyprland-output "$HORNERO_SMART_COLORS_DIR/colors-hyprland.lua" \
-		--hyprlock-output "$HORNERO_HYPRLOCK_COLORS" > /dev/null || return 1
+		--hyprlock-output "$HORNERO_HYPRLOCK_COLORS" \
+		--mango-output "$config_home/mango/hornero-colors.conf" \
+		--sway-output "$config_home/sway/hornero-colors.conf" \
+		--scroll-output "$config_home/scroll/hornero-colors.conf" > /dev/null || return 1
+	# Miracle/labwc colours live inside full user configs: patch in place
+	# with a .pre-signal-rerender backup and atomic write, preserving the rest.
+	python3 - "$lib" "$config_json" "$config_home" <<'PY' || true
+import shutil, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import signal_render as sr, signal_theme as st
+theme = sr.load_theme_or_scheme(sys.argv[2])
+cfg = Path(sys.argv[3])
+for rel, patch in (("miracle-wm/config.yaml", sr.patch_miracle_yaml),
+                   ("labwc/rc.xml", sr.patch_labwc_rc)):
+    target = cfg / rel
+    if not target.is_file():
+        continue
+    original = target.read_text(encoding="utf-8")
+    updated = patch(original, theme)
+    if updated != original:
+        shutil.copy2(target, target.with_name(target.name + ".pre-signal-rerender"))
+        st.atomic_write(target, updated)
+PY
 	[[ -d $config_home ]] || return 0
 	# Alacritty live-reloads its imports. Ghostty's GTK app needs SIGUSR2 to
 	# reload a rewritten named theme; prefer its user service when active.
@@ -320,6 +343,11 @@ _hornero_appearance_render_theme() {
 	if command -v hyprctl > /dev/null 2>&1; then
 		hyprctl reload > /dev/null 2>&1 || true
 	fi
+	# Best-effort live reloads for the new compositors (no-op when absent).
+	command -v swaymsg > /dev/null 2>&1 && swaymsg reload > /dev/null 2>&1 || true
+	command -v scrollmsg > /dev/null 2>&1 && scrollmsg reload > /dev/null 2>&1 || true
+	command -v mmsg > /dev/null 2>&1 && mmsg dispatch reload_config > /dev/null 2>&1 || true
+	command -v labwc > /dev/null 2>&1 && labwc --reconfigure > /dev/null 2>&1 || true
 	return 0
 }
 

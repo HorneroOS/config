@@ -441,6 +441,71 @@ def render_hyprlock_colors(theme: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+# --- New compositors (PR-COMP-4b) -------------------------------------------
+# Same contract as Hyprland: schema-v2 roles only, generated header, atomic
+# write via render_outputs/atomic_write. Mango/Sway/Scroll fragments are
+# whole-file generated (safe to replace); Miracle/labwc live inside a full
+# user config, so they use patch_* helpers that preserve non-colour content.
+
+def _mango_hex(hex_color: str, alpha: int = 0xFF) -> str:
+    return f"0x{hex_color.lstrip('#').lower()}{alpha:02x}"
+
+def render_mango(theme: dict) -> str:
+    p = lambda role: _p(theme, role)  # noqa: E731
+    lines = [_header(theme),
+        f"rootcolor={_mango_hex(p('ground'))}",
+        f"bordercolor={_mango_hex(p('rule'))}",
+        f"focuscolor={_mango_hex(p('signal'))}",
+        f"maximizescreencolor={_mango_hex(p('cue'))}",
+        f"urgentcolor={_mango_hex(p('alert'))}",
+        f"scratchpadcolor={_mango_hex(p('cue'))}",
+        f"globalcolor={_mango_hex(p('signal'))}",
+        f"overlaycolor={_mango_hex(p('panel'))}"]
+    return "\n".join(lines) + "\n"
+
+def render_sway(theme: dict) -> str:
+    p = lambda role: _p(theme, role)  # noqa: E731
+    rows = [
+        ("client.focused", p("signal"), p("panel"), p("ink"), p("signal"), p("cue")),
+        ("client.focused_inactive", p("rule"), p("base"), p("inkMuted"), p("rule"), p("rule")),
+        ("client.unfocused", p("rule"), p("sunken"), p("inkFaint"), p("rule"), p("rule")),
+        ("client.urgent", p("alert"), p("panel"), p("ink"), p("alert"), p("alert")),
+        ("client.placeholder", p("ground"), p("ground"), p("ink"), p("ground"), p("ground")),
+    ]
+    lines = [_header(theme), "# client.<class> <border> <background> <text> <indicator> <child_border>"]
+    lines.extend(f"{cls} {b} {bg} {t} {i} {c}" for cls, b, bg, t, i, c in rows)
+    lines.append(f"client.background {p('ground')}")
+    return "\n".join(lines) + "\n"
+
+def render_scroll(theme: dict) -> str:
+    return render_sway(theme)
+
+def render_miracle(theme: dict) -> str:
+    """Border-only YAML fragment values (for patching, not a full config)."""
+    p = lambda role: _p(theme, role)  # noqa: E731
+    return (f'  focus_color: "0x{p("signal").lstrip("#").upper()}EE"\n'
+            f'  color: "0x{p("rule").lstrip("#").upper()}CC"\n')
+
+def patch_miracle_yaml(text: str, theme: dict) -> str:
+    import re
+    p = lambda role: _p(theme, role)  # noqa: E731
+    text = re.sub(r'(?m)^(\s*focus_color:\s*)"[^"]*"', rf'\g<1>"0x{p("signal").lstrip("#").upper()}EE"', text)
+    text = re.sub(r'(?m)^(\s*color:\s*)"[^"]*"', rf'\g<1>"0x{p("rule").lstrip("#").upper()}CC"', text)
+    return text
+
+def patch_labwc_rc(text: str, theme: dict) -> str:
+    import re
+    p = lambda role: _p(theme, role)  # noqa: E731
+    # Replace only inside <window><active|inactive> blocks, preserving keybinds/rules.
+    def _block(m):
+        tag, body = m.group(1), m.group(2)
+        vals = {"active": (p("signal"), p("ink"), p("panel")),
+                "inactive": (p("rule"), p("inkFaint"), p("sunken"))}[tag]
+        for tagname, val in zip(("borderColor", "titleColor", "titleBgColor"), vals):
+            body = re.sub(rf"(<{tagname}>)[^<]*(</{tagname}>)", rf"\g<1>{val}\g<2>", body)
+        return f"<{tag}>{body}</{tag}>"
+    return re.sub(r"<(active|inactive)>(.*?)</\1>", _block, text, flags=re.S)
+
 # --- CLI ------------------------------------------------------------------------
 
 RENDERERS = {
@@ -451,6 +516,9 @@ RENDERERS = {
     "cava": render_cava,
     "hyprland": render_hyprland,
     "hyprlock": render_hyprlock_colors,
+    "mango": render_mango,
+    "sway": render_sway,
+    "scroll": render_scroll,
 }
 
 
