@@ -1,0 +1,24 @@
+# HorneroOS Sway defaults (experimental session).
+# Signal Night factory palette; user copies under ~/.config/sway win.
+default_border pixel 1
+default_floating_border pixel 1
+gaps inner 6
+gaps outer 18
+font pango:IBM Plex Sans 10
+titlebar_padding 6 4
+xwayland enable
+focus_follows_mouse no
+
+include hornero-colors.conf
+include hornero-outputs.conf
+include hornero-keybinds.conf
+
+# Window rules (mirror the Niri/Hyprland factory rules).
+for_window [title="^(Picture-in-Picture|Picture in picture)$"] floating enable
+for_window [app_id="^(yazi-popup|com\\.horneroos\\.yazi-popup)$"] floating enable
+for_window [app_id="^(pavucontrol|nm-connection-editor)$"] floating enable
+for_window [app_id="^steam_app.*$"] fullscreen enable
+
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+exec horneroctl shell start --yes
+exec hornero-polkit-fallback

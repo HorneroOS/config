@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=HorneroOS (Scroll) (Experimental)
+Comment=HorneroOS desktop session on Scroll (Experimental)
+Exec=scroll
+TryExec=scroll
+Type=Application
+DesktopNames=scroll;

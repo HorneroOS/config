@@ -1,0 +1,5 @@
+# HorneroOS labwc session environment (experimental session).
+XDG_CURRENT_DESKTOP=labwc
+QT_QPA_PLATFORMTHEME=qt6ct
+XCURSOR_THEME=elementary
+XCURSOR_SIZE=24

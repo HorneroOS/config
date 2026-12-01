@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=HorneroOS (Labwc) (Experimental)
+Comment=HorneroOS desktop session on Labwc (Experimental)
+Exec=labwc
+TryExec=labwc
+Type=Application
+DesktopNames=labwc;

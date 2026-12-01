@@ -1,0 +1,66 @@
+---
+# HorneroOS Miracle-WM defaults (experimental session).
+# Signal Night factory palette; user copies under ~/.config/miracle-wm win.
+border:
+  size: 1
+  radius: 5
+  focus_color: "0xF2AC52EE"
+  color: "0x2D3B4BCC"
+inner_gaps:
+  x: 6
+  y: 6
+outer_gaps:
+  x: 18
+  y: 18
+startup_apps:
+  - command: horneroctl shell start --yes
+    restart_on_death: false
+    in_systemd_scope: false
+  - command: hornero-polkit-fallback
+    restart_on_death: false
+    in_systemd_scope: false
+custom_actions:
+  - modifiers: [meta]
+    key: KEY_ENTER
+    action: command
+    command: exo-open --launch TerminalEmulator
+  - modifiers: [meta]
+    key: KEY_T
+    action: command
+    command: exo-open --launch TerminalEmulator
+  - modifiers: [meta]
+    key: KEY_D
+    action: command
+    command: horneroctl apps launch
+  - modifiers: [meta, shift]
+    key: KEY_D
+    action: command
+    command: horneroctl shell ipc -- call drawers toggle dashboard
+  - modifiers: [meta, shift]
+    key: KEY_B
+    action: command
+    command: horneroctl shell ipc -- call drawers toggle layoutPicker
+  - modifiers: [meta]
+    key: KEY_X
+    action: command
+    command: horneroctl shell ipc -- call drawers toggle session
+  - modifiers: [meta]
+    key: KEY_COMMA
+    action: command
+    command: horneroctl shell ipc -- call controlCenter open appearance
+  - modifiers: [meta]
+    key: KEY_E
+    action: command
+    command: horneroctl apps terminal-file --new-window --last-dir
+  - modifiers: [meta]
+    key: KEY_V
+    action: command
+    command: hornero-clipboard
+  - modifiers: [meta]
+    key: KEY_L
+    action: command
+    command: horneroctl shell ipc -- call lock lock
+  - modifiers: []
+    key: KEY_PRINT
+    action: command
+    command: horneroctl capture screenshot --yes
