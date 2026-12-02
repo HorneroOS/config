@@ -12,6 +12,13 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "hornero-welcome-float",
+	match = { class = "^org[.]quickshell$", title = "^Hornero Welcome.*$" },
+	float = true,
+	center = true,
+})
+
+hl.window_rule({
 	name = "pavucontrol-float",
 	match = { class = ".*pavucontrol.*" },
 	float = true,
