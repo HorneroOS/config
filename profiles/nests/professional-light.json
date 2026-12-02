@@ -1,0 +1,24 @@
+{
+  "$schema": "./nest.schema.json",
+  "schemaVersion": 1,
+  "id": "professional-light",
+  "name": "Professional Light",
+  "author": "HorneroOS",
+  "license": "MIT",
+  "description": "Calm White Ceramic editorial workspace with Quiet personality and distraction-free Focus mode.",
+  "personality": "quiet",
+  "theme": "hornero-signal-day",
+  "chromatic": {
+    "enabled": false,
+    "variant": "muted"
+  },
+  "layoutPreset": "hornero-left",
+  "experienceMode": "focus",
+  "workspaceFace": "minimal",
+  "wallpaper": "hornero-signal-day/signal-grid-day.png",
+  "recommendedExtensions": [
+    "hornero-agenda",
+    "hornero-pomodoro",
+    "hornero-world-clock"
+  ]
+}

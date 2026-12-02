@@ -180,6 +180,8 @@ for id in hornero-signal-night hornero-signal-day hornero-signal-contrast \
 done
 diff -r "$STAGE/.local/share/hornero/shell-presets" "$ROOT/usr/share/hornero/shell-presets" >/dev/null 2>&1 \
   && pass "layout preset payload (pinned HorneroOS/shell source)" || fail "layout preset payload"
+diff -r "$STAGE/.local/share/hornero/nests" "$ROOT/usr/share/hornero/nests" >/dev/null 2>&1 \
+  && pass "Hornero nests payload" || fail "Hornero nests payload"
 for cli in "$STAGE"/.local/bin/hornero-*; do
   cmp -s "$cli" "$ROOT/usr/share/hornero/bin/$(basename "$cli")" \
     || fail "bin adapter $(basename "$cli") differs"

@@ -273,6 +273,12 @@ else
     chmod 755 "$DATA_HOME/hornero/shell-presets"
   fi
 fi
+# --- Hornero Nests catalogue -> canonical hornero/* ---------------------------
+# Data-only desktop composition presets (schema v1). The package also installs
+# this catalogue read-only under /usr/share/hornero/nests.
+if [[ -d "$REPO_ROOT/profiles/nests" ]]; then
+  install_dir "profiles/nests" "$DATA_HOME/hornero/nests"
+fi
 # --- the Hornero shell owns org.freedesktop.Notifications --------------------
 # Stand-alone daemons (dunst, mako, swaync) claim the same bus name through
 # D-Bus activation of their systemd user units; when one wins the race (a

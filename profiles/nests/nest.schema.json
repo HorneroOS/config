@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hornero.os/config/nest.schema.json",
+  "title": "HorneroOS Hornero Nest composition preset (schema v1)",
+  "description": "Portable, data-only desktop composition preset sharing a curated look and workflow without executing arbitrary code.",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "author",
+    "license",
+    "description",
+    "personality",
+    "theme",
+    "chromatic",
+    "layoutPreset",
+    "experienceMode",
+    "workspaceFace",
+    "wallpaper",
+    "recommendedExtensions"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 280
+    },
+    "personality": {
+      "enum": [
+        "cozy",
+        "signal",
+        "kawaii",
+        "quiet",
+        "neo",
+        "arcade"
+      ]
+    },
+    "theme": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "chromatic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "variant"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "variant": {
+          "enum": [
+            "balanced",
+            "vibrant",
+            "expressive",
+            "faithful",
+            "muted",
+            "monochrome",
+            "high-contrast",
+            "neon"
+          ]
+        }
+      }
+    },
+    "layoutPreset": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "experienceMode": {
+      "enum": [
+        "focus",
+        "everyday",
+        "signal",
+        "gaming",
+        "studio"
+      ]
+    },
+    "workspaceFace": {
+      "enum": [
+        "plate",
+        "morph",
+        "trace",
+        "cockpit",
+        "minimal"
+      ]
+    },
+    "wallpaper": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*/[A-Za-z0-9._-]+\\.(?:png|jpg|jpeg|webp|gif)$",
+      "minLength": 5,
+      "maxLength": 160
+    },
+    "recommendedExtensions": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 12,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    }
+  }
+}

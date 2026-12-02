@@ -1,0 +1,24 @@
+{
+  "$schema": "./nest.schema.json",
+  "schemaVersion": 1,
+  "id": "gaming",
+  "name": "Gaming",
+  "author": "HorneroOS",
+  "license": "MIT",
+  "description": "Retro-instrument Arcade desk with Cockpit Clear overlay, low-distraction Gaming mode, and HUD tools.",
+  "personality": "arcade",
+  "theme": "hornero-signal-night",
+  "chromatic": {
+    "enabled": false,
+    "variant": "neon"
+  },
+  "layoutPreset": "cockpit-clear",
+  "experienceMode": "gaming",
+  "workspaceFace": "cockpit",
+  "wallpaper": "buenos-aires-nocturno/buenos-aires-skyline-night.jpg",
+  "recommendedExtensions": [
+    "hornero-gaming-hud",
+    "hornero-game-library",
+    "hornero-bitin"
+  ]
+}

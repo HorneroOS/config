@@ -1,0 +1,24 @@
+{
+  "$schema": "./nest.schema.json",
+  "schemaVersion": 1,
+  "id": "kawaii-desktop",
+  "name": "Kawaii Desktop",
+  "author": "HorneroOS",
+  "license": "MIT",
+  "description": "Playful lavender-ceramic warmth with Kawaii personality, bottom dock, and sakura skyline.",
+  "personality": "kawaii",
+  "theme": "jacaranda",
+  "chromatic": {
+    "enabled": false,
+    "variant": "vibrant"
+  },
+  "layoutPreset": "dock-bottom",
+  "experienceMode": "everyday",
+  "workspaceFace": "morph",
+  "wallpaper": "catppuccin-latte/cherry-blossom-blue-sky.jpg",
+  "recommendedExtensions": [
+    "hornero-capi",
+    "hornero-emoji",
+    "hornero-now-playing"
+  ]
+}

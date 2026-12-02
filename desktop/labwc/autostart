@@ -1,4 +1,5 @@
 #!/bin/sh
 # HorneroOS labwc autostart (experimental session).
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=labwc || true
 horneroctl shell start --yes &
 hornero-polkit-fallback &
