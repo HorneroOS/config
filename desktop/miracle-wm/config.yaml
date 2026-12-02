@@ -41,6 +41,10 @@ custom_actions:
     action: command
     command: horneroctl shell ipc -- call drawers toggle layoutPicker
   - modifiers: [meta]
+    key: KEY_N
+    action: command
+    command: horneroctl shell ipc -- call drawers toggle sidebar
+  - modifiers: [meta]
     key: KEY_X
     action: command
     command: horneroctl shell ipc -- call drawers toggle session

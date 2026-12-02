@@ -34,6 +34,8 @@ hl.bind("SUPER + W", hl.dsp.exec_cmd("exo-open --launch WebBrowser"))
 hl.bind("SUPER + D", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggle dashboard"))
 -- Shell layout picker (Quickshell)
 hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggle layoutPicker"))
+-- Notification center (sidebar drawer)
+hl.bind("SUPER + N", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggle sidebar"))
 -- Power menu (session drawer)
 hl.bind("SUPER + X", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggle session"))
 -- Lock screen

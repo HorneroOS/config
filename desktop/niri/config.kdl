@@ -403,6 +403,7 @@ binds {
     Mod+D hotkey-overlay-title="Open Hornero Launcher" { spawn "horneroctl" "apps" "launch"; }
     Mod+Shift+D hotkey-overlay-title="Open Hornero Dashboard" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "dashboard"; }
     Mod+Shift+B hotkey-overlay-title="Open Layout Picker" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "layoutPicker"; }
+    Mod+N hotkey-overlay-title="Open Notification Center" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "sidebar"; }
     Mod+X hotkey-overlay-title="Open Session Menu" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "session"; }
     Mod+Comma hotkey-overlay-title="Open Hornero Settings" { spawn "horneroctl" "shell" "ipc" "--" "call" "controlCenter" "open" "appearance"; }
     Mod+E hotkey-overlay-title="Open Terminal File Manager" { spawn "horneroctl" "apps" "terminal-file" "--new-window" "--last-dir"; }
