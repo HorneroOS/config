@@ -322,6 +322,16 @@ package() {
   install -dm755 "$pkgdir/usr/share/hornero/shell-presets"
   install -m644 "$presets_dir"/*.json "$pkgdir/usr/share/hornero/shell-presets/"
 
+  # Hornero Nests (data-only composition presets, schema v1) ship alongside
+  # themes and layout presets under /usr/share/hornero/nests.
+  local nests_dir="$stage/.local/share/hornero/nests"
+  if [[ ! -d "$nests_dir" || ! -f "$nests_dir/nest.schema.json" ]]; then
+    echo "error: staged Hornero nests catalogue is missing" >&2
+    return 1
+  fi
+  install -dm755 "$pkgdir/usr/share/hornero/nests"
+  install -m644 "$nests_dir"/*.json "$pkgdir/usr/share/hornero/nests/"
+
   # Brand identity (vector sources only, never binaries). This block owns
   # /usr/share/hornero/brand exclusively. Coordination: config-gtk work owns
   # desktop/gtk-theme* + /usr/share/themes — this block touches neither.

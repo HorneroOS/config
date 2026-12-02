@@ -1,0 +1,25 @@
+{
+  "$schema": "./nest.schema.json",
+  "schemaVersion": 1,
+  "id": "studio",
+  "name": "Studio",
+  "author": "HorneroOS",
+  "license": "MIT",
+  "description": "Audio and creative production desk with Signal precision, PipeWire routing, and Trace workspaces.",
+  "personality": "signal",
+  "theme": "hornero-signal-night",
+  "chromatic": {
+    "enabled": false,
+    "variant": "faithful"
+  },
+  "layoutPreset": "cockpit",
+  "experienceMode": "studio",
+  "workspaceFace": "trace",
+  "wallpaper": "hornero-signal-night/signal-grid-night.png",
+  "recommendedExtensions": [
+    "hornero-studio-audio",
+    "hornero-audio-deck",
+    "hornero-equalizer",
+    "hornero-metronome"
+  ]
+}

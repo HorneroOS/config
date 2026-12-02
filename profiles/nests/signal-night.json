@@ -1,0 +1,24 @@
+{
+  "$schema": "./nest.schema.json",
+  "schemaVersion": 1,
+  "id": "signal-night",
+  "name": "Signal Night",
+  "author": "HorneroOS",
+  "license": "MIT",
+  "description": "Precision instrument workspace with Signal personality, Cockpit dual bar, and live telemetry scopes.",
+  "personality": "signal",
+  "theme": "hornero-signal-night",
+  "chromatic": {
+    "enabled": false,
+    "variant": "balanced"
+  },
+  "layoutPreset": "cockpit",
+  "experienceMode": "signal",
+  "workspaceFace": "plate",
+  "wallpaper": "hornero-signal-night/signal-grid-night.png",
+  "recommendedExtensions": [
+    "hornero-system-insight",
+    "hornero-network-scope",
+    "hornero-git-board"
+  ]
+}

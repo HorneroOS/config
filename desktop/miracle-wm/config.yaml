@@ -13,6 +13,9 @@ outer_gaps:
   x: 18
   y: 18
 startup_apps:
+  - command: dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=miracle-wm
+    restart_on_death: false
+    in_systemd_scope: false
   - command: horneroctl shell start --yes
     restart_on_death: false
     in_systemd_scope: false
@@ -68,3 +71,7 @@ custom_actions:
     key: KEY_PRINT
     action: command
     command: horneroctl capture screenshot --yes
+  - modifiers: [shift]
+    key: KEY_PRINT
+    action: command
+    command: horneroctl capture screenshot --region --yes

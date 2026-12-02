@@ -1,0 +1,24 @@
+{
+  "$schema": "./nest.schema.json",
+  "schemaVersion": 1,
+  "id": "cozy-desktop",
+  "name": "Cozy Desktop",
+  "author": "HorneroOS",
+  "license": "MIT",
+  "description": "Warm ceramic/graphite balance with Cozy personality and Hornero Left rail.",
+  "personality": "cozy",
+  "theme": "hornero-signal-night",
+  "chromatic": {
+    "enabled": false,
+    "variant": "balanced"
+  },
+  "layoutPreset": "hornero-left",
+  "experienceMode": "everyday",
+  "workspaceFace": "morph",
+  "wallpaper": "hornero-signal-night/signal-grid-night.png",
+  "recommendedExtensions": [
+    "hornero-calendar",
+    "hornero-weather",
+    "hornero-quick-notes"
+  ]
+}
