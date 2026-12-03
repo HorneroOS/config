@@ -147,3 +147,11 @@ hl.animation({
 	bezier = "linear",
 	style = "fade",
 })
+
+-- Prevent compositor layer animations from double-animating QuickShell
+-- surfaces (which honour Reduced Motion via Choreography.reducedMotion).
+hl.layer_rule({
+	name = "hornero-shell-no-anim",
+	match = { namespace = "^hornero-.*$" },
+	no_anim = true,
+})

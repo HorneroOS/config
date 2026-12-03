@@ -113,6 +113,10 @@ diff -r "$STAGE/.config" "$ROOT/etc/xdg" --exclude=gtkrc-2.0 --exclude=hornero -
 [[ ! -e "$ROOT/etc/xdg/Thunar/uca.xml" ]] \
   && pass "package leaves Thunar-owned system uca.xml untouched" \
   || fail "package conflicts with Thunar-owned system uca.xml"
+cmp -s "$STAGE/.config/Thunar/uca.xml" "$ROOT/etc/skel/.config/Thunar/uca.xml" \
+  && cmp -s "$STAGE/.config/Thunar/uca.xml" "$ROOT/usr/share/hornero/thunar/uca.xml" \
+  && pass "Thunar uca.xml ships in skel and /usr/share/hornero/thunar for missing-only seeding" \
+  || fail "Thunar uca.xml skel/share copy missing or differs"
 for file in alacritty.toml hornero-signal-night.toml hornero-signal-day.toml hornero-colors.toml; do
   cmp -s "$STAGE/.config/alacritty/$file" "$ROOT/etc/alacritty/$file" \
     && pass "Alacritty system fallback $file" \
@@ -221,6 +225,28 @@ cmp -s "$REPO_ROOT/system/systemd-preset/90-hornero-workstation.preset" \
   "$ROOT/usr/lib/systemd/system-preset/90-hornero-workstation.preset" \
   && pass "workstation systemd preset at /usr/lib/systemd/system-preset" \
   || fail "workstation systemd preset missing/different"
+cmp -s "$REPO_ROOT/system/systemd-slice/user-.slice.d/10-hornero-workstation.conf" \
+  "$ROOT/usr/lib/systemd/system/user-.slice.d/10-hornero-workstation.conf" \
+  && pass "workstation user-slice drop-in at /usr/lib/systemd/system/user-.slice.d" \
+  || fail "workstation user-slice drop-in missing/different"
+for slice_file in app-agents.slice app-models.slice app-games.slice app-studio.slice; do
+  cmp -s "$STAGE/.config/systemd/user/$slice_file" \
+    "$ROOT/etc/systemd/user/$slice_file" \
+    && pass "systemd user slice $slice_file installed at /etc/systemd/user" \
+    || fail "systemd user slice $slice_file missing/different"
+done
+for scx_file in profiles.toml scx_loader.toml; do
+  cmp -s "$REPO_ROOT/system/scx/$scx_file" \
+    "$ROOT/usr/share/hornero/scx/$scx_file" \
+    && pass "SCX config $scx_file shipped under /usr/share/hornero/scx" \
+    || fail "SCX config $scx_file missing/different"
+done
+for pac_file in cachyos-policy.toml cachyos-level1-kernel.conf cachyos-level2-performance.conf cachyos-level3-userspace.conf; do
+  cmp -s "$REPO_ROOT/system/pacman/$pac_file" \
+    "$ROOT/usr/share/hornero/pacman/$pac_file" \
+    && pass "CachyOS pacman template $pac_file shipped under /usr/share/hornero/pacman" \
+    || fail "CachyOS pacman template $pac_file missing/different"
+done
 [[ -f "$ROOT/usr/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png" ]] \
   && [[ -f "$ROOT/etc/skel/.local/state/hornero/wallpaper/path" ]] \
   && [[ "$(cat "$ROOT/etc/skel/.local/state/hornero/wallpaper/path")" == "/usr/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png" ]] \

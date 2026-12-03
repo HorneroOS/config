@@ -1,0 +1,80 @@
+# HorneroOS 3-level CachyOS repository integration policy.
+# Installed to /usr/share/hornero/pacman/cachyos-policy.toml.
+#
+# Reference templates only: Hornero never modifies /etc/pacman.conf silently,
+# never replaces Arch userspace by default, never weakens SigLevel, and never
+# performs partial upgrades (full `pacman -Syu` sync is always required).
+
+schema_version = 1
+sig_level = "Required DatabaseOptional"
+forbidden_sig_levels = ["TrustAll", "Never", "Optional"]
+conflicting_repos = ["chaotic-aur"]
+restore_command = "horneroctl repo remove-provider cachyos --yes"
+
+[keyring]
+package = "cachyos-keyring"
+mirrorlist_package = "cachyos-mirrorlist"
+master_fingerprint = "882DCFE48E2051D48E2562ABF3B607488DB35A47"
+short_key_id = "F3B607488DB35A47"
+signer_label = "CachyOS Repository Signing Key"
+
+[levels.level1]
+id = "level1"
+title = "Level 1 — Kernel Integration (Priority)"
+default_enabled = false
+requires_confirmation = true
+replaces_arch_userspace = false
+repo_precedence = "below-arch-core-extra-multilib"
+template = "cachyos-level1-kernel.conf"
+allowlist = [
+  "linux-cachyos",
+  "linux-cachyos-headers",
+  "linux-cachyos-lts",
+  "linux-cachyos-lts-headers",
+  "linux-cachyos-bore",
+  "linux-cachyos-bore-headers",
+  "linux-cachyos-hardened",
+  "linux-cachyos-hardened-headers",
+  "linux-cachyos-eac",
+  "linux-cachyos-eac-headers",
+  "cachyos-keyring",
+  "cachyos-mirrorlist",
+  "cachyos-eac-signing-key",
+  "systemd-boot-cachyos-signed",
+  "linux-cachyos-nvidia-open",
+  "linux-cachyos-lts-nvidia-open",
+  "linux-cachyos-bore-nvidia-open",
+  "linux-cachyos-hardened-nvidia-open",
+  "linux-cachyos-eac-nvidia-open",
+  "linux-cachyos-zfs",
+  "linux-cachyos-eac-zfs",
+]
+
+[levels.level2]
+id = "level2"
+title = "Level 2 — Performance Integration (Allowlisted Upstream Tooling)"
+default_enabled = false
+requires_confirmation = true
+replaces_arch_userspace = false
+repo_precedence = "below-arch-core-extra-multilib"
+template = "cachyos-level2-performance.conf"
+extends = "level1"
+allowlist = [
+  "scx-scheds",
+  "scx-tools",
+  "cachyos-rate-mirrors",
+  "ananicy-cpp",
+]
+conflict_checked = ["ananicy-cpp"]
+
+[levels.level3]
+id = "level3"
+title = "Level 3 — Experimental Optimized Userspace (Explicit Opt-In Only)"
+default_enabled = false
+requires_confirmation = true
+requires_isa_probe = true
+requires_snapshot_plan = true
+replaces_arch_userspace = true
+repo_precedence = "above-arch-core-extra-multilib"
+template = "cachyos-level3-userspace.conf"
+isa_tiers = ["x86-64-v3", "x86-64-v4", "znver4"]

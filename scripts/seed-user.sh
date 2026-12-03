@@ -116,6 +116,14 @@ seed_tree "$SKEL/.config/btop" "$DEST/.config/btop"
 seed_tree "$SKEL/.config/cava" "$DEST/.config/cava"
 seed_tree "$SKEL/.config/environment.d" "$DEST/.config/environment.d"
 
+# Thunar custom actions cannot ship at /etc/xdg/Thunar/uca.xml (Arch's
+# thunar package owns that path), so seed missing-only into user config.
+if [[ -f $SHARE/thunar/uca.xml ]]; then
+  seed_file "$SHARE/thunar/uca.xml" "$DEST/.config/Thunar/uca.xml"
+else
+  seed_tree "$SKEL/.config/Thunar" "$DEST/.config/Thunar"
+fi
+
 # Shell baseline only when the account has none of its own.
 seed_file "$SKEL/.zshrc" "$DEST/.zshrc"
 

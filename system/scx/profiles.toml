@@ -1,0 +1,107 @@
+# HorneroOS declarative sched-ext (SCX) and performance profile catalogue.
+# Installed to /usr/share/hornero/scx/profiles.toml.
+#
+# Single-scheduler exclusivity:
+#   Only one userspace scheduler/tuning daemon may run at a time. Applying an
+#   SCX profile via horneroctl uses scx_loader.service (scx-tools) and checks
+#   that conflicting daemons (scx.service, ananicy-cpp.service,
+#   auto-cpufreq.service, tuned.service) are stopped/disabled first.
+#
+# Runtime vs reboot boundary:
+#   - Switching profiles/schedulers on a kernel with /sys/kernel/sched_ext
+#     takes effect at runtime with zero reboot.
+#   - Switching kernels (e.g. to linux-cachyos or linux-cachyos-eac) requires
+#     a reboot; Hornero never auto-reboots.
+#
+# Clean native EEVDF fallback:
+#   sudo systemctl disable --now scx_loader.service scx.service
+
+schema_version = 1
+preferred_manager = "scx_loader.service"
+native_fallback = "eevdf"
+sysfs_sched_ext = "/sys/kernel/sched_ext"
+restore_command = "sudo systemctl disable --now scx_loader.service scx.service"
+mutually_exclusive_services = [
+  "scx_loader.service",
+  "scx.service",
+  "ananicy-cpp.service",
+  "auto-cpufreq.service",
+  "tuned.service",
+]
+
+[profiles.balanced]
+id = "balanced"
+title = "Balanced"
+scx_scheduler = "scx_cosmos"
+scx_mode = "Auto"
+power_profile = "balanced"
+audio_mode = "balanced"
+gamemode = false
+default = true
+description = "General desktop responsiveness with low idle power draw across mixed workloads."
+
+[profiles.performance]
+id = "performance"
+title = "Performance"
+scx_scheduler = "scx_bpfland"
+scx_mode = "LowLatency"
+power_profile = "performance"
+audio_mode = "balanced"
+gamemode = false
+default = false
+description = "Interactive throughput and low wake-up latency for heavy desktop and workstation bursts."
+
+[profiles.development]
+id = "development"
+title = "Development"
+scx_scheduler = "scx_rusty"
+scx_mode = "Auto"
+power_profile = "balanced"
+audio_mode = "balanced"
+gamemode = false
+default = false
+description = "Concurrent coding agents, parallel builds, and containers isolated cleanly under app-agents.slice."
+
+[profiles.studio]
+id = "studio"
+title = "Studio"
+scx_scheduler = "scx_lavd"
+scx_mode = "LowLatency"
+power_profile = "performance"
+audio_mode = "low-latency"
+gamemode = false
+default = false
+description = "Low-jitter scheduling and PipeWire studio continuity under app-studio.slice."
+
+[profiles.gaming]
+id = "gaming"
+title = "Gaming"
+scx_scheduler = "scx_lavd"
+scx_mode = "Gaming"
+power_profile = "performance"
+audio_mode = "balanced"
+gamemode = true
+default = false
+description = "Prioritized game frame pacing and app-games.slice CPU/I/O weights with compositor GameMode."
+
+[profiles.competitive-gaming]
+id = "competitive-gaming"
+title = "Competitive Gaming"
+scx_scheduler = "scx_flash"
+scx_mode = "Gaming"
+power_profile = "performance"
+audio_mode = "balanced"
+gamemode = true
+default = false
+description = "Ultra-low scheduling latency for competitive titles (pair with linux-cachyos-eac when EAC Linux v2 is required)."
+
+[profiles.battery]
+id = "battery"
+title = "Battery"
+scx_scheduler = "scx_cosmos"
+scx_mode = "PowerSave"
+power_profile = "power-saver"
+audio_mode = "balanced"
+gamemode = false
+default = false
+description = "Power-efficient core consolidation and reduced boost churn for unplugged mobile sessions."

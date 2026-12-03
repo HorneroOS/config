@@ -17,7 +17,7 @@ include hornero-keybinds.conf
 for_window [title="^(Picture-in-Picture|Picture in picture)$"] floating enable
 for_window [app_id="^(yazi-popup|com\\.horneroos\\.yazi-popup)$"] floating enable
 for_window [app_id="^(pavucontrol|nm-connection-editor)$"] floating enable
-for_window [app_id="^steam_app.*$"] fullscreen enable
+for_window [app_id="^(steam_app.*|gamescope|steam_proton|.*\\.exe)$"] fullscreen enable, inhibit_idle fullscreen
 
 exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
 exec horneroctl shell start --yes

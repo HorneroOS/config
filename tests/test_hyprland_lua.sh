@@ -43,6 +43,23 @@ done < <(grep -oE '(load_factory|load_user)\("[^"]+\.lua"\)' "$HYPR/hyprland.lua
 [[ "$mod_count" -ge 17 ]] || fail "hyprland.lua resolved only $mod_count modules (expected >= 17)"
 echo "TEST-PASS: every module in hyprland.lua resolves ($mod_count modules)"
 
+# Animation profiles: no duplicate animation leaves (e.g. duplicate windowsMove)
+# and QuickShell layer surfaces declare hl.layer_rule with no_anim = true so
+# compositor layer transitions never double-animate MotionAnim.
+python3 - "$HYPR/hyprland.lua.d" <<'PY' || fail "animation profile contract failed"
+import re, sys
+from pathlib import Path
+hypr_d = Path(sys.argv[1])
+for anim in sorted(hypr_d.glob("animations*.lua")):
+    text = anim.read_text(encoding="utf-8")
+    leaves = re.findall(r'leaf\s*=\s*"([^"]+)"', text)
+    assert len(leaves) == len(set(leaves)), f"{anim.name}: duplicate animation leaf(s)"
+    assert "hl.layer_rule" in text and "no_anim = true" in text, (
+        f"{anim.name}: missing hl.layer_rule no_anim = true for QuickShell"
+    )
+PY
+echo "TEST-PASS: animation profiles have unique leaves and QuickShell layer no_anim"
+
 # Parity inventories (frozen from the retired hyprlang tree).
 binds=$(grep -c 'hl\.bind' "$HYPR/hyprland.lua.d/keybindings.lua")
 # 145 frozen from the retired tree, minus the SUPER + L focus-right bind

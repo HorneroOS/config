@@ -1,0 +1,43 @@
+# HorneroOS declarative scx_loader baseline template (scx-tools).
+# Installed to /usr/share/hornero/scx/scx_loader.toml (reference template;
+# never overwrites /usr/share/scx_loader/config.toml or /etc/scx_loader.toml
+# unless explicitly applied by an admin or horneroctl perf).
+
+default_sched = "scx_cosmos"
+default_mode = "Auto"
+allow_custom_scheds = false
+
+[scheds.scx_cosmos]
+auto_mode = []
+gaming_mode = []
+lowlatency_mode = []
+powersave_mode = []
+server_mode = []
+
+[scheds.scx_bpfland]
+auto_mode = ["-m", "auto"]
+gaming_mode = ["-m", "all"]
+lowlatency_mode = ["-m", "performance"]
+powersave_mode = ["-s", "20000", "-m", "powersave"]
+server_mode = ["-s", "20000"]
+
+[scheds.scx_lavd]
+auto_mode = ["--autopilot", "--pinned-slice-us", "500"]
+gaming_mode = ["--performance", "--pinned-slice-us", "500"]
+lowlatency_mode = ["--performance", "--pinned-slice-us", "500"]
+powersave_mode = ["--powersave", "--pinned-slice-us", "500"]
+server_mode = ["--performance", "--slice-min-us", "3000", "--slice-max-us", "10000", "--pinned-slice-us", "3000"]
+
+[scheds.scx_rusty]
+auto_mode = []
+gaming_mode = []
+lowlatency_mode = []
+powersave_mode = []
+server_mode = []
+
+[scheds.scx_flash]
+auto_mode = []
+gaming_mode = ["-m", "performance"]
+lowlatency_mode = ["-m", "performance"]
+powersave_mode = ["-m", "powersave", "-I", "100"]
+server_mode = []

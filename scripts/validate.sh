@@ -90,12 +90,15 @@ try:
     json.loads(text)
 except Exception as e: err(f"{ff}: {e}")
 
-# TOML: handlr + base profile
+# TOML: handlr + base profile + SCX + CachyOS pacman policy
 for f in (root/"xdg"/"handlr"/"handlr.toml", root/"profiles"/"base"/"profile.toml",
           root/"desktop"/"alacritty"/"alacritty.toml",
           root/"desktop"/"alacritty"/"hornero-signal-night.toml",
           root/"desktop"/"alacritty"/"hornero-signal-day.toml",
-          root/"desktop"/"alacritty"/"hornero-colors.toml"):
+          root/"desktop"/"alacritty"/"hornero-colors.toml",
+          root/"system"/"scx"/"profiles.toml",
+          root/"system"/"scx"/"scx_loader.toml",
+          root/"system"/"pacman"/"cachyos-policy.toml"):
     try: tomllib.loads(f.read_text())
     except Exception as e: err(f"{f}: {e}")
 
@@ -135,6 +138,11 @@ for f in (root/"desktop"/"xdg-desktop-portal"/"hyprland-portals.conf",
           root/"desktop"/"xdg-desktop-portal"/"labwc-portals.conf",
           *sorted((root/"desktop"/"wayland-sessions").glob("*.desktop")),
           root/"desktop"/"systemd"/"user"/"hornero-flathub-setup.service",
+          root/"desktop"/"systemd"/"user"/"app-agents.slice",
+          root/"desktop"/"systemd"/"user"/"app-models.slice",
+          root/"desktop"/"systemd"/"user"/"app-games.slice",
+          root/"desktop"/"systemd"/"user"/"app-studio.slice",
+          root/"system"/"systemd-slice"/"user-.slice.d"/"10-hornero-workstation.conf",
           root/"desktop"/"studio-presets"/"obs-studio"/"basic.ini",
           root/"desktop"/"studio-presets"/"obs-studio"/"vaapi-1080p60.ini",
           root/"desktop"/"studio-presets"/"obs-studio"/"nvenc-1080p60.ini",
@@ -247,6 +255,27 @@ while IFS= read -r mod; do
 done < <(grep -oE '(load_factory|load_user)\("[^"]+\.lua"\)|dofile\(here \.\. "[^"]+\.lua"\)' "$REPO_ROOT/desktop/hypr/hyprland.lua" | sed -E 's/.*"([^"]+)".*/\1/')
 if [[ $HYPR_MOD_COUNT -lt 17 ]]; then
   echo "VALIDATE-FAIL: hyprland.lua resolved only $HYPR_MOD_COUNT modules (expected >= 17)" >&2
+  HYPR_FAIL=1; FAIL=1
+fi
+if ! python3 - "$REPO_ROOT/desktop/hypr/hyprland.lua.d" <<'PY'
+import re, sys
+from pathlib import Path
+hypr_d = Path(sys.argv[1])
+errors = []
+for anim_file in sorted(hypr_d.glob("animations*.lua")):
+    text = anim_file.read_text(encoding="utf-8")
+    leaves = re.findall(r'leaf\s*=\s*"([^"]+)"', text)
+    if len(leaves) != len(set(leaves)):
+        dups = sorted({l for l in leaves if leaves.count(l) > 1})
+        errors.append(f"{anim_file.name}: duplicate animation leaf(s): {dups}")
+    if "hl.layer_rule" not in text or "no_anim = true" not in text:
+        errors.append(f"{anim_file.name}: missing QuickShell hl.layer_rule no_anim = true")
+if errors:
+    for e in errors:
+        print("VALIDATE-FAIL:", e, file=sys.stderr)
+    sys.exit(1)
+PY
+then
   HYPR_FAIL=1; FAIL=1
 fi
 [[ $HYPR_FAIL -eq 0 ]] && pass "hypr sanity (Lua-only, luac -p, modules resolve, no legacy refs)"
@@ -456,9 +485,9 @@ else
   fail "Bluetooth config contract"
 fi
 
-# --- Workstation sysctl + systemd preset + Studio ALSA anti-suspend -----------
+# --- Workstation sysctl + systemd preset + slices + SCX + CachyOS pacman + Studio ALSA ---
 if python3 - "$REPO_ROOT" <<'PY'
-import re, sys
+import configparser, re, sys, tomllib
 from pathlib import Path
 root = Path(sys.argv[1])
 errors = []
@@ -499,6 +528,55 @@ for unit in ("systemd-oomd.service", "paccache.timer", "fstrim.timer"):
     if f"enable {unit}" not in directives:
         errors.append(f"{preset}: missing enable {unit}")
 
+# Systemd slices: app-{agents,models,games,studio}.slice + user-.slice.d
+for sname in ("app-agents.slice", "app-models.slice", "app-games.slice", "app-studio.slice"):
+    spath = root / "desktop/systemd/user" / sname
+    if not spath.is_file():
+        errors.append(f"missing systemd user slice: {spath}")
+    else:
+        cp = configparser.ConfigParser(strict=True, interpolation=None)
+        cp.read_string(spath.read_text())
+        if "Slice" not in cp or cp["Slice"].get("Slice") != "app.slice":
+            errors.append(f"{spath}: must declare Slice=app.slice")
+
+# SCX performance profiles & scx_loader template
+scx_profiles = tomllib.loads((root / "system/scx/profiles.toml").read_text())
+expected_profiles = {
+    "balanced", "performance", "development", "studio",
+    "gaming", "competitive-gaming", "battery",
+}
+if set(scx_profiles.get("profiles", {})) != expected_profiles:
+    errors.append(f"system/scx/profiles.toml profiles mismatch: {set(scx_profiles.get('profiles', {}))}")
+if scx_profiles.get("native_fallback") != "eevdf":
+    errors.append("system/scx/profiles.toml native_fallback must be eevdf")
+scx_loader = tomllib.loads((root / "system/scx/scx_loader.toml").read_text())
+for pid, pdata in scx_profiles.get("profiles", {}).items():
+    sched = pdata.get("scx_scheduler")
+    if sched not in scx_loader.get("scheds", {}):
+        errors.append(f"system/scx/profiles.toml[{pid}]: scheduler {sched!r} missing from scx_loader.toml")
+
+# CachyOS 3-level pacman templates & policy
+pac_policy = tomllib.loads((root / "system/pacman/cachyos-policy.toml").read_text())
+if pac_policy.get("sig_level") != "Required DatabaseOptional":
+    errors.append("cachyos-policy.toml must enforce SigLevel = Required DatabaseOptional")
+levels = pac_policy.get("levels", {})
+for lvl in ("level1", "level2", "level3"):
+    if lvl not in levels:
+        errors.append(f"cachyos-policy.toml missing {lvl}")
+        continue
+    if levels[lvl].get("default_enabled") is not False:
+        errors.append(f"cachyos-policy.toml[{lvl}]: default_enabled must be false")
+    tmpl = root / "system/pacman" / levels[lvl]["template"]
+    if not tmpl.is_file():
+        errors.append(f"missing pacman template: {tmpl}")
+        continue
+    ttext = tmpl.read_text()
+    if "SigLevel = Required DatabaseOptional" not in ttext:
+        errors.append(f"{tmpl}: missing SigLevel = Required DatabaseOptional")
+    for bad in ("TrustAll", "SigLevel = Never", "SigLevel = Optional"):
+        if bad in ttext:
+            errors.append(f"{tmpl}: forbidden SigLevel directive {bad!r}")
+
 wp_studio = root / "desktop/wireplumber/wireplumber.conf.d/52-hornero-studio-nosuspend.conf"
 wp_text = wp_studio.read_text()
 for needle in ("monitor.alsa.rules", "~alsa_output.*", "~alsa_input.*", "session.suspend-timeout-seconds = 0"):
@@ -510,9 +588,27 @@ for e in errors:
 sys.exit(1 if errors else 0)
 PY
 then
-  pass "Workstation sysctl, systemd preset, and Studio ALSA anti-suspend"
+  pass "Workstation sysctl, systemd preset, slices, SCX, CachyOS pacman templates, and Studio ALSA"
 else
-  fail "Workstation sysctl, systemd preset, and Studio ALSA anti-suspend"
+  fail "Workstation sysctl, systemd preset, slices, SCX, CachyOS pacman templates, and Studio ALSA"
+fi
+
+# --- seed-user.sh missing-only Thunar/Ghostty contract ------------------------
+if grep -q 'seed_file "\$SHARE/thunar/uca.xml" "\$DEST/.config/Thunar/uca.xml"' "$REPO_ROOT/scripts/seed-user.sh" \
+    && grep -q 'seed_tree "\$SKEL/.config/ghostty" "\$DEST/.config/ghostty"' "$REPO_ROOT/scripts/seed-user.sh"; then
+  pass "seed-user.sh seeds Thunar uca.xml and Ghostty config missing-only"
+else
+  fail "seed-user.sh missing Thunar uca.xml or Ghostty seeding"
+fi
+
+# --- hypridle inhibitor contract ---------------------------------------------
+if grep -qE '^\s*ignore_dbus_inhibit\s*=\s*false\b' "$REPO_ROOT/desktop/hypr/hypridle.conf" \
+    && grep -qE '^\s*ignore_systemd_inhibit\s*=\s*false\b' "$REPO_ROOT/desktop/hypr/hypridle.conf" \
+    && grep -qE '^\s*ignore_wayland_inhibit\s*=\s*false\b' "$REPO_ROOT/desktop/hypr/hypridle.conf" \
+    && ! grep -qE '^\s*ignore_inhibit\s*=\s*true\b' "$REPO_ROOT/desktop/hypr/hypridle.conf"; then
+  pass "hypridle.conf honors Wayland, D-Bus, and systemd idle inhibitors"
+else
+  fail "hypridle.conf must explicitly honor Wayland, D-Bus, and systemd idle inhibitors"
 fi
 
 # --- personal-data guard ------------------------------------------------------------
