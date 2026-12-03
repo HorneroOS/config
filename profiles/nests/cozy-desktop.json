@@ -5,7 +5,7 @@
   "name": "Cozy Desktop",
   "author": "HorneroOS",
   "license": "MIT",
-  "description": "Warm ceramic/graphite balance with Cozy personality and Hornero Left rail.",
+  "description": "Warm lakeside calm with Cozy personality, rounded ceramic cards, and Hornero Left rail.",
   "personality": "cozy",
   "theme": "hornero-signal-night",
   "chromatic": {
@@ -15,7 +15,7 @@
   "layoutPreset": "hornero-left",
   "experienceMode": "everyday",
   "workspaceFace": "morph",
-  "wallpaper": "hornero-signal-night/signal-grid-night.png",
+  "wallpaper": "landscape/lakeside-cabin-pine-island.jpg",
   "recommendedExtensions": [
     "hornero-calendar",
     "hornero-weather",
