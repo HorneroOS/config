@@ -28,7 +28,7 @@ EXPECTED_STARTER_NESTS = (
 
 PERSONALITIES = ("cozy", "signal", "kawaii", "quiet", "neo", "arcade")
 EXPERIENCE_MODES = ("focus", "everyday", "signal", "gaming", "studio")
-WORKSPACE_FACES = ("plate", "morph", "trace", "cockpit", "minimal")
+WORKSPACE_FACES = ("plate", "morph", "trace", "cockpit", "minimal", "cozy", "pixel")
 CHROMATIC_VARIANTS = (
     "balanced",
     "vibrant",
