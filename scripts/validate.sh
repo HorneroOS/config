@@ -601,6 +601,16 @@ else
   fail "seed-user.sh missing Thunar uca.xml or Ghostty seeding"
 fi
 
+# --- hypridle inhibitor contract ---------------------------------------------
+if grep -qE '^\s*ignore_dbus_inhibit\s*=\s*false\b' "$REPO_ROOT/desktop/hypr/hypridle.conf" \
+    && grep -qE '^\s*ignore_systemd_inhibit\s*=\s*false\b' "$REPO_ROOT/desktop/hypr/hypridle.conf" \
+    && grep -qE '^\s*ignore_wayland_inhibit\s*=\s*false\b' "$REPO_ROOT/desktop/hypr/hypridle.conf" \
+    && ! grep -qE '^\s*ignore_inhibit\s*=\s*true\b' "$REPO_ROOT/desktop/hypr/hypridle.conf"; then
+  pass "hypridle.conf honors Wayland, D-Bus, and systemd idle inhibitors"
+else
+  fail "hypridle.conf must explicitly honor Wayland, D-Bus, and systemd idle inhibitors"
+fi
+
 # --- personal-data guard ------------------------------------------------------------
 if "$REPO_ROOT/scripts/guard-personal-data.sh"; then
   pass "personal-data guard"

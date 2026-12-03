@@ -100,3 +100,14 @@ def test_cachyos_pacman_three_levels_preserve_siglevel_and_arch_userspace():
             assert "BELOW [core], [extra], and [multilib]" in tmpl
         else:
             assert "EXPLICIT OPT-IN ONLY" in tmpl
+
+
+def test_hypridle_honors_wayland_dbus_and_systemd_inhibitors():
+    hypridle = (ROOT / "desktop/hypr/hypridle.conf").read_text(encoding="utf-8")
+    for key in ("ignore_dbus_inhibit", "ignore_systemd_inhibit", "ignore_wayland_inhibit"):
+        assert re.search(rf"(?m)^\s*{key}\s*=\s*false\b", hypridle), (
+            f"hypridle.conf missing {key} = false"
+        )
+    assert not re.search(r"(?m)^\s*ignore_inhibit\s*=\s*true\b", hypridle)
+    autostart = (ROOT / "desktop/hypr/hyprland.lua.d/autostart.lua").read_text(encoding="utf-8")
+    assert 'hl.exec_cmd("hypridle")' in autostart
