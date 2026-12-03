@@ -151,14 +151,6 @@ hl.animation({
 })
 
 hl.animation({
-	leaf = "windowsMove",
-	enabled = true,
-	speed = 6,
-	bezier = "wind",
-	style = "slide",
-})
-
-hl.animation({
 	leaf = "layers",
 	enabled = true,
 	speed = 4,
@@ -180,4 +172,12 @@ hl.animation({
 	speed = 4,
 	bezier = "easeOut",
 	style = "slide",
+})
+
+-- Prevent compositor layer slide/fade animations from double-animating
+-- QuickShell surfaces that drive their own MotionAnim choreography.
+hl.layer_rule({
+	name = "hornero-shell-no-anim",
+	match = { namespace = "^hornero-.*$" },
+	no_anim = true,
 })

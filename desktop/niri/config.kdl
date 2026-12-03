@@ -354,13 +354,14 @@ window-rule {
     open-floating true
 }
 
-// Steam games (app-id steam_app_<appid>) open fullscreen, mirroring the
-// Hyprland steam-games rule. Niri has no special:games workspace, so only
-// the fullscreen intent is shared; compositor-specific placement stays
-// in each compositor's own config.
+// Steam, Gamescope, and Wine/Proton games open fullscreen with on-demand VRR,
+// mirroring the Hyprland steam-games rule. Niri has no special:games workspace,
+// so only the fullscreen and VRR intent is shared; compositor-specific
+// placement stays in each compositor's own config.
 window-rule {
-    match app-id=r#"^steam_app.*$"#
+    match app-id=r#"^(steam_app.*|gamescope|steam_proton|.*\.exe)$"#
     open-fullscreen true
+    variable-refresh-rate true
 }
 
 // Example: block out two password managers from screen capture.

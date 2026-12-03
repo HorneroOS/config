@@ -26,4 +26,10 @@ grep -q 'content = "game"' "$ROOT/desktop/hypr/hyprland.lua.d/window-rules.lua" 
   || { echo "Hyprland steam-games rule missing content = game"; exit 1; }
 grep -q 'variable-refresh-rate on-demand=true' "$ROOT/desktop/niri/config.kdl" \
   || { echo "Niri config.kdl missing variable-refresh-rate on-demand=true guidance"; exit 1; }
+grep -q 'variable-refresh-rate true' "$ROOT/desktop/niri/config.kdl" \
+  || { echo "Niri config.kdl gaming rule missing variable-refresh-rate true"; exit 1; }
+grep -q 'idle_inhibit = "always"' "$ROOT/desktop/hypr/hyprland.lua.d/window-rules.lua" \
+  || { echo "Hyprland steam-games rule missing idle_inhibit = always"; exit 1; }
+grep -q 'inhibit_idle fullscreen' "$ROOT/desktop/sway/config" \
+  || { echo "Sway gaming rule missing inhibit_idle fullscreen"; exit 1; }
 echo "gaming window rules: OK"

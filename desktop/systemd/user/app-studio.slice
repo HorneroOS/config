@@ -1,0 +1,17 @@
+# HorneroOS: resource isolation slice for creative workstation workloads
+# (DAWs, OBS, video/3D rendering) prioritizing interactive audio/video
+# continuity over background agents/models while capping runaway memory.
+[Unit]
+Description=Creative Studio Slice
+Documentation=man:systemd.slice(5) man:systemd.resource-control(5)
+
+[Slice]
+Slice=app.slice
+CPUAccounting=true
+CPUWeight=150
+IOAccounting=true
+IOWeight=150
+MemoryAccounting=true
+MemoryHigh=75%
+ManagedOOMSwap=auto
+ManagedOOMMemoryPressure=auto

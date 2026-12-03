@@ -1,0 +1,16 @@
+# HorneroOS: resource isolation slice for games and Wine/Proton/Gamescope
+# launches so active gameplay receives priority CPU/I/O scheduling over
+# background agents and model loaders, and avoids premature systemd-oomd kills.
+[Unit]
+Description=Games Slice
+Documentation=man:systemd.slice(5) man:systemd.resource-control(5)
+
+[Slice]
+Slice=app.slice
+CPUAccounting=true
+CPUWeight=200
+IOAccounting=true
+IOWeight=200
+MemoryAccounting=true
+ManagedOOMSwap=auto
+ManagedOOMMemoryPressure=auto

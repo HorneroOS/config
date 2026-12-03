@@ -1,6 +1,7 @@
 # HorneroOS: resource isolation slice for local LLM inference daemons
 # (Ollama, llama-server, etc.) so heavy model loads never freeze the
 # interactive desktop while retaining systemd-oomd protection.
+# Measured policy: CPUWeight=20, IOWeight=20, MemoryHigh=50% with systemd-oomd.
 [Unit]
 Description=Local AI Models Slice
 Documentation=man:systemd.slice(5) man:systemd.resource-control(5)
@@ -12,5 +13,6 @@ CPUWeight=20
 IOAccounting=true
 IOWeight=20
 MemoryAccounting=true
+MemoryHigh=50%
 ManagedOOMSwap=kill
 ManagedOOMMemoryPressure=kill

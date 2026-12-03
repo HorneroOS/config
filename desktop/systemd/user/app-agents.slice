@@ -1,6 +1,7 @@
-# HorneroOS: resource isolation slice for coding agent sandboxes and
-# autonomous background workers so they stay responsive without starving
-# the interactive compositor or terminal.
+# HorneroOS: resource isolation slice for coding agent sandboxes, builds,
+# containers, and autonomous background workers so they stay responsive
+# without starving the interactive compositor, studio, or game sessions.
+# Measured policy: CPUWeight=50, IOWeight=50, MemoryHigh=60% with systemd-oomd.
 [Unit]
 Description=Coding Agents Slice
 Documentation=man:systemd.slice(5) man:systemd.resource-control(5)
@@ -12,5 +13,6 @@ CPUWeight=50
 IOAccounting=true
 IOWeight=50
 MemoryAccounting=true
+MemoryHigh=60%
 ManagedOOMSwap=kill
 ManagedOOMMemoryPressure=kill
