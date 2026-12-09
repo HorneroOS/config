@@ -68,8 +68,8 @@ previews, or Hyprland window geometry picker. See
 
 Curated from generic dotfiles material: Hyprland, Niri, Kitty, Alacritty,
 Ghostty, GTK 2/3, Qt6ct, fontconfig, fastfetch, btop, cava, Thunar,
-handlr, git-minus-identity, 25 Hornero Signal theme packs (schema v2: five
-Signal Night/Day/High Contrast/Dusk/Alabaster flagships, twelve Hornero Originals and eight
+handlr, git-minus-identity, 26 Hornero Signal theme packs (schema v2: five
+Signal Night/Day/High Contrast/Dusk/Alabaster flagships, twelve Hornero Originals and nine
 community ports), 3 verified CC BY 2.0 Argentine landscape wallpapers plus 2 MIT procedural Signal wallpapers, `lib/hornero`
 implementation libraries and the `hornero-gtk-theme`-family CLI adapters.
 See `docs/DECISIONS.md` for the full copied / excluded-as-personal /
@@ -98,7 +98,7 @@ avoid the 100 ms polling cost of its inherited workstation setting.
 ```text
 desktop/    per-application defaults      -> ~/.config/<app>, ~/.gtkrc-2.0
 xdg/        git (no identity) + handlr    -> ~/.config/git, ~/.config/handlr
-profiles/   base desktop profile + 25 theme packs -> ~/.local/share/hornero/…
+profiles/   base desktop profile + 26 theme packs -> ~/.local/share/hornero/…
 shell/      stub note (interactive shell deferred)
 lib/hornero/   appearance/GTK/wallpaper implementation libs -> ~/.local/lib/hornero
 bin/        hornero-gtk-theme-family CLIs    -> ~/.local/bin

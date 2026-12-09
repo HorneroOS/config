@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "source": "profiles/themes",
-  "count": 25,
+  "count": 26,
   "entries": [
     {
       "id": "buenos-aires-nocturno",
@@ -683,6 +683,32 @@
       },
       "defaultWallpaper": "condorito-sierra-panorama.jpg",
       "wallpaperDir": "sierras"
+    },
+    {
+      "id": "tokyo-night",
+      "name": "Tokyo Night",
+      "description": "Tokyo Night ported to Signal roles: deep indigo-navy surfaces, cool moonlight ink, warm amber signal and electric cyan cue (AA-checked)",
+      "tags": [
+        "tokyo-night",
+        "indigo",
+        "night",
+        "community",
+        "dark"
+      ],
+      "mode": "dark",
+      "version": "",
+      "collection": "",
+      "collectionOrder": 0,
+      "gtkTheme": "Hornero-Signal",
+      "swatch": {
+        "base": "#1A1B26",
+        "panel": "#1F2335",
+        "ink": "#C0CAF5",
+        "signal": "#FF9E64",
+        "cue": "#7AA2F7"
+      },
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     }
   ]
 }

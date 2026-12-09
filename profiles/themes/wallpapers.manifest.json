@@ -68,6 +68,11 @@
       "wallpaperDir": "hornero-signal-night"
     },
     {
+      "id": "tokyo-night",
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
+    },
+    {
       "id": "pampa",
       "defaultWallpaper": "hornero-signal-night-01.png",
       "wallpaperDir": "hornero-signal-night"
