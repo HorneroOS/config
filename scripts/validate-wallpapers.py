@@ -4,17 +4,18 @@
 Two tiers:
 - Licensed tier (wallpaper-provenance.json): verified CC photographs with
   full attribution and 2560x1440 processed derivatives.
-- Collection tier (wallpaper-collection.json): the owner-curated set.
-  license=unknown is allowed only with the explicit owner-curated note;
-  no license is ever inferred.
+- Collection tier (wallpaper-collection.json): shipped raster wallpapers under
+  assets/wallpapers/. Every shipped entry must carry an approved redistributable
+  license (never license=unknown), attribution, and stay within the 2 MiB
+  per-file budget by default.
 Every file under assets/wallpapers/ must be listed in the collection, and
 every non-Signal theme default must resolve to a shipped file.
 
 Optional audit/budget flags (non-breaking to scripts/validate.sh):
   --audit-licenses          Print verified vs unverified provenance & size summary
   --json                    Emit audit report as JSON (implies --audit-licenses)
-  --max-unverified-bytes N  Fail if total unverified legacy bytes exceed N
-  --max-file-bytes N        Fail if any single collection file exceeds N bytes
+  --max-unverified-bytes N  Fail if total unverified bytes exceed N (default: 0)
+  --max-file-bytes N        Fail if any single collection file exceeds N bytes (default: 2 MiB)
 """
 from __future__ import annotations
 
@@ -34,7 +35,9 @@ DOTFILES_AUDIT = ROOT / "profiles/themes/dotfiles-wallpaper-audit.json"
 BRAND_WALLPAPERS = ROOT / "assets/brand/wallpaper"
 UNKNOWN_NOTE = "owner-curated 2026-11-19, license unverified"
 SIGNAL_GENERATED = {"hornero-signal-day-01.png", "hornero-signal-night-01.png"}
-APPROVED_LICENSES = {"CC BY 2.0", "CC BY-SA 4.0", "CC0 1.0", "CC0"}
+APPROVED_LICENSES = {"CC BY 2.0", "CC BY-SA 4.0", "CC0 1.0", "CC0", "MIT"}
+DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024
+DEFAULT_MAX_UNVERIFIED_BYTES = 0
 
 
 def sha256(path: Path) -> str:
@@ -52,8 +55,8 @@ def _fmt_size(num_bytes: int) -> str:
 def validate_all(
     root: Path = ROOT,
     *,
-    max_unverified_bytes: int | None = None,
-    max_file_bytes: int | None = None,
+    max_unverified_bytes: int | None = DEFAULT_MAX_UNVERIFIED_BYTES,
+    max_file_bytes: int | None = DEFAULT_MAX_FILE_BYTES,
 ) -> tuple[list[str], dict]:
     provenance_path = root / "profiles/themes/wallpaper-provenance.json"
     collection_path = root / "profiles/themes/wallpaper-collection.json"
@@ -83,11 +86,14 @@ def validate_all(
         by_file[item.get("file")] = item
         if not item.get("sourceFile") or not item.get("sourceSha256"):
             errors.append(f"{ident}: missing sourceFile/sourceSha256")
-        if item.get("license") == "unknown":
-            if item.get("note") != UNKNOWN_NOTE:
-                errors.append(f"{ident}: unknown license requires note {UNKNOWN_NOTE!r}")
-        elif not item.get("license"):
-            errors.append(f"{ident}: missing license")
+        lic = item.get("license")
+        if not lic or lic == "unknown" or lic not in APPROVED_LICENSES:
+            errors.append(
+                f"{ident}: unverified or unapproved license {lic!r} "
+                f"(must be one of {sorted(APPROVED_LICENSES)})"
+            )
+        if not item.get("attribution"):
+            errors.append(f"{ident}: missing attribution")
         path = root / item["file"]
         if not path.is_file():
             errors.append(f"{ident}: missing file {item['file']}")
@@ -336,14 +342,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--max-unverified-bytes",
         type=int,
-        default=None,
-        help="Fail if total unverified legacy bytes exceed this threshold",
+        default=DEFAULT_MAX_UNVERIFIED_BYTES,
+        help="Fail if total unverified legacy bytes exceed this threshold (default: %(default)s)",
     )
     parser.add_argument(
         "--max-file-bytes",
         type=int,
-        default=None,
-        help="Fail if any single collection file exceeds this byte threshold",
+        default=DEFAULT_MAX_FILE_BYTES,
+        help="Fail if any single collection file exceeds this byte threshold (default: %(default)s)",
     )
     return parser.parse_args(argv)
 

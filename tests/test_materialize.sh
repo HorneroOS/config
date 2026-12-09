@@ -121,10 +121,7 @@ check ".local/bin/hornero-flathub-ensure"
 for photo in \
   buenos-aires-nocturno/buenos-aires-skyline-night.jpg \
   fin-del-mundo/beagle-channel-ship-dusk.jpg \
-  ibera/wetland-lagoon-sunrise.jpg \
-  pampa/aerial-wetland-channels.jpg \
-  patagonia/glacier-lake-sunset-range.jpg \
-  quebrada/rainbow-desert-mountains.jpg; do
+  sierras/condorito-sierra-panorama.jpg; do
   [[ -f "$TMP_HOME/.local/share/hornero/wallpapers/$photo" ]] \
     || { echo "TEST-FAIL: photo wallpaper not staged: $photo" >&2; exit 1; }
 done

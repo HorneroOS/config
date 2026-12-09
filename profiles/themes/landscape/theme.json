@@ -14,8 +14,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Signal",
   "iconTheme": "Numix-Circle",
-  "defaultWallpaper": "lakeside-cabin-pine-island.jpg",
-  "wallpaperDir": "landscape",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "palette": {
     "ground": "#0D0F12",
     "sunken": "#111418",

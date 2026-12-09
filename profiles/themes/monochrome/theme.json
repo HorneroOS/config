@@ -14,8 +14,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Signal",
   "iconTheme": "Papirus-Dark",
-  "defaultWallpaper": "tiny-earth-starfield.jpg",
-  "wallpaperDir": "monochrome",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "palette": {
     "ground": "#000000",
     "sunken": "#080808",

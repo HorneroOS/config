@@ -60,19 +60,17 @@ class WallpaperAuditTests(unittest.TestCase):
             summary["verifiedBytes"] + summary["unverifiedBytes"],
             summary["totalCollectionBytes"],
         )
+        self.assertEqual(summary["unverifiedAssets"], 0)
+        self.assertEqual(summary["unverifiedBytes"], 0)
         self.assertGreaterEqual(summary["verifiedAssets"], 3)
         self.assertGreaterEqual(summary["originalProceduralAssets"], 2)
         sizes = [row["bytes"] for row in report["unverifiedBySize"]]
         self.assertEqual(sizes, sorted(sizes, reverse=True))
 
-    def test_budget_flags_enforce_thresholds(self) -> None:
-        fail_total = subprocess.run(
-            [sys.executable, str(SCRIPT), "--max-unverified-bytes", "1024"],
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(fail_total.returncode, 1)
-        self.assertIn("max-unverified-bytes", fail_total.stderr)
+    def test_budget_flags_and_hardened_defaults(self) -> None:
+        mod = _load_module()
+        self.assertEqual(mod.DEFAULT_MAX_UNVERIFIED_BYTES, 0)
+        self.assertEqual(mod.DEFAULT_MAX_FILE_BYTES, 2 * 1024 * 1024)
 
         fail_file = subprocess.run(
             [sys.executable, str(SCRIPT), "--max-file-bytes", "1024"],
@@ -81,6 +79,38 @@ class WallpaperAuditTests(unittest.TestCase):
         )
         self.assertEqual(fail_file.returncode, 1)
         self.assertIn("max-file-bytes", fail_file.stderr)
+
+    def test_rejects_unknown_license_and_oversized_files_by_default(self) -> None:
+        import shutil
+        import tempfile
+
+        mod = _load_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            shutil.copytree(ROOT / "profiles", tmp_root / "profiles")
+            shutil.copytree(ROOT / "assets", tmp_root / "assets")
+
+            coll_path = tmp_root / "profiles/themes/wallpaper-collection.json"
+            coll = json.loads(coll_path.read_text(encoding="utf-8"))
+            coll["items"][0]["license"] = "unknown"
+            coll["items"][0]["note"] = mod.UNKNOWN_NOTE
+            coll_path.write_text(json.dumps(coll, indent=2), encoding="utf-8")
+
+            errors, _ = mod.validate_all(tmp_root)
+            self.assertTrue(
+                any("unverified or unapproved license" in e for e in errors),
+                errors,
+            )
+
+            # Restore license, then simulate > 2 MiB collection item
+            coll["items"][0]["license"] = "CC BY 2.0"
+            coll["items"][0]["bytes"] = mod.DEFAULT_MAX_FILE_BYTES + 1
+            coll_path.write_text(json.dumps(coll, indent=2), encoding="utf-8")
+            errors, _ = mod.validate_all(tmp_root)
+            self.assertTrue(
+                any("max-file-bytes" in e for e in errors),
+                errors,
+            )
 
     def test_approved_licenses_include_cc0(self) -> None:
         mod = _load_module()

@@ -1,6 +1,6 @@
 {
-  "provenance": "HorneroOS/config profiles/themes plus owner-curated assets in assets/wallpapers/<wallpaperDir>/ (wallpaper-collection.json) and licensed photos in wallpaper-provenance.json",
-  "note": "Theme metadata ships with the config package. Procedural Hornero Signal wallpapers and the 57-file owner-curated collection (2026-11-19) ship under /usr/share/hornero/wallpapers/<wallpaperDir>/; category directories without a theme appear in the Shell wallpaper picker. 54 files are license: unknown ('owner-curated 2026-11-19, license unverified'); 3 photographs are CC BY 2.0 with attribution in WALLPAPER-CREDITS.md. Optional user collections remain in ~/Pictures/Wallpapers/<wallpaperDir>/ or ~/.local/share/hornero/wallpapers/<wallpaperDir>/.",
+  "provenance": "HorneroOS/config profiles/themes plus verified licensed assets in assets/wallpapers/<wallpaperDir>/ (wallpaper-collection.json / wallpaper-provenance.json) and procedural Signal SVGs in assets/brand/wallpaper/",
+  "note": "Theme metadata ships with the config package. Procedural Hornero Signal wallpapers (MIT SVG sources in assets/brand/wallpaper/) and the 3 verified CC BY 2.0 photographs (wallpaper-provenance.json / WALLPAPER-CREDITS.md) ship under /usr/share/hornero/wallpapers/<wallpaperDir>/. Optional user collections remain in ~/Pictures/Wallpapers/<wallpaperDir>/ or ~/.local/share/hornero/wallpapers/<wallpaperDir>/.",
   "themes": [
     {
       "id": "hornero-signal-night",
@@ -29,53 +29,53 @@
     },
     {
       "id": "catppuccin-latte",
-      "defaultWallpaper": "cherry-blossom-blue-sky.jpg",
-      "wallpaperDir": "catppuccin-latte"
+      "defaultWallpaper": "hornero-signal-day-01.png",
+      "wallpaperDir": "hornero-signal-day"
     },
     {
       "id": "catppuccin-mocha",
-      "defaultWallpaper": "vaporwave-room-prism.jpg",
-      "wallpaperDir": "catppuccin-mocha"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "everforest",
-      "defaultWallpaper": "pine-river-red-peaks.jpg",
-      "wallpaperDir": "everforest"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "gruvbox",
-      "defaultWallpaper": "sunflowers-cumulus-teal-sky.jpg",
-      "wallpaperDir": "gruvbox"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "landscape",
-      "defaultWallpaper": "lakeside-cabin-pine-island.jpg",
-      "wallpaperDir": "landscape"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "monochrome",
-      "defaultWallpaper": "tiny-earth-starfield.jpg",
-      "wallpaperDir": "monochrome"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "nord-dreams",
-      "defaultWallpaper": "snowy-summit-cloud-sunrise.png",
-      "wallpaperDir": "nord-dreams"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "rose-pine",
-      "defaultWallpaper": "island-lake-purple-sunset.jpg",
-      "wallpaperDir": "rose-pine"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "pampa",
-      "defaultWallpaper": "aerial-wetland-channels.jpg",
-      "wallpaperDir": "pampa"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "patagonia",
-      "defaultWallpaper": "glacier-lake-sunset-range.jpg",
-      "wallpaperDir": "patagonia"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "fin-del-mundo",
@@ -84,13 +84,13 @@
     },
     {
       "id": "quebrada",
-      "defaultWallpaper": "rainbow-desert-mountains.jpg",
-      "wallpaperDir": "quebrada"
+      "defaultWallpaper": "hornero-signal-day-01.png",
+      "wallpaperDir": "hornero-signal-day"
     },
     {
       "id": "ibera",
-      "defaultWallpaper": "wetland-lagoon-sunrise.jpg",
-      "wallpaperDir": "ibera"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "buenos-aires-nocturno",
@@ -99,13 +99,13 @@
     },
     {
       "id": "cuyo",
-      "defaultWallpaper": "jagged-snow-peaks-autumn-tree.png",
-      "wallpaperDir": "cuyo"
+      "defaultWallpaper": "hornero-signal-day-01.png",
+      "wallpaperDir": "hornero-signal-day"
     },
     {
       "id": "iguazu",
-      "defaultWallpaper": "misty-green-hills-sunrise.jpg",
-      "wallpaperDir": "iguazu"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "sierras",

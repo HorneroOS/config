@@ -18,8 +18,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Pampa",
   "iconTheme": "Papirus-Dark",
-  "defaultWallpaper": "aerial-wetland-channels.jpg",
-  "wallpaperDir": "pampa",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "palette": {
     "ground": "#0E110C",
     "sunken": "#121610",

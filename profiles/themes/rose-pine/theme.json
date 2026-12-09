@@ -13,8 +13,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Signal",
   "iconTheme": "Numix-Circle",
-  "defaultWallpaper": "island-lake-purple-sunset.jpg",
-  "wallpaperDir": "rose-pine",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "colorOnly": true,
   "palette": {
     "ground": "#12101B",

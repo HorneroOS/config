@@ -18,8 +18,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Ibera",
   "iconTheme": "Papirus-Dark",
-  "defaultWallpaper": "wetland-lagoon-sunrise.jpg",
-  "wallpaperDir": "ibera",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "palette": {
     "ground": "#080E08",
     "sunken": "#0C140D",

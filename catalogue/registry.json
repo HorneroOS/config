@@ -53,8 +53,8 @@
         "signal": "#AC4000",
         "cue": "#0B6C7D"
       },
-      "defaultWallpaper": "cherry-blossom-blue-sky.jpg",
-      "wallpaperDir": "catppuccin-latte"
+      "defaultWallpaper": "hornero-signal-day-01.png",
+      "wallpaperDir": "hornero-signal-day"
     },
     {
       "id": "catppuccin-mocha",
@@ -78,8 +78,8 @@
         "signal": "#FAB387",
         "cue": "#89DCEB"
       },
-      "defaultWallpaper": "vaporwave-room-prism.jpg",
-      "wallpaperDir": "catppuccin-mocha"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "ceibo",
@@ -134,8 +134,8 @@
         "signal": "#8E4919",
         "cue": "#1A618B"
       },
-      "defaultWallpaper": "jagged-snow-peaks-autumn-tree.png",
-      "wallpaperDir": "cuyo"
+      "defaultWallpaper": "hornero-signal-day-01.png",
+      "wallpaperDir": "hornero-signal-day"
     },
     {
       "id": "everforest",
@@ -160,8 +160,8 @@
         "signal": "#EAA688",
         "cue": "#88C0B8"
       },
-      "defaultWallpaper": "pine-river-red-peaks.jpg",
-      "wallpaperDir": "everforest"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "fin-del-mundo",
@@ -241,8 +241,8 @@
         "signal": "#FE811B",
         "cue": "#8CAB9F"
       },
-      "defaultWallpaper": "sunflowers-cumulus-teal-sky.jpg",
-      "wallpaperDir": "gruvbox"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "hornero-signal-alabaster",
@@ -412,8 +412,8 @@
         "signal": "#E3A548",
         "cue": "#7FC6DD"
       },
-      "defaultWallpaper": "wetland-lagoon-sunrise.jpg",
-      "wallpaperDir": "ibera"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "iguazu",
@@ -440,8 +440,8 @@
         "signal": "#E5A23F",
         "cue": "#7DCBE6"
       },
-      "defaultWallpaper": "misty-green-hills-sunrise.jpg",
-      "wallpaperDir": "iguazu"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "jacaranda",
@@ -494,8 +494,8 @@
         "signal": "#E9A04C",
         "cue": "#82BEE6"
       },
-      "defaultWallpaper": "lakeside-cabin-pine-island.jpg",
-      "wallpaperDir": "landscape"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "monochrome",
@@ -520,8 +520,8 @@
         "signal": "#F0F0F0",
         "cue": "#C8C8C8"
       },
-      "defaultWallpaper": "tiny-earth-starfield.jpg",
-      "wallpaperDir": "monochrome"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "nord-dreams",
@@ -545,8 +545,8 @@
         "signal": "#DBA391",
         "cue": "#88C0D0"
       },
-      "defaultWallpaper": "snowy-summit-cloud-sunrise.png",
-      "wallpaperDir": "nord-dreams"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "pampa",
@@ -573,8 +573,8 @@
         "signal": "#E2A841",
         "cue": "#86C3E0"
       },
-      "defaultWallpaper": "aerial-wetland-channels.jpg",
-      "wallpaperDir": "pampa"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "patagonia",
@@ -601,8 +601,8 @@
         "signal": "#E8A04A",
         "cue": "#8FD0E8"
       },
-      "defaultWallpaper": "glacier-lake-sunset-range.jpg",
-      "wallpaperDir": "patagonia"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "quebrada",
@@ -629,8 +629,8 @@
         "signal": "#8F4911",
         "cue": "#1D6189"
       },
-      "defaultWallpaper": "rainbow-desert-mountains.jpg",
-      "wallpaperDir": "quebrada"
+      "defaultWallpaper": "hornero-signal-day-01.png",
+      "wallpaperDir": "hornero-signal-day"
     },
     {
       "id": "rose-pine",
@@ -654,8 +654,8 @@
         "signal": "#F6C177",
         "cue": "#9CCFD8"
       },
-      "defaultWallpaper": "island-lake-purple-sunset.jpg",
-      "wallpaperDir": "rose-pine"
+      "defaultWallpaper": "hornero-signal-night-01.png",
+      "wallpaperDir": "hornero-signal-night"
     },
     {
       "id": "sierras",

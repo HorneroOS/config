@@ -18,8 +18,8 @@
   "mode": "light",
   "gtkTheme": "Hornero-Quebrada",
   "iconTheme": "Papirus",
-  "defaultWallpaper": "rainbow-desert-mountains.jpg",
-  "wallpaperDir": "quebrada",
+  "defaultWallpaper": "hornero-signal-day-01.png",
+  "wallpaperDir": "hornero-signal-day",
   "palette": {
     "ground": "#E9DDD6",
     "sunken": "#E0D3CB",

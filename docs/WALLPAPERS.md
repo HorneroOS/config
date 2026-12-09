@@ -2,11 +2,11 @@
 
 HorneroOS keeps theme recipes in `profiles/themes/<theme-id>/theme.json` and the selection index in `profiles/themes/wallpapers.manifest.json`. `catalogue/registry.json` is generated from those recipes with `scripts/generate-catalogue.py`; do not edit it by hand.
 
-The reusable config package ships its procedural flagship SVG wallpapers and the owner's definitive 57-file curated collection (2026-11-19), catalogued in `profiles/themes/wallpaper-collection.json` under `assets/wallpapers/<wallpaperDir>/` (theme dirs plus category dirs the Shell picker scans recursively). **License policy (changed 2026-11-19, see DECISIONS.md): no license is ever invented or inferred. 54 files are `license: unknown` and ship only with the explicit note `owner-curated 2026-11-19, license unverified`; this is a known redistribution risk accepted by the owner for this set, not a clearance. Only the three CC BY 2.0 photographs in `wallpaper-provenance.json` are verified for redistribution.** Visual style alone is never enough to label an image AI-generated. The factory default remains the procedural Signal Night (no license risk).
+The reusable config package ships its 2 MIT procedural flagship SVG wallpapers (`assets/brand/wallpaper/`) and 3 verified CC BY 2.0 Argentine landscape photographs (`assets/wallpapers/<wallpaperDir>/`), catalogued in `profiles/themes/wallpaper-collection.json` and `profiles/themes/wallpaper-provenance.json`. **License policy (enforced in CI via `scripts/validate-wallpapers.py`): every shipped raster wallpaper must declare an approved redistributable license (`CC BY 2.0`, `CC BY-SA 4.0`, `CC0 1.0`, `CC0`) with verified attribution and stay at or below 2 MiB (`2,097,152 B`). All 48 legacy `license=unknown` wallpapers were removed in `HorneroOS/config#182`.** The factory default remains the procedural Signal Night (MIT).
 
 ## Photo source of truth
 
-`profiles/themes/wallpaper-provenance.json` is the canonical record for the licensed tier (three CC BY 2.0 photographs): source page and original image URL, creator, location, source dimensions and checksum, license, modification, output path/dimensions/checksum, and theme association. `profiles/themes/wallpaper-collection.json` is the catalogue of record for all 57 shipped files (content-derived name, curated-source filename + SHA-256, category, flags, license). Files live under `assets/wallpapers/<wallpaperDir>/` and stage 1:1 to `/usr/share/hornero/wallpapers/<wallpaperDir>/`; attribution and license records are installed under `/usr/share/licenses/hornero-config/WALLPAPER-CREDITS.md` and `/usr/share/hornero/wallpapers/` (`wallpaper-provenance.json` + `wallpaper-collection.json`). Collection files are byte-identical copies of the curated sources (SHA-256 verified); `scripts/process-wallpapers.py` was not re-run on them — it remains the recipe that produced the three licensed derivatives, and neither flattens the animated GIF nor re-encodes PNG/WebP originals.
+`profiles/themes/wallpaper-provenance.json` is the canonical record for the licensed tier (three CC BY 2.0 photographs): source page and original image URL, creator, location, source dimensions and checksum, license, modification, output path/dimensions/checksum, and theme association. `profiles/themes/wallpaper-collection.json` is the catalogue of record for all shipped raster files in `assets/wallpapers/` (content-derived name, curated-source filename + SHA-256, category, license, attribution). Files live under `assets/wallpapers/<wallpaperDir>/` and stage 1:1 to `/usr/share/hornero/wallpapers/<wallpaperDir>/`; attribution and license records are installed under `/usr/share/licenses/hornero-config/WALLPAPER-CREDITS.md` and `/usr/share/hornero/wallpapers/` (`wallpaper-provenance.json` + `wallpaper-collection.json`).
 
 The licensed-tier sources are Wikimedia Commons files under CC BY 2.0. Per-photo details are documented in [WALLPAPER-CREDITS.md](../profiles/themes/WALLPAPER-CREDITS.md). Recheck the source page before changing a file or license. Files outside the licensed tier must never be described as permitted for redistribution.
 
@@ -25,11 +25,11 @@ This yields 2560×1440 derivatives for the licensed tier. Website previews are s
 
 Use `scripts/validate-wallpapers.py --audit-licenses` (and `--json` for machine-readable output) to inspect the split between verified licensed photos, first-party MIT procedural SVG wallpapers, and unverified legacy collection files with exact byte totals:
 
-- **Verified licensed tier**: 3 CC BY 2.0 photographs (`1.98 MiB` / `2,071,389 B`, 5.88% by count, 2.89% by size).
+- **Verified licensed tier**: 3 CC BY 2.0 photographs (`1.98 MiB` / `2,071,389 B`, 100% by count, 100% by size).
 - **First-party procedural originals**: 2 MIT SVG wallpapers in `assets/brand/wallpaper/` (`16.1 KiB` / `16,474 B`).
-- **Unverified legacy collection**: 48 `license=unknown` files (`66.38 MiB` / `69,599,707 B`, 94.12% by count, 97.11% by size; 11 files over `1.00 MiB` account for `50.03 MiB`).
+- **Unverified legacy collection**: 0 `license=unknown` files (`0 B`; all 48 unverified assets removed in `HorneroOS/config#182`).
 
-Optional enforcement flags `--max-unverified-bytes N` and `--max-file-bytes N` allow CI or replacement PRs to gate total unverified footprint and per-file size budgets mechanically without altering the default `scripts/validate.sh` run.
+By default `scripts/validate-wallpapers.py` rejects any `"license": "unknown"` or unapproved license, missing `attribution`, or file exceeding `2 MiB` (`2,097,152 B`). Flags `--max-unverified-bytes N` and `--max-file-bytes N` remain available for stricter overrides.
 
 ## Collection audit
 
