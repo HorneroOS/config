@@ -18,8 +18,8 @@
   "mode": "light",
   "gtkTheme": "Hornero-Cuyo",
   "iconTheme": "Papirus",
-  "defaultWallpaper": "jagged-snow-peaks-autumn-tree.png",
-  "wallpaperDir": "cuyo",
+  "defaultWallpaper": "hornero-signal-day-01.png",
+  "wallpaperDir": "hornero-signal-day",
   "palette": {
     "ground": "#E0DCD6",
     "sunken": "#D9D5CE",

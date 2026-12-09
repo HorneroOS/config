@@ -18,8 +18,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Iguazu",
   "iconTheme": "Papirus-Dark",
-  "defaultWallpaper": "misty-green-hills-sunrise.jpg",
-  "wallpaperDir": "iguazu",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "palette": {
     "ground": "#0A100E",
     "sunken": "#0E1512",

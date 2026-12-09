@@ -14,8 +14,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Signal",
   "iconTheme": "Numix-Circle",
-  "defaultWallpaper": "sunflowers-cumulus-teal-sky.jpg",
-  "wallpaperDir": "gruvbox",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "palette": {
     "ground": "#1D2021",
     "sunken": "#232526",

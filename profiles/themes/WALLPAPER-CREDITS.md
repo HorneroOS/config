@@ -10,6 +10,11 @@ The three photographs below are the licensed survivors of the 2026-11-19 owner c
 
 The CC BY images are attributed above; their attribution, source, license and modification details are available in the machine-readable provenance file. See [WALLPAPERS.md](../../docs/WALLPAPERS.md) for the reproducible crop and resize workflow.
 
-## Owner-curated collection (2026-11-19)
+## Shipped wallpaper inventory (verified licenses only)
 
-The shipped set is the owner's definitive 57-file selection, catalogued in `wallpaper-collection.json` with content-derived names and per-file SHA-256. **54 of those files have license `unknown` — `owner-curated 2026-11-19, license unverified`. No license, author, or permission is claimed or inferred for them**; they ship only under that explicit note, and flagged items (visible trademarks, artist signatures, large text) are recorded per file in the collection catalogue. Only the three CC BY 2.0 photographs above carry a verified redistribution license.
+All shipped wallpapers carry a verified redistributable license:
+
+- **Verified photographs (3 files, CC BY 2.0):** catalogued in `wallpaper-collection.json` and `wallpaper-provenance.json` with per-file SHA-256 checksums, source URLs, and full photographer attribution under `assets/wallpapers/<wallpaperDir>/`.
+- **First-party procedural originals (2 SVG files, MIT):** `assets/brand/wallpaper/hornero-signal-night.svg` and `assets/brand/wallpaper/hornero-signal-day.svg`, rendered at package/materialization time.
+
+No unverified-license (`"license": "unknown"`) wallpapers are shipped (removed in `HorneroOS/config#182`).

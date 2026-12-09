@@ -7,8 +7,8 @@ Audit date: 2026-10-11; superseded for the shipped set by the owner curation of 
 | Repository | Paths reviewed | Classification | Product status |
 | --- | --- | --- | --- |
 | `HorneroOS/config` | `assets/brand/wallpaper/` | Hornero-authored procedural SVG sources and package-rendered raster outputs | MIT; flagship defaults |
-| `HorneroOS/config` | `assets/wallpapers/<wallpaperDir>/` | 57-file owner-curated collection (2026-11-19); 3 CC BY 2.0 photographs verified, 54 license unknown with explicit unverified note | defaults shipped in `hornero-config` |
-| `HorneroOS/config` | `profiles/themes/*` and `wallpapers.manifest.json` | Twenty theme-to-wallpaper references | Six photo defaults, two procedural flagship defaults; remaining media optional |
+| `HorneroOS/config` | `assets/wallpapers/<wallpaperDir>/` | 3 verified CC BY 2.0 Argentine photographs (48 legacy `license: unknown` files removed in `HorneroOS/config#182`) | verified defaults shipped in `hornero-config` |
+| `HorneroOS/config` | `profiles/themes/*` and `wallpapers.manifest.json` | 25 theme-to-wallpaper references | 3 CC BY 2.0 photo defaults, 22 themes referencing procedural Signal Night/Day SVGs |
 | `HorneroOS/website` | `assets/screenshots/theme-wallpapers/` | Fifteen theme visual previews; six replaced with licensed photographs in this change | Website imagery; origin/license of other previews is recorded as unverified, not inferred |
 | `HorneroOS/website` | `public/wallpapers/argentina/` | 720px and 1280px WebP derivatives of the six approved package photographs | Website-only optimized previews; captions expose attribution and license |
 | `ulises-jeremias/dotfiles` | `home/dot_local/share/hornero/wallpapers/` at commit `88a34fd58699fe4941b5b17c455df181479a2a57` | Sixty-two raster image files plus two text placeholders with `.png` suffixes | Optional user media; not redistributed by HorneroOS/config unless separately cleared |

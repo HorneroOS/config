@@ -13,8 +13,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Signal",
   "iconTheme": "Papirus-Dark",
-  "defaultWallpaper": "vaporwave-room-prism.jpg",
-  "wallpaperDir": "catppuccin-mocha",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "colorOnly": true,
   "palette": {
     "ground": "#11111B",

@@ -13,8 +13,8 @@
   "mode": "light",
   "gtkTheme": "Hornero-Signal-Day",
   "iconTheme": "Papirus",
-  "defaultWallpaper": "cherry-blossom-blue-sky.jpg",
-  "wallpaperDir": "catppuccin-latte",
+  "defaultWallpaper": "hornero-signal-day-01.png",
+  "wallpaperDir": "hornero-signal-day",
   "colorOnly": true,
   "palette": {
     "ground": "#E6E9EF",

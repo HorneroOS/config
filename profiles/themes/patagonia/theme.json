@@ -18,8 +18,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Patagonia",
   "iconTheme": "Papirus-Dark",
-  "defaultWallpaper": "glacier-lake-sunset-range.jpg",
-  "wallpaperDir": "patagonia",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "palette": {
     "ground": "#0B1014",
     "sunken": "#0F151A",

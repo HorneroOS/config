@@ -14,8 +14,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Signal",
   "iconTheme": "Numix-Circle",
-  "defaultWallpaper": "pine-river-red-peaks.jpg",
-  "wallpaperDir": "everforest",
+  "defaultWallpaper": "hornero-signal-night-01.png",
+  "wallpaperDir": "hornero-signal-night",
   "colorOnly": true,
   "palette": {
     "ground": "#232A2E",
