@@ -55,8 +55,8 @@ for tid in $(python3 -c "import glob,os;print(' '.join(sorted(os.path.basename(o
 done
 grep -qx "include hornero-signal-night.conf" "$TMP_HOME/.config/kitty/kitty.conf" \
   || fail "kitty.conf does not include the Signal Night factory palette"
-grep -qx "globinclude hornero-colors.conf" "$TMP_HOME/.config/kitty/kitty.conf" \
-  || fail "kitty.conf does not globinclude hornero-colors.conf"
+grep -qx "include ~/.config/kitty/hornero-colors.conf" "$TMP_HOME/.config/kitty/kitty.conf" \
+  || fail "kitty.conf does not include ~/.config/kitty/hornero-colors.conf"
 if grep -q "smart-colors/colors-kitty.conf" "$TMP_HOME/.config/kitty/kitty.conf"; then
   fail "kitty.conf still includes the retired wallpaper palette cache"
 fi
