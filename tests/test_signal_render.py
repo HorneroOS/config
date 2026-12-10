@@ -151,13 +151,94 @@ class SignalRenderTests(unittest.TestCase):
         patched_rc = sr.patch_labwc_rc(rc_in, theme)
         self.assertIn(f"<borderColor>{p['signal']}</borderColor>", patched_rc)
         self.assertIn('key="W-x"', patched_rc)
-        # CLI writes mango/sway/scroll atomically via render_outputs.
+        # CLI writes mango/sway/scroll/niri atomically via render_outputs.
         import tempfile as _tf
         with _tf.TemporaryDirectory() as td:
             root = Path(td)
-            outs = {"mango": root/"mango.conf", "sway": root/"sway.conf", "scroll": root/"scroll.conf"}
+            outs = {
+                "mango": root / "mango.conf",
+                "sway": root / "sway.conf",
+                "scroll": root / "scroll.conf",
+                "niri": root / "colors-niri.kdl",
+            }
             sr.render_outputs(theme, outs)
             self.assertIn("focuscolor=", outs["mango"].read_text())
+            niri = outs["niri"].read_text(encoding="utf-8")
+            self.assertIn(f'active-color "{p["signal"]}"', niri)
+            self.assertIn(f'inactive-color "{p["rule"]}"', niri)
+            self.assertIn(f'urgent-color "{p["alert"]}"', niri)
+
+    def test_personality_rendering_hyprland_hyprlock_kitty_and_gtk(self) -> None:
+        import shutil
+        import subprocess
+
+        theme = night()
+        kawaii = sr.resolve_personality("kawaii")
+        arcade = sr.resolve_personality("arcade")
+
+        lock_default = sr.render_hyprlock_colors(theme)
+        self.assertIn("$hs_rounding = 3", lock_default)
+        self.assertIn("$hs_border_size = 1", lock_default)
+
+        lock_kawaii = sr.render_hyprlock_colors(theme, personality=kawaii)
+        self.assertIn("$hs_rounding = 16", lock_kawaii)
+        self.assertIn("$hs_border_size = 2", lock_kawaii)
+
+        kitty_kawaii = sr.render_kitty(theme, personality=kawaii)
+        self.assertIn("window_padding_width 18", kitty_kawaii)
+
+        hypr_lua = sr.render_appearance_hyprland("kawaii", kawaii)
+        self.assertIn("rounding = 18,", hypr_lua)
+        self.assertIn("rounding_power = 2.4,", hypr_lua)
+        self.assertIn('local anim_mod = "animations-kawaii.lua"', hypr_lua)
+
+        gtk_css = sr.render_gtk_personality_css("kawaii", kawaii)
+        self.assertIn("border-radius: 18px;", gtk_css)
+        self.assertIn("border-radius: 999px;", gtk_css)
+        self.assertIn("color-mix(in srgb, @accent_color 28%, transparent)", gtk_css)
+
+        gtk_signal = sr.render_gtk_personality_css("signal", sr.resolve_personality("signal"))
+        self.assertNotIn("color-mix", gtk_signal)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            hypr_out = root / "appearance-hyprland.lua"
+            gtk_out = root / "hornero-personality.css"
+            lock_out = root / "colors-hyprlock.conf"
+            kitty_out = root / "hornero-colors.conf"
+            niri_out = root / "colors-niri.kdl"
+            rc = sr.main([
+                "--theme", str(NIGHT),
+                "--personality", "arcade",
+                "--hyprland-appearance-output", str(hypr_out),
+                "--gtk-personality-output", str(gtk_out),
+                "--hyprlock-output", str(lock_out),
+                "--kitty-output", str(kitty_out),
+                "--niri-output", str(niri_out),
+            ])
+            self.assertEqual(rc, 0)
+            self.assertIn("rounding = 0,", hypr_out.read_text(encoding="utf-8"))
+            self.assertIn('local anim_mod = "animations-cyberpunk.lua"', hypr_out.read_text(encoding="utf-8"))
+            self.assertIn("$hs_rounding = 0", lock_out.read_text(encoding="utf-8"))
+            self.assertIn("$hs_border_size = 2", lock_out.read_text(encoding="utf-8"))
+            self.assertIn("window_padding_width 10", kitty_out.read_text(encoding="utf-8"))
+            self.assertIn("border-width: 2px;", gtk_out.read_text(encoding="utf-8"))
+            self.assertIn("focus-ring {", niri_out.read_text(encoding="utf-8"))
+            luac = shutil.which("luac")
+            if luac:
+                res = subprocess.run([luac, "-p", str(hypr_out)], capture_output=True, text=True)
+                self.assertEqual(res.returncode, 0, res.stderr)
+
+            # Unknown personality fails atomically without writing outputs.
+            bad_out = root / "bad-lock.conf"
+            rc_bad = sr.main([
+                "--theme", str(NIGHT),
+                "--personality", "nonexistent",
+                "--hyprlock-output", str(bad_out),
+            ])
+            self.assertEqual(rc_bad, 1)
+            self.assertFalse(bad_out.exists())
+        self.assertEqual(arcade["hyprlock"]["rounding"], 0)
 
 
 if __name__ == "__main__":

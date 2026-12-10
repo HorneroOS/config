@@ -70,6 +70,14 @@ hl.animation({
 })
 
 hl.animation({
+	leaf = "borderangle",
+	enabled = true,
+	speed = 50,
+	bezier = "leaf",
+	style = "loop",
+})
+
+hl.animation({
 	leaf = "fade",
 	enabled = true,
 	speed = 5,
