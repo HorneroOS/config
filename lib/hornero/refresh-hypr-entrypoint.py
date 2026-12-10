@@ -102,6 +102,14 @@ def refresh(factory_lines, target_lines):
                     break
         if anchor is None:
             anchor = len(out)
+        # appearance-runtime.lua must always evaluate after static.lua even on
+        # older user entrypoints that still load static.lua at the end.
+        if mod == "appearance-runtime.lua":
+            for i, existing in enumerate(out):
+                parsed = parse_loader(existing)
+                if parsed and parsed[0] == "static.lua" and i >= anchor:
+                    anchor = i + 1
+                    break
         out.insert(anchor, line)
         present.add(mod)
     return out, missing

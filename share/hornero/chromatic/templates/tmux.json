@@ -3,6 +3,6 @@
   "name": "tmux",
   "template": "tmux.conf.tmpl",
   "output": "${XDG_CONFIG_HOME}/tmux/hornero-signal.conf",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/tmux"
 }

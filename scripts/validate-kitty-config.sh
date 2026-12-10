@@ -11,10 +11,11 @@ fi
 
 TEMP_HOME="$(mktemp -d)"
 trap 'rm -rf "$TEMP_HOME"' EXIT
-mkdir -p "$TEMP_HOME/.cache/hornero/smart-colors"
-# The generated color include is intentionally optional in normal use. Supply
-# an empty fixture so this test can reject every other missing include.
+mkdir -p "$TEMP_HOME/.cache/hornero/smart-colors" "$TEMP_HOME/.config/kitty"
+# The generated color includes are intentionally optional in normal use. Supply
+# empty fixtures so this test can reject every other missing include.
 : > "$TEMP_HOME/.cache/hornero/smart-colors/colors-kitty.conf"
+: > "$TEMP_HOME/.config/kitty/hornero-colors.conf"
 
 export HOME="$TEMP_HOME"
 export XDG_CONFIG_HOME="$TEMP_HOME/.config"

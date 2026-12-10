@@ -80,8 +80,12 @@ load_factory("keybindings.lua")
 load_user("keybindings-user.lua")
 load_factory("window-rules.lua")
 load_user("window-rules-user.lua")
+load_factory("static.lua")
 load_factory("animations.lua")
 load_factory("smart-colors.lua")
 -- load_factory("signal-day.lua") -- opt-in Hornero Signal Day borders
 load_factory("plugins.lua")
-load_factory("static.lua")
+load_factory("appearance-runtime.lua")
+if file_exists(user_dir .. "appearance-user.lua") then
+	dofile(user_dir .. "appearance-user.lua")
+end

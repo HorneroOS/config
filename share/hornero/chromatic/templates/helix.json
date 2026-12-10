@@ -3,6 +3,6 @@
   "name": "helix",
   "template": "helix.toml.tmpl",
   "output": "${XDG_CONFIG_HOME}/helix/themes/hornero-chromatic.toml",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/helix"
 }

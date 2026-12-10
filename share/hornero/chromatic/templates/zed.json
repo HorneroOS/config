@@ -3,6 +3,6 @@
   "name": "zed",
   "template": "zed.json.tmpl",
   "output": "${XDG_CONFIG_HOME}/zed/themes/hornero-chromatic.json",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/zed"
 }

@@ -27,4 +27,24 @@ done
   echo "hornero-hyprlock-theme: no live scheme at $HORNERO_SIGNAL_SCHEME (apply a theme first)" >&2
   exit 1
 }
-python3 "$renderer" --theme "$HORNERO_SIGNAL_SCHEME" --hyprlock-output "$OUTPUT_FILE"
+personality="${HORNERO_PERSONALITY:-}"
+if [[ -z $personality ]]; then
+  shell_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/hornero/shell.json"
+  if [[ -f $shell_cfg ]]; then
+    personality="$(python3 -c '
+import json, sys
+try:
+    data = json.load(open(sys.argv[1], encoding="utf-8"))
+    val = (data.get("appearance") or {}).get("personality") or ""
+    if isinstance(val, str):
+        print(val.strip())
+except Exception:
+    pass
+' "$shell_cfg" 2>/dev/null || true)"
+  fi
+fi
+if [[ -n $personality ]]; then
+  python3 "$renderer" --theme "$HORNERO_SIGNAL_SCHEME" --personality "$personality" --hyprlock-output "$OUTPUT_FILE"
+else
+  python3 "$renderer" --theme "$HORNERO_SIGNAL_SCHEME" --hyprlock-output "$OUTPUT_FILE"
+fi

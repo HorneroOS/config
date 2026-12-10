@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hornero.os/config/personalities.schema.json",
+  "title": "HorneroOS Visual Personalities (schema v1)",
+  "description": "Canonical full-stack visual personality profiles propagating geometry, motion, blur, shadow, opacity, GTK/Hyprlock/Kitty tuning, and Shell atmosphere defaults.",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "personalities"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "personalities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cozy",
+        "signal",
+        "kawaii",
+        "quiet",
+        "neo",
+        "arcade"
+      ],
+      "properties": {
+        "cozy": { "$ref": "#/$defs/personality" },
+        "signal": { "$ref": "#/$defs/personality" },
+        "kawaii": { "$ref": "#/$defs/personality" },
+        "quiet": { "$ref": "#/$defs/personality" },
+        "neo": { "$ref": "#/$defs/personality" },
+        "arcade": { "$ref": "#/$defs/personality" }
+      }
+    }
+  },
+  "$defs": {
+    "personality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hyprland",
+        "gtk",
+        "hyprlock",
+        "kitty",
+        "shell"
+      ],
+      "properties": {
+        "hyprland": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rounding",
+            "rounding_power",
+            "border_size",
+            "gaps_in",
+            "gaps_out",
+            "blur",
+            "shadow",
+            "active_opacity",
+            "inactive_opacity",
+            "dim_inactive",
+            "dim_strength",
+            "animation_profile"
+          ],
+          "properties": {
+            "rounding": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "rounding_power": {
+              "type": "number",
+              "minimum": 1.0,
+              "maximum": 10.0
+            },
+            "border_size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            },
+            "gaps_in": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "gaps_out": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            "blur": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "enabled",
+                "size",
+                "passes",
+                "vibrancy"
+              ],
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 32
+                },
+                "passes": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 8
+                },
+                "vibrancy": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                }
+              }
+            },
+            "shadow": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "enabled",
+                "range",
+                "render_power",
+                "offset"
+              ],
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "range": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 64
+                },
+                "render_power": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4
+                },
+                "offset": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+ -?[0-9]+$"
+                }
+              }
+            },
+            "active_opacity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1.0
+            },
+            "inactive_opacity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1.0
+            },
+            "dim_inactive": { "type": "boolean" },
+            "dim_strength": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "animation_profile": {
+              "enum": [
+                "default",
+                "cozy",
+                "kawaii",
+                "minimal",
+                "cyberpunk",
+                "nature",
+                "vaporwave"
+              ]
+            }
+          }
+        },
+        "gtk": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "window_radius",
+            "card_radius",
+            "control_radius",
+            "button_radius",
+            "border_width",
+            "accent_border_mix"
+          ],
+          "properties": {
+            "window_radius": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "card_radius": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "control_radius": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "button_radius": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            },
+            "border_width": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "accent_border_mix": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "hyprlock": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rounding",
+            "border_size"
+          ],
+          "properties": {
+            "rounding": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            },
+            "border_size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            }
+          }
+        },
+        "kitty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "window_padding_width"
+          ],
+          "properties": {
+            "window_padding_width": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            }
+          }
+        },
+        "shell": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "atmosphere",
+            "anim_curve_style",
+            "cozy_chips",
+            "workspace_face"
+          ],
+          "properties": {
+            "atmosphere": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tone",
+                "lamp",
+                "warmth",
+                "innerLight",
+                "vignette",
+                "grain",
+                "scanlines",
+                "mascot"
+              ],
+              "properties": {
+                "tone": {
+                  "enum": [
+                    "cozy",
+                    "plain"
+                  ]
+                },
+                "lamp": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "warmth": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "innerLight": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "vignette": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "grain": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "scanlines": {
+                  "type": "number",
+                  "minimum": 0.0,
+                  "maximum": 1.0
+                },
+                "mascot": { "type": "boolean" }
+              }
+            },
+            "anim_curve_style": {
+              "enum": [
+                "smooth",
+                "snappy",
+                "lively"
+              ]
+            },
+            "cozy_chips": { "type": "boolean" },
+            "workspace_face": {
+              "enum": [
+                "plate",
+                "morph",
+                "trace",
+                "cockpit",
+                "minimal",
+                "cozy",
+                "pixel"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

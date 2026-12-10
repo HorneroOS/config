@@ -17,6 +17,12 @@ set -euo pipefail
 if [[ -f "$HOME/.local/lib/hornero/wallpaper-resolver.sh" ]]; then
   # shellcheck source=/dev/null
   source "$HOME/.local/lib/hornero/wallpaper-resolver.sh"
+elif [[ -f "${HORNERO_SYSTEM_LIB_DIR:-/usr/share/hornero/lib/hornero}/wallpaper-resolver.sh" ]]; then
+  # shellcheck source=/dev/null
+  source "${HORNERO_SYSTEM_LIB_DIR:-/usr/share/hornero/lib/hornero}/wallpaper-resolver.sh"
+elif [[ -f "/usr/share/hornero/lib/hornero/wallpaper-resolver.sh" ]]; then
+  # shellcheck source=/dev/null
+  source "/usr/share/hornero/lib/hornero/wallpaper-resolver.sh"
 fi
 
 if ! declare -f hornero_current_wallpaper >/dev/null 2>&1; then

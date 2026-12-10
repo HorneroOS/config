@@ -3,6 +3,6 @@
   "name": "delta",
   "template": "hornero-chromatic.gitconfig.tmpl",
   "output": "${XDG_CONFIG_HOME}/git/hornero-chromatic.gitconfig",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/git"
 }

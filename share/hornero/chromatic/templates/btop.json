@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "btop",
   "template": "btop.theme.tmpl",
-  "output": "${XDG_CONFIG_HOME}/btop/themes/hornero-signal.theme",
-  "when": "chromatic",
+  "output": "${XDG_CONFIG_HOME}/btop/themes/Hornero Dynamic.theme",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/btop"
 }

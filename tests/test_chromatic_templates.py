@@ -37,7 +37,7 @@ OUTPUT_RE = re.compile(r"^(\$\{XDG_CONFIG_HOME\}|\$\{XDG_CACHE_HOME\}|\$\{XDG_DA
 EXPECTED = {
     "gtk3", "gtk4", "qt6ct", "qt5ct", "kitty", "foot", "fuzzel",
     "niri", "nvim", "nvim-colorscheme", "zed", "alacritty", "ghostty",
-    "vscode", "firefox", "wezterm", "tmux", "zellij", "btop",
+    "vscode", "firefox", "zen", "wezterm", "tmux", "zellij", "btop",
     "starship", "rofi", "helix", "delta",
 }
 
@@ -249,6 +249,16 @@ class Golden(unittest.TestCase):
                 self.assertEqual(len(line.split("=", 1)[1].split(", ")), 22)
         self.assertIn("#ffffffff", qt)
         self.assertIn("#ff000000", (GOLDEN / "qt6ct.day.golden").read_text().split("\n")[3])
+
+        # Qt 5 has 21 QPalette::ColorRole entries (no Qt 6.6+ Accent role).
+        qt5 = (GOLDEN / "qt5ct.night.golden").read_text(encoding="utf-8")
+        for line in qt5.splitlines():
+            if line.startswith(("active_colors=", "inactive_colors=", "disabled_colors=")):
+                self.assertEqual(len(line.split("=", 1)[1].split(", ")), 21)
+        self.assertEqual(
+            manifests()["btop"]["output"],
+            "${XDG_CONFIG_HOME}/btop/themes/Hornero Dynamic.theme",
+        )
 
 
 if __name__ == "__main__":

@@ -39,6 +39,8 @@ import sys
 text = open(sys.argv[1]).read()
 src = text.index("source = ~/.cache/hornero/smart-colors/colors-hyprlock.conf")
 assert text.index("$hs_ground =") < src < text.index("background {"), "vars, then source, then widgets"
+assert text.index("$hs_rounding =") < src and text.index("$hs_border_size =") < src, "geometry vars before source"
+assert "rounding = $hs_rounding" in text and "outline_thickness = $hs_border_size" in text, "input-field uses vars"
 assert "IBM Plex" in text and "blur_passes" not in text
 PY
 pass "hyprlock: fallback vars, then the Smart Colors source, then matte Plex widgets"
@@ -53,6 +55,8 @@ for tid in $(python3 -c "import glob,os;print(' '.join(sorted(os.path.basename(o
 done
 grep -qx "include hornero-signal-night.conf" "$TMP_HOME/.config/kitty/kitty.conf" \
   || fail "kitty.conf does not include the Signal Night factory palette"
+grep -qx "include ~/.config/kitty/hornero-colors.conf" "$TMP_HOME/.config/kitty/kitty.conf" \
+  || fail "kitty.conf does not include ~/.config/kitty/hornero-colors.conf"
 if grep -q "smart-colors/colors-kitty.conf" "$TMP_HOME/.config/kitty/kitty.conf"; then
   fail "kitty.conf still includes the retired wallpaper palette cache"
 fi
@@ -511,6 +515,19 @@ bash -c '
     _hornero_appearance_sync_recolor catppuccin-latte
     cmp -s "$XDG_DATA_HOME/themes/Hornero-Signal-Day/gtk-4.0/recolor.css" \
            "$XDG_CONFIG_HOME/gtk-4.0/gtk.css" || exit 14
+    # Kitty sync still writes hornero-colors.conf even when kitty.conf is absent.
+    rm -f "$XDG_CONFIG_HOME/kitty/kitty.conf" "$XDG_CONFIG_HOME/kitty/hornero-colors.conf"
+    _hornero_appearance_sync_kitty hornero-signal-day
+    [[ -s "$XDG_CONFIG_HOME/kitty/hornero-colors.conf" ]] || exit 16
+    # Recolor falls back to system GTK theme dir when user themes dir lacks the tree.
+    sys_themes="$HOME/sys-themes"
+    mkdir -p "$sys_themes"
+    cp -a "$XDG_DATA_HOME/themes/Hornero-Signal-Day" "$sys_themes/"
+    rm -rf "$XDG_DATA_HOME/themes/Hornero-Signal-Day"
+    rm -f "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
+    HORNERO_SYSTEM_GTK_THEMES_DIR="$sys_themes" _hornero_appearance_sync_recolor hornero-signal-day
+    cmp -s "$sys_themes/Hornero-Signal-Day/gtk-4.0/recolor.css" \
+           "$XDG_CONFIG_HOME/gtk-4.0/gtk.css" || exit 17
   ' || fail "theme switch does not re-theme kitty + recolor atomically ($?)"
 pass "theme switch re-themes kitty + libadwaita recolor"
 

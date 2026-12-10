@@ -3,6 +3,6 @@
   "name": "nvim",
   "template": "nvim.lua.tmpl",
   "output": "${XDG_CONFIG_HOME}/nvim/lua/hornero_chromatic.lua",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/nvim"
 }

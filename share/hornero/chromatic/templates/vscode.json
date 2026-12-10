@@ -3,6 +3,6 @@
   "name": "vscode",
   "template": "hornero-signal-color-theme.json.tmpl",
   "output": "${XDG_CONFIG_HOME}/Code/User/themes/hornero-signal-color-theme.json",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/Code/User"
 }

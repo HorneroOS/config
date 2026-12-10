@@ -98,6 +98,27 @@ with tempfile.TemporaryDirectory() as td:
     )
     check("legacy user edit preserved", "-- legacy local tweak" in legacy_out)
 
+    # Older entrypoint where static.lua sits after plugins.lua (pre-appearance-runtime):
+    # refresh must insert appearance-runtime.lua AFTER static.lua so static.lua
+    # does not overwrite runtime personality geometry on reload.
+    old_order = tmp / "old-order.lua"
+    old_order.write_text(
+        'local user_dir = "."\n'
+        'load_factory("monitors.lua")\n'
+        'load_factory("plugins.lua")\n'
+        'load_factory("static.lua")\n'
+        '-- user tail comment\n'
+    )
+    r = run(FACTORY, old_order, "--apply")
+    check("old-order apply exits 0", r.returncode == 0, r.stderr)
+    old_out = old_order.read_text()
+    check(
+        "appearance-runtime inserted after static.lua on old order",
+        old_out.index('"static.lua"') < old_out.index('"appearance-runtime.lua"'),
+        old_out,
+    )
+    check("old-order user tail preserved", "-- user tail comment" in old_out)
+
     # Restructured target: refused, untouched.
     bad = tmp / "bad.lua"
     bad.write_text('-- fully custom\ndofile("elsewhere.lua")\n')

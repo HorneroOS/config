@@ -94,11 +94,10 @@ rules=$(grep -c 'hl\.window_rule' "$HYPR/hyprland.lua.d/window-rules.lua")
 echo "TEST-PASS: window-rule parity 45/45"
 
 execs=$(grep -c 'hl\.exec_cmd' "$HYPR/hyprland.lua.d/autostart.lua")
-# 20 frozen from the retired tree + hornero-gtk-theme ensure (first-session
-# GTK theme) + hornero-appearance apply-installer-appearance (first-login
-# consumer for the installer-seeded appearance.json; no-op afterwards).
-[[ "$execs" -eq 19 ]] || fail "autostart parity: expected 19, got $execs"
-echo "TEST-PASS: autostart parity 19/19"
+# 18 autostart commands (racing standalone hyprctl setcursor folded into
+# horneroctl hypr cursor restore fallback).
+[[ "$execs" -eq 18 ]] || fail "autostart parity: expected 18, got $execs"
+echo "TEST-PASS: autostart parity 18/18"
 
 envs=$(grep -cE '\{ "[A-Z_]+",' "$HYPR/hyprland.lua.d/environment.lua")
 [[ "$envs" -ge 13 ]] || fail "environment parity: expected >=13 static entries, got $envs"
@@ -152,7 +151,7 @@ if [[ -n "$LUA_BIN" ]]; then
   factory_mods=(
     monitors.lua autostart.lua environment.lua input.lua gestures.lua layout.lua
     keybindings-overlay.lua helpers.lua keybindings.lua window-rules.lua
-    animations.lua smart-colors.lua plugins.lua static.lua
+    static.lua animations.lua smart-colors.lua plugins.lua appearance-runtime.lua
   )
   user_mods=(monitors-user.lua keybindings-user.lua window-rules-user.lua)
 
@@ -197,10 +196,11 @@ local expected = {
   "user:keybindings-user.lua",
   "factory:window-rules.lua",
   "user:window-rules-user.lua",
+  "factory:static.lua",
   "factory:animations.lua",
   "factory:smart-colors.lua",
   "factory:plugins.lua",
-  "factory:static.lua",
+  "factory:appearance-runtime.lua",
 }
 assert(#_G._loaded == #expected, string.format("expected %d modules, got %d", #expected, #_G._loaded))
 for i, want in ipairs(expected) do
@@ -215,7 +215,7 @@ LUA
     "$LUA_BIN" - "$LIFECYCLE_TMP/user/hyprland.lua" <<'LUA' || fail "missing factory fallback check failed"
 _G._loaded = {}
 dofile(arg[1])
-assert(#_G._loaded == 17, "expected 17 fallback modules, got " .. tostring(#_G._loaded))
+assert(#_G._loaded == 18, "expected 18 fallback modules, got " .. tostring(#_G._loaded))
 for i, got in ipairs(_G._loaded) do
   assert(got:match("^user:"), string.format("slot %d did not fall back to user_dir: %s", i, got))
 end
@@ -252,9 +252,47 @@ LUA
     "$LUA_BIN" - "$LIFECYCLE_TMP/user/hyprland.lua" <<'LUA' || fail "missing *-user.lua skip check failed"
 _G._loaded = {}
 dofile(arg[1])
-assert(#_G._loaded == 16, "missing optional *-user.lua should skip cleanly without error")
+assert(#_G._loaded == 17, "missing optional *-user.lua should skip cleanly without error")
 LUA
   echo "TEST-PASS: absent *-user.lua falls back to factory stub or skips cleanly"
+
+  # 5. Optional appearance-user.lua loads last when present in user_dir.
+  printf 'table.insert(_G._loaded, "user:appearance-user.lua")\n' \
+    >"$LIFECYCLE_TMP/user/hyprland.lua.d/appearance-user.lua"
+  HORNERO_HYPR_FACTORY_DIR="$LIFECYCLE_TMP/factory" \
+    "$LUA_BIN" - "$LIFECYCLE_TMP/user/hyprland.lua" <<'LUA' || fail "optional appearance-user.lua check failed"
+_G._loaded = {}
+dofile(arg[1])
+assert(_G._loaded[#_G._loaded] == "user:appearance-user.lua", "appearance-user.lua must load last")
+assert(_G._loaded[#_G._loaded - 1] == "factory:appearance-runtime.lua", "appearance-runtime.lua must precede appearance-user.lua")
+LUA
+  echo "TEST-PASS: optional appearance-user.lua loads after appearance-runtime.lua"
+
+  # 6. appearance-runtime.lua loads generated appearance-hyprland.lua on every reload and no-ops when absent.
+  RUNTIME_CACHE="$LIFECYCLE_TMP/smart-colors"
+  mkdir -p "$RUNTIME_CACHE"
+  HORNERO_SMART_COLORS_DIR="$RUNTIME_CACHE" \
+    "$LUA_BIN" - "$HYPR/hyprland.lua.d/appearance-runtime.lua" <<'LUA' || fail "appearance-runtime missing-file check failed"
+_G._applied = false
+dofile(arg[1])
+assert(_G._applied == false, "missing appearance-hyprland.lua must be a no-op")
+LUA
+  printf '_G._applied = true\n' >"$RUNTIME_CACHE/appearance-hyprland.lua"
+  HORNERO_SMART_COLORS_DIR="$RUNTIME_CACHE" \
+    "$LUA_BIN" - "$HYPR/hyprland.lua.d/appearance-runtime.lua" <<'LUA' || fail "appearance-runtime load check failed"
+_G._applied = false
+dofile(arg[1])
+assert(_G._applied == true, "appearance-runtime.lua did not execute appearance-hyprland.lua")
+LUA
+  echo "TEST-PASS: appearance-runtime.lua loads appearance-hyprland.lua and no-ops cleanly when absent"
+
+  # 7. animations-kawaii.lua exists and animations-nature.lua declares borderangle.
+  [[ -f "$HYPR/hyprland.lua.d/animations-kawaii.lua" ]] || fail "animations-kawaii.lua missing"
+  grep -q 'leaf = "borderangle"' "$HYPR/hyprland.lua.d/animations-kawaii.lua" \
+    || fail "animations-kawaii.lua missing borderangle leaf"
+  grep -q 'leaf = "borderangle"' "$HYPR/hyprland.lua.d/animations-nature.lua" \
+    || fail "animations-nature.lua missing borderangle leaf"
+  echo "TEST-PASS: animations-kawaii.lua shipped and animations-nature.lua includes borderangle"
 else
   echo "TEST-SKIP: no Lua interpreter installed for lifecycle runtime checks" >&2
 fi

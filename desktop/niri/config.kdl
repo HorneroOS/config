@@ -674,3 +674,6 @@ binds {
     // moving the mouse or pressing any other key.
     Mod+Shift+P { power-off-monitors; }
 }
+
+// Optional runtime palette overrides rendered by Hornero appearance / Chromatic.
+include optional=true "colors-niri.kdl"

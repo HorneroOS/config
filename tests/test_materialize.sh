@@ -177,6 +177,15 @@ fi
 diff -r "$REPO_ROOT/profiles/nests" "$TMP_HOME/.local/share/hornero/nests" >/dev/null 2>&1 \
   && echo "TEST-PASS: Hornero nests materialize byte-exactly" \
   || { echo "TEST-FAIL: materialized nests catalogue differs" >&2; exit 1; }
+if [[ -d "$TMP_HOME/.local/share/hornero/personalities" ]]; then
+  echo "TEST-PASS: canonical hornero/personalities exists"
+else
+  echo "TEST-FAIL: missing hornero/personalities" >&2
+  exit 1
+fi
+diff -r "$REPO_ROOT/profiles/personalities" "$TMP_HOME/.local/share/hornero/personalities" >/dev/null 2>&1 \
+  && echo "TEST-PASS: Hornero personalities materialize byte-exactly" \
+  || { echo "TEST-FAIL: materialized personalities catalogue differs" >&2; exit 1; }
 # factory default parses, but materialize never writes a user-root shell.json
 # (path-contract row 6: user file owned by the shell runtime; packaging is
 # the only writer of the system default /etc/xdg/hornero/shell.json)
