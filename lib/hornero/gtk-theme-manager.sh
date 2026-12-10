@@ -24,10 +24,20 @@ readonly GTK4_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/settings.ini"
 # Appearance state and theme packs use one Hornero-owned XDG namespace.
 HORNERO_SCHEME_STATE="${HORNERO_SCHEME_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/hornero/scheme/state.json}"
 HORNERO_THEMES_DIR="${HORNERO_THEMES_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/hornero/themes}"
+HORNERO_SYSTEM_THEMES_DIR="${HORNERO_SYSTEM_THEMES_DIR:-/usr/share/hornero/themes}"
 
 _gtk_resolve_state_for_read() { printf '%s\n' "$HORNERO_SCHEME_STATE"; }
 _gtk_resolve_state_for_write() { printf '%s\n' "$HORNERO_SCHEME_STATE"; }
-_gtk_resolve_theme_json() { printf '%s\n' "$HORNERO_THEMES_DIR/${1:-}/theme.json"; }
+_gtk_resolve_theme_json() {
+	local id="${1:-}"
+	if [[ -f "$HORNERO_THEMES_DIR/$id/theme.json" ]]; then
+		printf '%s\n' "$HORNERO_THEMES_DIR/$id/theme.json"
+	elif [[ -f "$HORNERO_SYSTEM_THEMES_DIR/$id/theme.json" ]]; then
+		printf '%s\n' "$HORNERO_SYSTEM_THEMES_DIR/$id/theme.json"
+	else
+		printf '%s\n' "$HORNERO_THEMES_DIR/$id/theme.json"
+	fi
+}
 
 # Function to log messages
 log() {

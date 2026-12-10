@@ -3,6 +3,6 @@
   "name": "zellij",
   "template": "zellij.kdl.tmpl",
   "output": "${XDG_CONFIG_HOME}/zellij/themes/hornero-signal.kdl",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/zellij"
 }

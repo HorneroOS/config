@@ -15,6 +15,8 @@ _HORNERO_DATA_BASE="${XDG_DATA_HOME:-$HOME/.local/share}"
 _HORNERO_STATE_BASE="${XDG_STATE_HOME:-$HOME/.local/state}"
 _HORNERO_CACHE_BASE="${XDG_CACHE_HOME:-$HOME/.cache}"
 HORNERO_THEMES_DIR="${HORNERO_THEMES_DIR:-$_HORNERO_DATA_BASE/hornero/themes}"
+HORNERO_SYSTEM_THEMES_DIR="${HORNERO_SYSTEM_THEMES_DIR:-/usr/share/hornero/themes}"
+HORNERO_SYSTEM_LIB_DIR="${HORNERO_SYSTEM_LIB_DIR:-/usr/share/hornero/lib/hornero}"
 HORNERO_STATE_DIR="${HORNERO_STATE_DIR:-$_HORNERO_STATE_BASE/hornero}"
 HORNERO_CACHE_DIR="${HORNERO_CACHE_DIR:-$_HORNERO_CACHE_BASE/hornero}"
 HORNERO_SCHEME_STATE_FILE="${HORNERO_SCHEME_STATE_FILE:-$HORNERO_STATE_DIR/scheme/state.json}"
@@ -38,7 +40,24 @@ _appearance_resolve_pointer() {
   printf '%s\n' "${HORNERO_WALLPAPER_POINTER_FILE:-$HORNERO_WALLPAPER_POINTER}"
 }
 _appearance_resolve_theme_json() {
-  printf '%s\n' "$HORNERO_THEMES_DIR/${1:-}/theme.json"
+  local id="${1:-}"
+  if [[ -f "$HORNERO_THEMES_DIR/$id/theme.json" ]]; then
+    printf '%s\n' "$HORNERO_THEMES_DIR/$id/theme.json"
+  elif [[ -f "$HORNERO_SYSTEM_THEMES_DIR/$id/theme.json" ]]; then
+    printf '%s\n' "$HORNERO_SYSTEM_THEMES_DIR/$id/theme.json"
+  else
+    printf '%s\n' "$HORNERO_THEMES_DIR/$id/theme.json"
+  fi
+}
+_appearance_resolve_lib() {
+  local name="$1" dir
+  for dir in "$HOME/.local/lib/hornero" "$HORNERO_SYSTEM_LIB_DIR" "/usr/share/hornero/lib/hornero"; do
+    if [[ -f "$dir/$name" ]]; then
+      printf '%s\n' "$dir/$name"
+      return 0
+    fi
+  done
+  return 1
 }
 
 cmd="${1:-}"
@@ -75,9 +94,14 @@ _wait_appearance_ipc() {
 }
 
 cmd_theme_list() {
-	local script="${HOME}/.local/lib/hornero/list-themes.py"
-	if [[ -f $script ]]; then
-		python3 "$script" "$HORNERO_THEMES_DIR"
+	local script themes_dir
+	script="$(_appearance_resolve_lib list-themes.py 2>/dev/null || true)"
+	themes_dir="$HORNERO_THEMES_DIR"
+	if [[ ! -d $themes_dir && -d $HORNERO_SYSTEM_THEMES_DIR ]]; then
+		themes_dir="$HORNERO_SYSTEM_THEMES_DIR"
+	fi
+	if [[ -n $script && -f $script ]]; then
+		python3 "$script" "$themes_dir"
 	else
 		echo "[]"
 	fi
@@ -101,10 +125,18 @@ cmd_theme_show() {
 _shell_theme_apply() {
 	local id="$1"
 	local wallpaper="${2:-}"
+	local wp_lib apply_lib
+	wp_lib="$(_appearance_resolve_lib wallpaper-resolver.sh 2>/dev/null || true)"
+	if [[ -n $wp_lib ]]; then
+		# shellcheck source=/dev/null
+		source "$wp_lib" 2>/dev/null || true
+	fi
+	apply_lib="$(_appearance_resolve_lib apply-appearance.sh)" || {
+		echo "hornero-appearance: apply-appearance.sh not found" >&2
+		return 1
+	}
 	# shellcheck source=/dev/null
-	source "$HOME/.local/lib/hornero/wallpaper-resolver.sh" 2>/dev/null || true
-	# shellcheck source=/dev/null
-	source "$HOME/.local/lib/hornero/apply-appearance.sh"
+	source "$apply_lib"
 	hornero_apply_theme "$id" "$wallpaper"
 }
 
@@ -134,7 +166,7 @@ cmd_theme_apply() {
 		exit 1
 	}
 
-	if pgrep -x qs 2>/dev/null || pgrep -x quickshell >/dev/null 2>&1; then
+	if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
 		local ipc_out=""
 		if ipc_out="$(quickshell ipc call appearance applyTheme "$id" "${wallpaper:-}" 2>&1)"; then
 			case "$ipc_out" in
@@ -234,7 +266,7 @@ cmd_set_gtk() {
 		echo "Usage: hornero-appearance set-gtk <theme>" >&2
 		exit 1
 	}
-	if pgrep -x qs 2>/dev/null || pgrep -x quickshell >/dev/null 2>&1; then
+	if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
 		if quickshell ipc call appearance setGtk "$theme" >/dev/null 2>&1; then
 			_wait_appearance_ipc || exit 1
 			exit 0
@@ -253,7 +285,7 @@ cmd_set_gtk_color_scheme() {
 		echo "Usage: hornero-appearance set-gtk-color-scheme <follow|default|prefer-light|prefer-dark>" >&2
 		exit 1
 	}
-	if pgrep -x qs 2>/dev/null || pgrep -x quickshell >/dev/null 2>&1; then
+	if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
 		if quickshell ipc call appearance setGtkColorScheme "$policy" >/dev/null 2>&1; then
 			_wait_appearance_ipc || exit 1
 			exit 0
@@ -268,7 +300,7 @@ cmd_set_icons() {
 		echo "Usage: hornero-appearance set-icons <theme>" >&2
 		exit 1
 	}
-	if pgrep -x qs 2>/dev/null || pgrep -x quickshell >/dev/null 2>&1; then
+	if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
 		if quickshell ipc call appearance setIcons "$theme" >/dev/null 2>&1; then
 			_wait_appearance_ipc || exit 1
 			exit 0
@@ -278,7 +310,7 @@ cmd_set_icons() {
 }
 
 cmd_sync() {
-	if pgrep -x qs 2>/dev/null || pgrep -x quickshell >/dev/null 2>&1; then
+	if pgrep -x qs >/dev/null 2>&1 || pgrep -x quickshell >/dev/null 2>&1; then
 		if quickshell ipc call appearance reload >/dev/null 2>&1; then
 			_wait_appearance_ipc || exit 1
 		fi
@@ -325,7 +357,7 @@ PY
 	preset="${parsed#*$'\t'}"
 	[[ $preset != "$theme" ]] || preset=""
 
-	[[ -f $HORNERO_THEMES_DIR/$theme/theme.json ]] || {
+	[[ -f "$(_appearance_resolve_theme_json "$theme")" ]] || {
 		echo "installer appearance: unknown theme: $theme" >&2
 		return 1
 	}

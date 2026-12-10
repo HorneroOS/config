@@ -7,7 +7,11 @@
 
 # All persisted appearance state uses the Hornero XDG roots.
 HORNERO_THEMES_DIR="${HORNERO_THEMES_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/hornero/themes}"
+HORNERO_SYSTEM_THEMES_DIR="${HORNERO_SYSTEM_THEMES_DIR:-/usr/share/hornero/themes}"
 HORNERO_WALLPAPERS_DIR="${HORNERO_WALLPAPERS_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/hornero/wallpapers}"
+HORNERO_SYSTEM_WALLPAPERS_DIR="${HORNERO_SYSTEM_WALLPAPERS_DIR:-/usr/share/hornero/wallpapers}"
+HORNERO_SYSTEM_LIB_DIR="${HORNERO_SYSTEM_LIB_DIR:-/usr/share/hornero/lib/hornero}"
+HORNERO_SYSTEM_GTK_THEMES_DIR="${HORNERO_SYSTEM_GTK_THEMES_DIR:-/usr/share/themes}"
 HORNERO_STATE_DIR="${HORNERO_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/hornero}"
 HORNERO_CACHE_DIR="${HORNERO_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/hornero}"
 HORNERO_WALLPAPER_POINTER_FILE="${HORNERO_WALLPAPER_POINTER_FILE:-$HORNERO_STATE_DIR/wallpaper/path}"
@@ -18,7 +22,14 @@ HORNERO_PICTURES_WALLPAPERS="${HORNERO_PICTURES_WALLPAPERS:-$HOME/Pictures/Wallp
 HORNERO_HYPRLOCK_COLORS="${HORNERO_HYPRLOCK_COLORS:-$HORNERO_SMART_COLORS_DIR/colors-hyprlock.conf}"
 
 _hornero_appearance_resolve_theme_json() {
-  printf '%s\n' "$HORNERO_THEMES_DIR/${1:-}/theme.json"
+  local id="${1:-}"
+  if [[ -f "$HORNERO_THEMES_DIR/$id/theme.json" ]]; then
+    printf '%s\n' "$HORNERO_THEMES_DIR/$id/theme.json"
+  elif [[ -f "$HORNERO_SYSTEM_THEMES_DIR/$id/theme.json" ]]; then
+    printf '%s\n' "$HORNERO_SYSTEM_THEMES_DIR/$id/theme.json"
+  else
+    printf '%s\n' "$HORNERO_THEMES_DIR/$id/theme.json"
+  fi
 }
 _hornero_appearance_resolve_state_file() {
   printf '%s\n' "$HORNERO_SCHEME_STATE_FILE"
@@ -26,10 +37,20 @@ _hornero_appearance_resolve_state_file() {
 _hornero_appearance_pointer_for_write() {
   printf '%s\n' "$HORNERO_WALLPAPER_POINTER_FILE"
 }
+_hornero_appearance_resolve_lib_file() {
+  local name="$1" dir
+  for dir in "$HOME/.local/lib/hornero" "$HORNERO_SYSTEM_LIB_DIR" "/usr/share/hornero/lib/hornero"; do
+    if [[ -f "$dir/$name" ]]; then
+      printf '%s\n' "$dir/$name"
+      return 0
+    fi
+  done
+  return 1
+}
 _hornero_appearance_lib_dir() {
   local dir
-  for dir in "$HOME/.local/lib/hornero" "/usr/share/hornero/lib/hornero"; do
-    if [[ -f $dir/signal_render.py ]]; then
+  for dir in "$HOME/.local/lib/hornero" "$HORNERO_SYSTEM_LIB_DIR" "/usr/share/hornero/lib/hornero"; do
+    if [[ -f "$dir/signal_render.py" ]]; then
       printf '%s\n' "$dir"
       return 0
     fi
@@ -118,14 +139,14 @@ _hornero_appearance_resolve_theme_wallpaper() {
 		}
 	fi
 
-	for base in "$HORNERO_PICTURES_WALLPAPERS/$wallpaper_dir" "$HORNERO_WALLPAPERS_DIR/$wallpaper_dir"; do
+	for base in "$HORNERO_PICTURES_WALLPAPERS/$wallpaper_dir" "$HORNERO_WALLPAPERS_DIR/$wallpaper_dir" "$HORNERO_SYSTEM_WALLPAPERS_DIR/$wallpaper_dir"; do
 		if [[ -n $default_name && -f $base/$default_name ]]; then
 			readlink -f "$base/$default_name"
 			return 0
 		fi
 	done
 
-	for base in "$HORNERO_PICTURES_WALLPAPERS/$wallpaper_dir" "$HORNERO_WALLPAPERS_DIR/$wallpaper_dir"; do
+	for base in "$HORNERO_PICTURES_WALLPAPERS/$wallpaper_dir" "$HORNERO_WALLPAPERS_DIR/$wallpaper_dir" "$HORNERO_SYSTEM_WALLPAPERS_DIR/$wallpaper_dir"; do
 		[[ -d $base ]] || continue
 		candidate="$(
 			find -L "$base" -maxdepth 1 \( -type f -o -type l \) \
@@ -142,11 +163,14 @@ _hornero_appearance_resolve_theme_wallpaper() {
 
 # Re-apply persisted GTK color-scheme policy (follow tracks shell mode).
 _hornero_appearance_sync_gtk_color_scheme() {
+	local gtk_mgr=""
 	if command -v hornero-gtk-theme > /dev/null 2>&1; then
 		hornero-gtk-theme -q sync-color-scheme > /dev/null 2>&1 || true
-	elif [[ -f $HOME/.local/lib/hornero/gtk-theme-manager.sh ]]; then
+	elif [[ -x /usr/share/hornero/bin/hornero-gtk-theme ]]; then
+		/usr/share/hornero/bin/hornero-gtk-theme -q sync-color-scheme > /dev/null 2>&1 || true
+	elif gtk_mgr="$(_hornero_appearance_resolve_lib_file gtk-theme-manager.sh 2>/dev/null || true)" && [[ -n $gtk_mgr ]]; then
 		# shellcheck source=/dev/null
-		source "$HOME/.local/lib/hornero/gtk-theme-manager.sh" 2> /dev/null || true
+		source "$gtk_mgr" 2> /dev/null || true
 		if declare -f sync_gtk_color_scheme > /dev/null 2>&1; then
 			sync_gtk_color_scheme > /dev/null 2>&1 || true
 		elif declare -f apply_gtk_color_scheme > /dev/null 2>&1; then
@@ -155,26 +179,50 @@ _hornero_appearance_sync_gtk_color_scheme() {
 	fi
 }
 
-# Switch the installed kitty.conf include to the theme variant so the
-# terminal re-themes atomically with the rest (Preview 2 QA: light shell
-# with a dark terminal is a half-applied desktop). Best-effort reload via
-# SIGUSR1; a missing variant file or kitty.conf skips silently.
+# Switch Kitty's runtime colors (hornero-colors.conf) and, when present, its
+# kitty.conf include line to the theme variant so the terminal re-themes
+# atomically with the rest (Preview 2 QA: light shell with a dark terminal is
+# a half-applied desktop). Best-effort reload via SIGUSR1.
 _hornero_appearance_sync_kitty() {
 	local theme_id="${1:-}"
+	[[ -n $theme_id ]] || return 0
 	local kitty_dir="${XDG_CONFIG_HOME:-$HOME/.config}/kitty"
 	local variant="$kitty_dir/${theme_id}.conf"
-	[[ -f $kitty_dir/kitty.conf && -f $variant ]] || return 0
-	# Every theme ships a generated <id>.conf next to kitty.conf; swap the
-	# one include line that names a shipped palette (user includes stay).
-	local line name
-	while IFS= read -r line; do
-		name="${line#include }"
-		name="${name%.conf}"
-		if [[ -f $kitty_dir/$name.conf && -f $HORNERO_THEMES_DIR/$name/theme.json ]]; then
-			sed -i "s#^include ${name}[.]conf\$#include ${theme_id}.conf#" "$kitty_dir/kitty.conf"
-			break
-		fi
-	done < <(grep -E '^include [a-z0-9-]+\.conf$' "$kitty_dir/kitty.conf" || true)
+	local src_variant=""
+	if [[ -f $variant ]]; then
+		src_variant="$variant"
+	elif [[ -f "/etc/xdg/kitty/${theme_id}.conf" ]]; then
+		src_variant="/etc/xdg/kitty/${theme_id}.conf"
+	fi
+	# Always maintain ~/.config/kitty/hornero-colors.conf (loaded via
+	# globinclude) even when ~/.config/kitty/kitty.conf does not exist.
+	local theme_json lib personality=""
+	theme_json="$(_hornero_appearance_resolve_theme_json "$theme_id")"
+	lib="$(_hornero_appearance_lib_dir 2>/dev/null || true)"
+	personality="$(_hornero_appearance_active_personality 2>/dev/null || true)"
+	if [[ -n $lib && -f $theme_json ]]; then
+		local -a extra_args=()
+		[[ -n $personality ]] && extra_args+=(--personality "$personality")
+		python3 "$lib/signal_render.py" --theme "$theme_json" \
+			"${extra_args[@]}" \
+			--kitty-output "$kitty_dir/hornero-colors.conf" > /dev/null 2>&1 || true
+	elif [[ -n $src_variant ]]; then
+		mkdir -p "$kitty_dir"
+		cp -f "$src_variant" "$kitty_dir/hornero-colors.conf"
+	fi
+	if [[ -f $kitty_dir/kitty.conf && -f $variant ]]; then
+		# Every theme ships a generated <id>.conf next to kitty.conf; swap the
+		# one include line that names a shipped palette (user includes stay).
+		local line name
+		while IFS= read -r line; do
+			name="${line#include }"
+			name="${name%.conf}"
+			if [[ -f $kitty_dir/$name.conf ]] && [[ -f "$(_hornero_appearance_resolve_theme_json "$name")" ]]; then
+				sed -i "s#^include ${name}[.]conf\$#include ${theme_id}.conf#" "$kitty_dir/kitty.conf"
+				break
+			fi
+		done < <(grep -E '^include [a-z0-9-]+\.conf$' "$kitty_dir/kitty.conf" || true)
+	fi
 	pkill -SIGUSR1 -x kitty > /dev/null 2>&1 || true
 }
 
@@ -186,14 +234,26 @@ _hornero_appearance_sync_kitty() {
 # gtkTheme, so every schema-v2 theme recolours libadwaita.
 _hornero_appearance_sync_recolor() {
 	local theme_id="${1:-}"
-	local tree=""
-	tree="$(_hornero_appearance_json_get "$HORNERO_THEMES_DIR/$theme_id/theme.json" gtkTheme "")"
+	local theme_json tree=""
+	theme_json="$(_hornero_appearance_resolve_theme_json "$theme_id")"
+	tree="$(_hornero_appearance_json_get "$theme_json" gtkTheme "")"
 	[[ -n $tree ]] || return 0
-	local src="${XDG_DATA_HOME:-$HOME/.local/share}/themes/$tree/gtk-4.0/recolor.css"
+	local src="" candidate
+	for candidate in \
+		"${XDG_DATA_HOME:-$HOME/.local/share}/themes/$tree/gtk-4.0/recolor.css" \
+		"$HORNERO_SYSTEM_GTK_THEMES_DIR/$tree/gtk-4.0/recolor.css"; do
+		if [[ -f $candidate ]]; then
+			src="$candidate"
+			break
+		fi
+	done
 	local dest="${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css"
-	[[ -f $src ]] || return 0
+	[[ -n $src && -f $src ]] || return 0
 	mkdir -p "$(dirname "$dest")"
 	cp -f "$src" "$dest"
+	if [[ -f "$(dirname "$dest")/hornero-personality.css" ]]; then
+		printf '\n@import url("hornero-personality.css");\n' >> "$dest"
+	fi
 }
 
 # Point qt6ct at the theme's generated palette. Qt6 Widgets apps read
@@ -290,6 +350,25 @@ _hornero_appearance_resolve_gtk_color_scheme() {
 	fi
 }
 
+_hornero_appearance_active_personality() {
+	if [[ -n ${HORNERO_PERSONALITY:-} ]]; then
+		printf '%s\n' "$HORNERO_PERSONALITY"
+		return 0
+	fi
+	local shell_json="${XDG_CONFIG_HOME:-$HOME/.config}/hornero/shell.json"
+	[[ -f $shell_json ]] || return 0
+	python3 - "$shell_json" <<'PY' 2>/dev/null || true
+import json, sys
+try:
+    doc = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    raise SystemExit(0)
+val = (doc.get("appearance") or {}).get("personality") if isinstance(doc, dict) else None
+if isinstance(val, str) and val:
+    print(val)
+PY
+}
+
 # Render the theme's native formats and the live scheme. Every output is
 # rendered and validated before any file is replaced (signal_render.py).
 _hornero_appearance_render_theme() {
@@ -300,14 +379,27 @@ _hornero_appearance_render_theme() {
 		return 1
 	}
 	local config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+	local personality=""
+	personality="$(_hornero_appearance_active_personality 2>/dev/null || true)"
+	local -a personality_args=()
+	if [[ -n $personality ]]; then
+		personality_args+=(
+			--personality "$personality"
+			--hyprland-appearance-output "$HORNERO_SMART_COLORS_DIR/appearance-hyprland.lua"
+			--gtk-personality-output "$config_home/gtk-4.0/hornero-personality.css"
+		)
+	fi
 	python3 "$lib/signal_render.py" --theme "$config_json" \
+		"${personality_args[@]}" \
 		--scheme-output "$HORNERO_SIGNAL_SCHEME" \
+		--kitty-output "$config_home/kitty/hornero-colors.conf" \
 		--alacritty-output "${XDG_CONFIG_HOME:-$HOME/.config}/alacritty/hornero-colors.toml" \
 		--ghostty-output "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes/Hornero Dynamic" \
 		--btop-output "${XDG_CONFIG_HOME:-$HOME/.config}/btop/themes/Hornero Dynamic.theme" \
 		--cava-output "${XDG_CONFIG_HOME:-$HOME/.config}/cava/themes/Hornero Dynamic" \
 		--hyprland-output "$HORNERO_SMART_COLORS_DIR/colors-hyprland.lua" \
 		--hyprlock-output "$HORNERO_HYPRLOCK_COLORS" \
+		--niri-output "$config_home/niri/colors-niri.kdl" \
 		--mango-output "$config_home/mango/hornero-colors.conf" \
 		--sway-output "$config_home/sway/hornero-colors.conf" \
 		--scroll-output "$config_home/scroll/hornero-colors.conf" > /dev/null || return 1
@@ -414,9 +506,10 @@ hornero_apply_theme() {
 	_hornero_appearance_sync_recolor "$theme_id"
 	_hornero_appearance_sync_qt "$theme_id"
 
-	if [[ -f $HOME/.local/lib/hornero/snappy-switcher-manager.sh ]]; then
+	local snappy_mgr=""
+	if snappy_mgr="$(_hornero_appearance_resolve_lib_file snappy-switcher-manager.sh 2>/dev/null || true)" && [[ -n $snappy_mgr ]]; then
 		# shellcheck source=/dev/null
-		source "$HOME/.local/lib/hornero/snappy-switcher-manager.sh" 2> /dev/null || true
+		source "$snappy_mgr" 2> /dev/null || true
 		if declare -f apply_theme_snappy_switcher_theme > /dev/null 2>&1; then
 			apply_theme_snappy_switcher_theme "$theme_id" > /dev/null 2>&1 || true
 		fi

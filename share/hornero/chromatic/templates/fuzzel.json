@@ -3,6 +3,6 @@
   "name": "fuzzel",
   "template": "fuzzel.ini.tmpl",
   "output": "${XDG_CONFIG_HOME}/fuzzel/hornero-chromatic.ini",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/fuzzel"
 }

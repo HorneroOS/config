@@ -3,6 +3,6 @@
   "name": "alacritty",
   "template": "hornero-colors.toml.tmpl",
   "output": "${XDG_CONFIG_HOME}/alacritty/hornero-colors.toml",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/alacritty"
 }

@@ -3,6 +3,6 @@
   "name": "foot",
   "template": "foot.ini.tmpl",
   "output": "${XDG_CONFIG_HOME}/foot/hornero-chromatic.ini",
-  "when": "chromatic",
+  "when": "always",
   "requires": "${XDG_CONFIG_HOME}/foot"
 }
