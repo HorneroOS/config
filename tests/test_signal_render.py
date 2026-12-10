@@ -173,8 +173,9 @@ class SignalRenderTests(unittest.TestCase):
         import subprocess
 
         theme = night()
-        kawaii = sr.resolve_personality("kawaii")
-        arcade = sr.resolve_personality("arcade")
+        personalities_file = ROOT / "profiles/personalities/personalities.json"
+        kawaii = sr.resolve_personality("kawaii", personalities_file)
+        arcade = sr.resolve_personality("arcade", personalities_file)
 
         lock_default = sr.render_hyprlock_colors(theme)
         self.assertIn("$hs_rounding = 3", lock_default)
@@ -197,7 +198,7 @@ class SignalRenderTests(unittest.TestCase):
         self.assertIn("border-radius: 999px;", gtk_css)
         self.assertIn("color-mix(in srgb, @accent_color 28%, transparent)", gtk_css)
 
-        gtk_signal = sr.render_gtk_personality_css("signal", sr.resolve_personality("signal"))
+        gtk_signal = sr.render_gtk_personality_css("signal", sr.resolve_personality("signal", personalities_file))
         self.assertNotIn("color-mix", gtk_signal)
 
         with tempfile.TemporaryDirectory() as td:
@@ -210,6 +211,7 @@ class SignalRenderTests(unittest.TestCase):
             rc = sr.main([
                 "--theme", str(NIGHT),
                 "--personality", "arcade",
+                "--personalities-file", str(personalities_file),
                 "--hyprland-appearance-output", str(hypr_out),
                 "--gtk-personality-output", str(gtk_out),
                 "--hyprlock-output", str(lock_out),

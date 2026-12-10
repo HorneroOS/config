@@ -524,6 +524,7 @@ bash -c '
     mkdir -p "$sys_themes"
     cp -a "$XDG_DATA_HOME/themes/Hornero-Signal-Day" "$sys_themes/"
     rm -rf "$XDG_DATA_HOME/themes/Hornero-Signal-Day"
+    rm -f "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
     HORNERO_SYSTEM_GTK_THEMES_DIR="$sys_themes" _hornero_appearance_sync_recolor hornero-signal-day
     cmp -s "$sys_themes/Hornero-Signal-Day/gtk-4.0/recolor.css" \
            "$XDG_CONFIG_HOME/gtk-4.0/gtk.css" || exit 17
