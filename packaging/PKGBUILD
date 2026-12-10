@@ -449,6 +449,12 @@ package() {
   install -Dm755 "$repo_root/scripts/seed-user.sh" \
     "$pkgdir/usr/share/hornero/seed-user.sh"
 
+  # Ship official Minisign public trust keys for horneroctl plugin verification.
+  install -Dm644 "$repo_root/keys/plugins-catalog.pub" \
+    "$pkgdir/etc/hornero/plugins-catalog.pub"
+  install -Dm644 "$repo_root/keys/registry.pub" \
+    "$pkgdir/etc/hornero/registry.pub"
+
   # Ship the license alongside the payload for offline inspection.
   install -Dm644 "$repo_root/LICENSE" \
     "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
