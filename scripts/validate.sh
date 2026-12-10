@@ -68,8 +68,8 @@ root = Path(sys.argv[1])
 errors = []
 def err(msg): errors.append(msg)
 
-# JSON: theme packs + nests + manifest + Hornero Apps policy + Studio presets (strict)
-for f in sorted((root/"profiles"/"themes").rglob("*.json")) + sorted((root/"profiles"/"nests").glob("*.json")) + [root/"desktop"/"hornero-apps"/"policy.json", root/"desktop"/"studio-presets"/"presets.json"]:
+# JSON: theme packs + nests + personalities + manifest + Hornero Apps policy + Studio presets (strict)
+for f in sorted((root/"profiles"/"themes").rglob("*.json")) + sorted((root/"profiles"/"nests").glob("*.json")) + sorted((root/"profiles"/"personalities").glob("*.json")) + [root/"desktop"/"hornero-apps"/"policy.json", root/"desktop"/"studio-presets"/"presets.json"]:
     try: json.loads(f.read_text())
     except Exception as e: err(f"{f}: {e}")
 # theme.json: schema v2 (structure + contrast) is gated by check-contrast.py

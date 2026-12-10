@@ -279,6 +279,13 @@ fi
 if [[ -d "$REPO_ROOT/profiles/nests" ]]; then
   install_dir "profiles/nests" "$DATA_HOME/hornero/nests"
 fi
+# --- Hornero Visual Personalities catalogue -> canonical hornero/* ------------
+# Full-stack geometry, motion, GTK/Hyprlock/Kitty, and Shell atmosphere profiles.
+# The package also installs this catalogue read-only under
+# /usr/share/hornero/personalities.
+if [[ -d "$REPO_ROOT/profiles/personalities" ]]; then
+  install_dir "profiles/personalities" "$DATA_HOME/hornero/personalities"
+fi
 # --- the Hornero shell owns org.freedesktop.Notifications --------------------
 # Stand-alone daemons (dunst, mako, swaync) claim the same bus name through
 # D-Bus activation of their systemd user units; when one wins the race (a

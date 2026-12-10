@@ -364,6 +364,16 @@ package() {
   install -dm755 "$pkgdir/usr/share/hornero/nests"
   install -m644 "$nests_dir"/*.json "$pkgdir/usr/share/hornero/nests/"
 
+  # Hornero Visual Personalities (schema v1) ship alongside nests under
+  # /usr/share/hornero/personalities.
+  local personalities_dir="$stage/.local/share/hornero/personalities"
+  if [[ ! -d "$personalities_dir" || ! -f "$personalities_dir/personalities.json" || ! -f "$personalities_dir/personalities.schema.json" ]]; then
+    echo "error: staged Hornero personalities catalogue is missing" >&2
+    return 1
+  fi
+  install -dm755 "$pkgdir/usr/share/hornero/personalities"
+  install -m644 "$personalities_dir"/*.json "$pkgdir/usr/share/hornero/personalities/"
+
   # Brand identity (vector sources only, never binaries). This block owns
   # /usr/share/hornero/brand exclusively. Coordination: config-gtk work owns
   # desktop/gtk-theme* + /usr/share/themes — this block touches neither.
