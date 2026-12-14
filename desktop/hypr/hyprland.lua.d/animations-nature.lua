@@ -22,7 +22,7 @@ hl.curve("root", {
 
 hl.curve("branch", {
 	type = "bezier",
-	points = { { 0.34, 1.56 }, { 0.64, 1.00 } },
+	points = { { 0.34, 1.28 }, { 0.64, 1.00 } },
 })
 
 hl.curve("settle", {
@@ -157,6 +157,34 @@ hl.animation({
 	speed = 4,
 	bezier = "settle",
 	style = "fade",
+})
+
+hl.animation({
+	leaf = "fadeLayersIn",
+	enabled = true,
+	speed = 4,
+	bezier = "breeze",
+})
+
+hl.animation({
+	leaf = "fadeLayersOut",
+	enabled = true,
+	speed = 4,
+	bezier = "settle",
+})
+
+hl.animation({
+	leaf = "fadePopupsIn",
+	enabled = true,
+	speed = 3,
+	bezier = "breeze",
+})
+
+hl.animation({
+	leaf = "fadePopupsOut",
+	enabled = true,
+	speed = 3,
+	bezier = "settle",
 })
 
 -- Prevent compositor layer animations from double-animating QuickShell surfaces.

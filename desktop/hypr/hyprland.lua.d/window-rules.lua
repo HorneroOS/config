@@ -128,6 +128,27 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "xdg-desktop-portal-gtk-float",
+	match = { class = "^(xdg-desktop-portal-gtk|org[.]freedesktop[.]impl[.]portal[.]desktop[.]gtk)$" },
+	float = true,
+	center = true,
+})
+
+hl.window_rule({
+	name = "file-chooser-open-float",
+	match = { title = "^(Open File|Open Files|Open Folder|Select File|Select Folder|Choose Files|File Upload)$" },
+	float = true,
+	center = true,
+})
+
+hl.window_rule({
+	name = "file-chooser-save-float",
+	match = { title = "^(Save File|Save As|Save Image|Save Page As|Save Link As|Enter name of file to save to.*)$" },
+	float = true,
+	center = true,
+})
+
+hl.window_rule({
 	name = "btop-float",
 	match = { class = "^btop$" },
 	float = true,
@@ -291,6 +312,12 @@ hl.window_rule({
 hl.window_rule({
 	name = "firefox-youtube-idle",
 	match = { class = "^firefox$", title = ".*YouTube.*" },
+	idle_inhibit = "focus",
+})
+
+hl.window_rule({
+	name = "zen-youtube-idle",
+	match = { class = "^(zen|zen-browser|app[.]zen_browser[.]Zen)$", title = ".*YouTube.*" },
 	idle_inhibit = "focus",
 })
 

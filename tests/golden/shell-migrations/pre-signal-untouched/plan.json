@@ -1,15 +1,15 @@
 {
   "schema": "hornero/update-plan@1",
   "schemaVersion": {
-    "table": 6
+    "table": 7
   },
   "summary": {
     "kept": 1,
     "defaultsChanging": 13,
     "migrated": 6,
-    "removed": 7,
+    "removed": 8,
     "conflicts": 0,
-    "newSettings": 49,
+    "newSettings": 50,
     "lost": 0
   },
   "kept": [
@@ -969,6 +969,14 @@
       "path": "lock.recolourLogo",
       "value": false,
       "reason": "No lock surface renders a logo to recolour; the setting never changed anything."
+    },
+    {
+      "migration": "dashboard-resource-progess-thickness-retired",
+      "version": 7,
+      "op": "remove",
+      "path": "dashboard.sizes.resourceProgessThickness",
+      "value": 10,
+      "reason": "Dead typo key with no UI consumer anywhere in hornero-shell."
     }
   ],
   "conflicts": [],
@@ -1016,6 +1024,7 @@
     "bar.sizes.textWeight",
     "bar.typeface",
     "controlCenter.appearanceOpenSections",
+    "dashboard.sizes.resourceProgessThickness",
     "experience.auto.fullscreenGaming",
     "experience.auto.gamePatterns",
     "experience.deck",

@@ -62,8 +62,13 @@ class WallpaperAuditTests(unittest.TestCase):
         )
         self.assertEqual(summary["unverifiedAssets"], 0)
         self.assertEqual(summary["unverifiedBytes"], 0)
+        mod = _load_module()
         self.assertGreaterEqual(summary["verifiedAssets"], 3)
-        self.assertGreaterEqual(summary["originalProceduralAssets"], 2)
+        self.assertGreaterEqual(summary["originalProceduralAssets"], 5)
+        self.assertEqual(
+            len(mod.discover_signal_generated(ROOT)[0]),
+            5,
+        )
         sizes = [row["bytes"] for row in report["unverifiedBySize"]]
         self.assertEqual(sizes, sorted(sizes, reverse=True))
 
@@ -116,6 +121,35 @@ class WallpaperAuditTests(unittest.TestCase):
         mod = _load_module()
         self.assertIn("CC0 1.0", mod.APPROVED_LICENSES)
         self.assertIn("CC BY 2.0", mod.APPROVED_LICENSES)
+
+    def test_signal_generated_derived_from_recipes_and_rejects_missing_svg(self) -> None:
+        import shutil
+        import tempfile
+
+        mod = _load_module()
+        targets, errors = mod.discover_signal_generated(ROOT)
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            targets,
+            {
+                ("hornero-signal-night", "hornero-signal-night-01.png"),
+                ("hornero-signal-day", "hornero-signal-day-01.png"),
+                ("hornero-signal-dusk", "hornero-signal-dusk-01.png"),
+                ("hornero-signal-alabaster", "hornero-signal-alabaster-01.png"),
+                ("hornero-signal-contrast", "hornero-signal-contrast-01.png"),
+            },
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_root = Path(tmp)
+            shutil.copytree(ROOT / "profiles", tmp_root / "profiles")
+            shutil.copytree(ROOT / "assets", tmp_root / "assets")
+            (tmp_root / "assets/brand/wallpaper/hornero-signal-dusk.svg").unlink()
+            errors, _ = mod.validate_all(tmp_root)
+            self.assertTrue(
+                any("hornero-signal-dusk" in e and "SVG source missing" in e for e in errors),
+                errors,
+            )
 
 
 if __name__ == "__main__":

@@ -14,18 +14,18 @@
     },
     {
       "id": "hornero-signal-contrast",
-      "defaultWallpaper": "hornero-signal-night-01.png",
-      "wallpaperDir": "hornero-signal-night"
+      "defaultWallpaper": "hornero-signal-contrast-01.png",
+      "wallpaperDir": "hornero-signal-contrast"
     },
     {
       "id": "hornero-signal-dusk",
-      "defaultWallpaper": "hornero-signal-night-01.png",
-      "wallpaperDir": "hornero-signal-night"
+      "defaultWallpaper": "hornero-signal-dusk-01.png",
+      "wallpaperDir": "hornero-signal-dusk"
     },
     {
       "id": "hornero-signal-alabaster",
-      "defaultWallpaper": "hornero-signal-day-01.png",
-      "wallpaperDir": "hornero-signal-day"
+      "defaultWallpaper": "hornero-signal-alabaster-01.png",
+      "wallpaperDir": "hornero-signal-alabaster"
     },
     {
       "id": "catppuccin-latte",

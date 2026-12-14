@@ -13,7 +13,9 @@ fail() { echo "BRANDTEST-FAIL: $1" >&2; FAIL=1; }
 # --- 1. required sources present --------------------------------------------------
 for rel in logo.svg logo-symbolic.svg logo-mono.svg logo-dark.svg logo-light.svg \
     wordmark.svg favicon.svg icons/hornero-app.svg icons/hornero-system.svg \
-    wallpaper/hornero-signal-night.svg wallpaper/hornero-signal-day.svg; do
+    wallpaper/hornero-signal-night.svg wallpaper/hornero-signal-day.svg \
+    wallpaper/hornero-signal-dusk.svg wallpaper/hornero-signal-alabaster.svg \
+    wallpaper/hornero-signal-contrast.svg; do
   [[ -f "$REPO_ROOT/assets/brand/$rel" ]] \
     && pass "source $rel" || fail "source missing: $rel"
 done
@@ -65,8 +67,8 @@ for tid in $OFFICIAL_IDS; do
       && pass "photo default $wall" || fail "photo default missing: $wall"
     continue
   fi
-  [[ -f "$WALLS/$wdir/$wall" ]] \
-    && pass "rendered $wdir/$wall" || fail "render missing: $wdir/$wall"
+  [[ -f "$WALLS/$wdir/$wall" && -f "$WALLS/$wdir/$wdir-02-hidpi.png" ]] \
+    && pass "rendered $wdir/$wall (+ hidpi)" || fail "render missing: $wdir/$wall or hidpi"
 done
 rm -rf "$WALLS"
 

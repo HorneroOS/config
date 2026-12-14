@@ -70,7 +70,7 @@ echo "BRAND-PASS: recognizability PNGs in $OUT"
 # --- 3. wallpaper PNGs (procedural SVG -> local raster, never vendored) ------------
 # Hornero Signal themes are discovered from the recipe tree so adding a
 # theme never requires touching this script; themes sharing a wallpaperDir
-# (Signal High Contrast reuses Night) render it once.
+# render it once.
 if [[ -n $WALLPAPERS_DIR ]]; then
   python3 - "$REPO_ROOT/profiles/themes" "$BRAND/wallpaper" "$WALLPAPERS_DIR" <<'PY'
 import json, subprocess, sys

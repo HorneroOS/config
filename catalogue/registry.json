@@ -271,8 +271,8 @@
         "signal": "#9A4D00",
         "cue": "#0E6288"
       },
-      "defaultWallpaper": "hornero-signal-day-01.png",
-      "wallpaperDir": "hornero-signal-day"
+      "defaultWallpaper": "hornero-signal-alabaster-01.png",
+      "wallpaperDir": "hornero-signal-alabaster"
     },
     {
       "id": "hornero-signal-contrast",
@@ -298,8 +298,8 @@
         "signal": "#FFC247",
         "cue": "#8FD3FF"
       },
-      "defaultWallpaper": "hornero-signal-night-01.png",
-      "wallpaperDir": "hornero-signal-night"
+      "defaultWallpaper": "hornero-signal-contrast-01.png",
+      "wallpaperDir": "hornero-signal-contrast"
     },
     {
       "id": "hornero-signal-day",
@@ -356,8 +356,8 @@
         "signal": "#F29A4A",
         "cue": "#74C6E8"
       },
-      "defaultWallpaper": "hornero-signal-night-01.png",
-      "wallpaperDir": "hornero-signal-night"
+      "defaultWallpaper": "hornero-signal-dusk-01.png",
+      "wallpaperDir": "hornero-signal-dusk"
     },
     {
       "id": "hornero-signal-night",
