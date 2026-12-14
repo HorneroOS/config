@@ -1,15 +1,15 @@
 {
   "schema": "hornero/update-plan@1",
   "schemaVersion": {
-    "table": 6
+    "table": 7
   },
   "summary": {
     "kept": 2,
     "defaultsChanging": 0,
     "migrated": 0,
-    "removed": 1,
+    "removed": 2,
     "conflicts": 0,
-    "newSettings": 1,
+    "newSettings": 2,
     "lost": 0
   },
   "kept": [
@@ -40,10 +40,19 @@
       "path": "lock.recolourLogo",
       "value": false,
       "reason": "No lock surface renders a logo to recolour; the setting never changed anything."
+    },
+    {
+      "migration": "dashboard-resource-progess-thickness-retired",
+      "version": 7,
+      "op": "remove",
+      "path": "dashboard.sizes.resourceProgessThickness",
+      "value": 10,
+      "reason": "Dead typo key with no UI consumer anywhere in hornero-shell."
     }
   ],
   "conflicts": [],
   "newSettings": [
+    "dashboard.sizes.resourceProgessThickness",
     "lock.recolourLogo"
   ]
 }

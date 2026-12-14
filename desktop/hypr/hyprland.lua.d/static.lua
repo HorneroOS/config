@@ -15,6 +15,10 @@ hl.config({
 		resize_on_border = true,
 		extend_border_grab_area = 15,
 		hover_icon_on_border = true,
+		snap = {
+			enabled = true,
+			respect_gaps = true,
+		},
 	},
 	decoration = {
 		rounding = 5,
@@ -45,7 +49,7 @@ hl.config({
 		dim_strength = 0.08,
 	},
 	misc = {
-		vrr = 2,
+		vrr = 3,
 		disable_hyprland_logo = true,
 		disable_splash_rendering = true,
 		force_default_wallpaper = 0,
@@ -60,6 +64,13 @@ hl.config({
 		disable_autoreload = false,
 		initial_workspace_tracking = 1,
 		middle_click_paste = true,
+		close_special_on_empty = true,
+		on_focus_under_fullscreen = 2,
+		exit_window_retains_fullscreen = false,
+	},
+	binds = {
+		movefocus_cycles_fullscreen = true,
+		window_direction_monitor_fallback = true,
 	},
 	layers = {
 		layers_hog_keyboard_focus = true,
@@ -71,6 +82,6 @@ hl.config({
 		overlay = false,
 		damage_tracking = 2,
 		damage_blink = false,
-		suppress_errors = true,
+		suppress_errors = false,
 	},
 })

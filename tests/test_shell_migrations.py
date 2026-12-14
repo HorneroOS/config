@@ -104,6 +104,10 @@ check("conflicting rename keeps the new key and reports the old value",
 user_data_kept = [k for k in load(GOLDEN / "pre-signal-untouched" / "plan.json")["kept"] if k["userData"]]
 check("user data (bars) is kept even when it still equals the old default",
       any(k["path"] == "bar.bars" for k in user_data_kept))
+check("schemaVersion is 7 with v7 retiring dashboard.sizes.resourceProgessThickness",
+      TABLE["schemaVersion"] == 7
+      and any(m["version"] == 7 and any(op["op"] == "remove" and op["path"] == "dashboard.sizes.resourceProgessThickness" for op in m["ops"]) for m in TABLE["migrations"])
+      and "resourceProgessThickness" not in FACTORY["dashboard"]["sizes"])
 
 if failures:
     print(f"\n{len(failures)} check(s) failed")

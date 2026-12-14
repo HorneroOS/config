@@ -1,6 +1,6 @@
 {
   "schema": "hornero/shell-migrations@1",
-  "schemaVersion": 6,
+  "schemaVersion": 7,
   "description": "Ordered, idempotent migrations for keys in the user shell.json ($XDG_CONFIG_HOME/hornero/shell.json). Applied by `horneroctl update plan --apply` before the new shell reads the file, so a renamed key never drops its value. Every op is reported to the user; nothing is removed silently.",
   "userData": [
     "bar.bars",
@@ -138,6 +138,19 @@
           "op": "remove",
           "path": "lock.recolourLogo",
           "reason": "No lock surface renders a logo to recolour; the setting never changed anything."
+        }
+      ]
+    },
+    {
+      "version": 7,
+      "id": "dashboard-resource-progess-thickness-retired",
+      "since": "shell-config audit",
+      "summary": "The unused dashboard.sizes.resourceProgessThickness typo key had zero UI consumers and was removed from factory defaults.",
+      "ops": [
+        {
+          "op": "remove",
+          "path": "dashboard.sizes.resourceProgessThickness",
+          "reason": "Dead typo key with no UI consumer anywhere in hornero-shell."
         }
       ]
     }

@@ -17,7 +17,7 @@ hl.curve("winIn", {
 
 hl.curve("winOut", {
 	type = "bezier",
-	points = { { 0.3, -0.3 }, { 0, 1 } },
+	points = { { 0.16, 1.0 }, { 0.3, 1.0 } },
 })
 
 hl.curve("liner", {
@@ -172,6 +172,34 @@ hl.animation({
 	speed = 4,
 	bezier = "easeOut",
 	style = "slide",
+})
+
+hl.animation({
+	leaf = "fadeLayersIn",
+	enabled = true,
+	speed = 4,
+	bezier = "easeOut",
+})
+
+hl.animation({
+	leaf = "fadeLayersOut",
+	enabled = true,
+	speed = 4,
+	bezier = "easeOut",
+})
+
+hl.animation({
+	leaf = "fadePopupsIn",
+	enabled = true,
+	speed = 3,
+	bezier = "easeOut",
+})
+
+hl.animation({
+	leaf = "fadePopupsOut",
+	enabled = true,
+	speed = 3,
+	bezier = "easeOut",
 })
 
 -- Prevent compositor layer slide/fade animations from double-animating

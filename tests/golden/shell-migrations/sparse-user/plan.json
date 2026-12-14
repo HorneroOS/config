@@ -1,7 +1,7 @@
 {
   "schema": "hornero/update-plan@1",
   "schemaVersion": {
-    "table": 6
+    "table": 7
   },
   "summary": {
     "kept": 2,
@@ -9,7 +9,7 @@
     "migrated": 2,
     "removed": 0,
     "conflicts": 0,
-    "newSettings": 49,
+    "newSettings": 50,
     "lost": 0
   },
   "kept": [
@@ -807,6 +807,7 @@
     "bar.sizes.textWeight",
     "bar.typeface",
     "controlCenter.appearanceOpenSections",
+    "dashboard.sizes.resourceProgessThickness",
     "experience.auto.fullscreenGaming",
     "experience.auto.gamePatterns",
     "experience.deck",

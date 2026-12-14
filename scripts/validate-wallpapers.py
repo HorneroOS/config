@@ -34,10 +34,42 @@ ORG_INVENTORY = ROOT / "profiles/themes/organization-wallpaper-inventory.json"
 DOTFILES_AUDIT = ROOT / "profiles/themes/dotfiles-wallpaper-audit.json"
 BRAND_WALLPAPERS = ROOT / "assets/brand/wallpaper"
 UNKNOWN_NOTE = "owner-curated 2026-11-19, license unverified"
-SIGNAL_GENERATED = {"hornero-signal-day-01.png", "hornero-signal-night-01.png"}
 APPROVED_LICENSES = {"CC BY 2.0", "CC BY-SA 4.0", "CC0 1.0", "CC0", "MIT"}
 DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024
 DEFAULT_MAX_UNVERIFIED_BYTES = 0
+
+
+def discover_signal_generated(root: Path) -> tuple[set[tuple[str, str]], list[str]]:
+    """Derive procedural Signal (wallpaperDir, defaultWallpaper) targets from recipes."""
+    themes_dir = root / "profiles/themes"
+    brand_wallpapers_dir = root / "assets/brand/wallpaper"
+    targets: set[tuple[str, str]] = set()
+    errors: list[str] = []
+
+    for recipe in sorted(themes_dir.glob("*/theme.json")):
+        doc = json.loads(recipe.read_text(encoding="utf-8"))
+        if doc.get("collection") != "hornero-signal":
+            continue
+        tid = doc.get("id", recipe.parent.name)
+        wdir = doc.get("wallpaperDir", "")
+        default_wp = doc.get("defaultWallpaper", "")
+        if not wdir or not default_wp:
+            errors.append(f"{tid}: missing wallpaperDir or defaultWallpaper")
+            continue
+        expected_name = f"{wdir}-01.png"
+        if default_wp != expected_name:
+            errors.append(
+                f"{tid}: Signal defaultWallpaper {default_wp!r} must match {expected_name!r}"
+            )
+        svg = brand_wallpapers_dir / f"{wdir}.svg"
+        if not svg.is_file():
+            errors.append(
+                f"{tid}: Signal procedural SVG source missing: {svg.relative_to(root)}"
+            )
+            continue
+        targets.add((wdir, default_wp))
+
+    return targets, errors
 
 
 def sha256(path: Path) -> str:
@@ -115,11 +147,14 @@ def validate_all(
             elif theme["defaultWallpaper"] != path.name or theme["wallpaperDir"] != item.get("installDir"):
                 errors.append(f"{ident}: theme default and collection file disagree")
 
+    signal_targets, signal_errors = discover_signal_generated(root)
+    errors.extend(signal_errors)
+
     on_disk = {str(p.relative_to(root)) for p in (root / "assets/wallpapers").rglob("*") if p.is_file()}
     for extra in sorted(on_disk - set(by_file)):
         errors.append(f"unregistered wallpaper file: {extra}")
     for row in manifest["themes"]:
-        if row["defaultWallpaper"] in SIGNAL_GENERATED:
+        if (row["wallpaperDir"], row["defaultWallpaper"]) in signal_targets:
             continue
         rel = f"assets/wallpapers/{row['wallpaperDir']}/{row['defaultWallpaper']}"
         if rel not in by_file:

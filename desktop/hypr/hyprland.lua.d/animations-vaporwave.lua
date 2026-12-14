@@ -159,6 +159,34 @@ hl.animation({
 	style = "fade",
 })
 
+hl.animation({
+	leaf = "fadeLayersIn",
+	enabled = true,
+	speed = 6,
+	bezier = "retro",
+})
+
+hl.animation({
+	leaf = "fadeLayersOut",
+	enabled = true,
+	speed = 6,
+	bezier = "sunset",
+})
+
+hl.animation({
+	leaf = "fadePopupsIn",
+	enabled = true,
+	speed = 5,
+	bezier = "retro",
+})
+
+hl.animation({
+	leaf = "fadePopupsOut",
+	enabled = true,
+	speed = 5,
+	bezier = "sunset",
+})
+
 -- Prevent compositor layer animations from double-animating QuickShell surfaces.
 hl.layer_rule({
 	name = "hornero-shell-no-anim",

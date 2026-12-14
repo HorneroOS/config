@@ -18,8 +18,8 @@ if grep -rn 'steam' "$ROOT/desktop/niri/" | grep -v 'config.kdl' ; then
 fi
 grep -q 'allow_tearing = true' "$ROOT/desktop/hypr/hyprland.lua.d/static.lua" \
   || { echo "Hyprland static.lua missing allow_tearing = true"; exit 1; }
-grep -q 'vrr = 2' "$ROOT/desktop/hypr/hyprland.lua.d/static.lua" \
-  || { echo "Hyprland static.lua missing misc.vrr = 2"; exit 1; }
+grep -q 'vrr = 3' "$ROOT/desktop/hypr/hyprland.lua.d/static.lua" \
+  || { echo "Hyprland static.lua missing misc.vrr = 3"; exit 1; }
 grep -q 'gamescope' "$ROOT/desktop/hypr/hyprland.lua.d/window-rules.lua" \
   || { echo "Hyprland steam-games rule missing gamescope"; exit 1; }
 grep -q 'content = "game"' "$ROOT/desktop/hypr/hyprland.lua.d/window-rules.lua" \

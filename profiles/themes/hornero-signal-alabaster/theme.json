@@ -20,8 +20,8 @@
   "mode": "light",
   "gtkTheme": "Hornero-Signal-Alabaster",
   "iconTheme": "Papirus",
-  "defaultWallpaper": "hornero-signal-day-01.png",
-  "wallpaperDir": "hornero-signal-day",
+  "defaultWallpaper": "hornero-signal-alabaster-01.png",
+  "wallpaperDir": "hornero-signal-alabaster",
   "palette": {
     "ground": "#ECEFF4",
     "sunken": "#E3E7EE",

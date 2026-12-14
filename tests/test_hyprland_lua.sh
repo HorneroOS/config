@@ -3,10 +3,10 @@
 #
 # The legacy hyprland.conf + hyprland.conf.d tree is retired: every Lua
 # file must parse with luac, the bind/window-rule/autostart inventories
-# must match the frozen legacy counts (145 binds minus the SUPER + L
-# focus-right duplicate + SUPER + N sidebar bind = 145, 45 window rules,
-# 20 autostart commands, 24 environment values), and no shipped Lua
-# file may reference a removed .conf or .sh path.
+# must match the frozen legacy counts (145 baseline binds + 30 numpad
+# KP_* binds + 2 SUPER + ALT + left/right workspace step binds = 177,
+# 49 window rules, 18 autostart commands, 24 environment values), and no
+# shipped Lua file may reference a removed .conf or .sh path.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -60,13 +60,12 @@ for anim in sorted(hypr_d.glob("animations*.lua")):
 PY
 echo "TEST-PASS: animation profiles have unique leaves and QuickShell layer no_anim"
 
-# Parity inventories (frozen from the retired hyprlang tree).
+# Parity inventories (frozen from the retired hyprlang tree + audited R1/R2/R4 additions).
 binds=$(grep -c 'hl\.bind' "$HYPR/hyprland.lua.d/keybindings.lua")
-# 145 frozen from the retired tree, minus the SUPER + L focus-right bind
-# that doubled the lock bind on the same combo (both fired), plus SUPER + N
-# sidebar drawer toggle.
-[[ "$binds" -eq 145 ]] || fail "bind parity: expected 145 hl.bind, got $binds"
-echo "TEST-PASS: bind parity 145/145"
+# 145 baseline + 30 numpad workspace binds (KP_End..KP_Insert switch/move/silent)
+# + 2 arrow workspace stepping binds (SUPER + ALT + left/right).
+[[ "$binds" -eq 177 ]] || fail "bind parity: expected 177 hl.bind, got $binds"
+echo "TEST-PASS: bind parity 177/177"
 
 # No global combo is bound twice: Hyprland fires every bind on a combo,
 # so a duplicate silently runs two actions (SUPER + L used to lock AND
@@ -89,9 +88,9 @@ PY
 echo "TEST-PASS: every global combo has exactly one bind"
 
 rules=$(grep -c 'hl\.window_rule' "$HYPR/hyprland.lua.d/window-rules.lua")
-# 44 frozen from the retired tree + ghostty-opacity - copyq-float (retired) + hornero-welcome-float.
-[[ "$rules" -eq 45 ]] || fail "window-rule parity: expected 45, got $rules"
-echo "TEST-PASS: window-rule parity 45/45"
+# 46 baseline (incl. zen-youtube-idle) + 3 portal/file-chooser dialog rules.
+[[ "$rules" -eq 49 ]] || fail "window-rule parity: expected 49, got $rules"
+echo "TEST-PASS: window-rule parity 49/49"
 
 execs=$(grep -c 'hl\.exec_cmd' "$HYPR/hyprland.lua.d/autostart.lua")
 # 18 autostart commands (racing standalone hyprctl setcursor folded into
@@ -128,7 +127,10 @@ grep -q 'function M.notification_action' "$HYPR/hyprland.lua.d/helpers.lua" \
 if grep -rn 'scripts/' "$HYPR" --include='*.lua'; then
   fail "Hyprland Lua still invokes a standalone script by path"
 fi
-echo "TEST-PASS: helpers are in-process Lua functions, no standalone scripts remain"
+if grep -nE '\b(os\.execute|io\.popen)\b' "$HYPR/hyprland.lua.d/helpers.lua"; then
+  fail "helpers.lua must not call blocking os.execute or io.popen"
+fi
+echo "TEST-PASS: helpers are in-process Lua functions, no standalone scripts or blocking os.execute/io.popen remain"
 
 # Factory/user XDG lifecycle contract (config#184):
 # - Factory modules prefer HORNERO_HYPR_FACTORY_DIR / /etc/xdg/hypr/hyprland.lua.d/

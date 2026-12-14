@@ -148,6 +148,34 @@ hl.animation({
 	style = "fade",
 })
 
+hl.animation({
+	leaf = "fadeLayersIn",
+	enabled = true,
+	speed = 1,
+	bezier = "linear",
+})
+
+hl.animation({
+	leaf = "fadeLayersOut",
+	enabled = true,
+	speed = 1,
+	bezier = "linear",
+})
+
+hl.animation({
+	leaf = "fadePopupsIn",
+	enabled = true,
+	speed = 1,
+	bezier = "linear",
+})
+
+hl.animation({
+	leaf = "fadePopupsOut",
+	enabled = true,
+	speed = 1,
+	bezier = "linear",
+})
+
 -- Prevent compositor layer animations from double-animating QuickShell
 -- surfaces (which honour Reduced Motion via Choreography.reducedMotion).
 hl.layer_rule({

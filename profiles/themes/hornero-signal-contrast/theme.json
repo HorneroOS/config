@@ -17,8 +17,8 @@
   "mode": "dark",
   "gtkTheme": "Hornero-Signal-Contrast",
   "iconTheme": "Papirus-Dark",
-  "defaultWallpaper": "hornero-signal-night-01.png",
-  "wallpaperDir": "hornero-signal-night",
+  "defaultWallpaper": "hornero-signal-contrast-01.png",
+  "wallpaperDir": "hornero-signal-contrast",
   "palette": {
     "ground": "#000000",
     "sunken": "#050607",

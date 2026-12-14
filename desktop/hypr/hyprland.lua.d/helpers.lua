@@ -12,23 +12,19 @@
 
 local M = {}
 
-local function has(cmd)
-	return os.execute("command -v " .. cmd .. " >/dev/null 2>&1") == true
-end
-
 local function shell_quote(s)
 	return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
 end
 
 local function notify(text, timeout)
 	if hl and hl.notification and hl.notification.create then
-		local ok = pcall(hl.notification.create, { text = text, timeout = timeout or 2000 })
-		if ok then
+		local ok, notif = pcall(hl.notification.create, { text = text, timeout = timeout or 2000 })
+		if ok and notif then
 			return
 		end
 	end
-	if has("notify-send") then
-		os.execute("notify-send " .. shell_quote(text) .. " -t " .. tostring(timeout or 2000))
+	if hl and hl.exec_cmd then
+		pcall(hl.exec_cmd, "notify-send " .. shell_quote(text) .. " -t " .. tostring(timeout or 2000))
 	end
 end
 
@@ -137,34 +133,61 @@ local MAX_WIDTH = 1400
 local MAX_HEIGHT = 900
 
 function M.smart_float()
-	if not (hl and hl.get_active_window) then
-		return
+	if not (hl and hl.get_active_window and hl.dispatch and hl.dsp and hl.dsp.window) then
+		return false
 	end
 	local win = hl.get_active_window()
 	if not win then
-		return
+		return false
 	end
 	local monitor = nil
 	if hl.get_active_monitor then
 		monitor = hl.get_active_monitor()
 	end
 	monitor = monitor or win.monitor
-	local monitor_width = (monitor and tonumber(monitor.width)) or 0
-	local monitor_height = (monitor and tonumber(monitor.height)) or 0
+	local raw_width = (monitor and tonumber(monitor.width)) or 0
+	local raw_height = (monitor and tonumber(monitor.height)) or 0
+	local scale = (monitor and tonumber(monitor.scale)) or 1
+	if scale <= 0 then
+		scale = 1
+	end
+	local monitor_width = math.floor(raw_width / scale)
+	local monitor_height = math.floor(raw_height / scale)
 
-	local optimal_width = math.floor(monitor_width * 80 / 100)
-	local optimal_height = math.floor(monitor_height * 80 / 100)
-	local final_width = optimal_width < MAX_WIDTH and optimal_width or MAX_WIDTH
-	local final_height = optimal_height < MAX_HEIGHT and optimal_height or MAX_HEIGHT
+	local optimal_width = monitor_width > 0 and math.floor(monitor_width * 80 / 100) or MAX_WIDTH
+	local optimal_height = monitor_height > 0 and math.floor(monitor_height * 80 / 100) or MAX_HEIGHT
+	local final_width = math.max(1, optimal_width < MAX_WIDTH and optimal_width or MAX_WIDTH)
+	local final_height = math.max(1, optimal_height < MAX_HEIGHT and optimal_height or MAX_HEIGHT)
 
-	if not win.floating then
-		hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
-		hl.dispatch(hl.dsp.window.resize({ x = final_width, y = final_height, relative = false }))
-		hl.dispatch(hl.dsp.window.center())
+	local was_fullscreen = win.fullscreen and win.fullscreen ~= 0
+	if was_fullscreen then
+		local mode = win.fullscreen == 1 and "maximized" or "fullscreen"
+		local fs_res = hl.dispatch(hl.dsp.window.fullscreen({ mode = mode, action = "unset" }))
+		if fs_res and fs_res.ok == false then
+			return false
+		end
+	end
+
+	if (not win.floating) or was_fullscreen then
+		local float_res = hl.dispatch(hl.dsp.window.float({ action = "set" }))
+		if float_res and float_res.ok == false then
+			return false
+		end
+		local resize_res = hl.dispatch(hl.dsp.window.resize({ x = final_width, y = final_height, relative = false }))
+		local center_res = hl.dispatch(hl.dsp.window.center())
+		if (resize_res and resize_res.ok == false) or (center_res and center_res.ok == false) then
+			notify("Smart Float: Window floated (resize/center failed)", 1500)
+			return false
+		end
 		notify(string.format("Smart Float: Window: %dx%d", final_width, final_height), 1500)
+		return true
 	else
-		hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+		local tile_res = hl.dispatch(hl.dsp.window.float({ action = "unset" }))
+		if tile_res and tile_res.ok == false then
+			return false
+		end
 		notify("Smart Float: Window tiled", 1500)
+		return true
 	end
 end
 
@@ -226,7 +249,7 @@ function M.notification_action(action, app_name, summary, _body)
 
 	if MEDIA_APPS[app_name] then
 		local entry = MEDIA_COMMANDS[action]
-		if entry and has("playerctl") then
+		if entry and hl and hl.exec_cmd then
 			hl.exec_cmd("playerctl " .. entry[1])
 			log("INFO", entry[2])
 		end

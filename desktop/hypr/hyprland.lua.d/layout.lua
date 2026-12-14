@@ -10,6 +10,7 @@ hl.config({
 		follow_min_visible = 0.45,
 		explicit_column_widths = "0.333, 0.5, 0.618, 0.75, 1.0",
 		direction = "right",
+		wrap_focus = false,
 	},
 	dwindle = {
 		preserve_split = true,
