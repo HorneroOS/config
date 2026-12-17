@@ -145,20 +145,21 @@ send_notification() {
 detect_backends() {
   local backends=()
 
-  if command -v redshift >/dev/null 2>&1; then
-    backends+=("redshift")
+  # Prefer Wayland-native backends first on HorneroOS
+  if command -v wlsunset >/dev/null 2>&1; then
+    backends+=("wlsunset")
   fi
 
   if command -v gammastep >/dev/null 2>&1; then
     backends+=("gammastep")
   fi
 
-  if command -v xrandr >/dev/null 2>&1; then
-    backends+=("xrandr")
+  if command -v redshift >/dev/null 2>&1; then
+    backends+=("redshift")
   fi
 
-  if command -v wlsunset >/dev/null 2>&1; then
-    backends+=("wlsunset")
+  if command -v xrandr >/dev/null 2>&1; then
+    backends+=("xrandr")
   fi
 
   echo "${backends[@]}"

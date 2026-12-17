@@ -64,8 +64,8 @@ echo "TEST-PASS: animation profiles have unique leaves and QuickShell layer no_a
 binds=$(grep -c 'hl\.bind' "$HYPR/hyprland.lua.d/keybindings.lua")
 # 145 baseline + 30 numpad workspace binds (KP_End..KP_Insert switch/move/silent)
 # + 2 arrow workspace stepping binds (SUPER + ALT + left/right).
-[[ "$binds" -eq 177 ]] || fail "bind parity: expected 177 hl.bind, got $binds"
-echo "TEST-PASS: bind parity 177/177"
+[[ "$binds" -eq 178 ]] || fail "bind parity: expected 178 hl.bind, got $binds"
+echo "TEST-PASS: bind parity 178/178"
 
 # No global combo is bound twice: Hyprland fires every bind on a combo,
 # so a duplicate silently runs two actions (SUPER + L used to lock AND

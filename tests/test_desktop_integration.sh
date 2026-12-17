@@ -294,8 +294,8 @@ text = open(sys.argv[1]).read().replace('\\"', '"')
 assert text.index('horneroctl shell start --yes') < text.index('hornero-polkit-fallback'), (
     "hornero-polkit-fallback must be started after horneroctl shell start --yes"
 )
-assert text.count('pgrep -u "$(id -u)" -x qs') == 2, "cliphist text/image qs pgrep must be UID-scoped"
-assert text.count('pgrep -u "$(id -u)" -x quickshell') == 2, "cliphist text/image quickshell pgrep must be UID-scoped"
+assert text.count('pgrep -u "$(id -u)" -x qs') >= 3, "cliphist/hypridle qs pgrep must be UID-scoped"
+assert text.count('pgrep -u "$(id -u)" -x quickshell') >= 3, "cliphist/hypridle quickshell pgrep must be UID-scoped"
 PY
 pass "Hyprland and Niri prefer native Hornero Polkit agent with safe polkit-gnome fallback"
 

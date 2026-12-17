@@ -20,8 +20,8 @@ local helpers = hornero_helpers
 -- Terminal
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("exo-open --launch TerminalEmulator"))
 hl.bind("SUPER + T", hl.dsp.exec_cmd("exo-open --launch TerminalEmulator"))
--- Application launcher
-hl.bind("CTRL + Space", hl.dsp.exec_cmd("horneroctl apps launch"))
+-- Application launcher (avoid hijacking CTRL+Space used by IDEs/editors)
+hl.bind("ALT + Space", hl.dsp.exec_cmd("horneroctl apps launch"))
 -- Clipboard manager (native Hornero Clipboard, fallback to horneroctl)
 hl.bind("SUPER + V", hl.dsp.exec_cmd("hornero-clipboard"))
 -- File manager (GUI)
@@ -40,7 +40,8 @@ hl.bind("SUPER + N", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggl
 hl.bind("SUPER + X", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggle session"))
 -- Lock screen
 hl.bind("SUPER + L", hl.dsp.exec_cmd("horneroctl shell ipc -- call lock lock"))
--- Keyboard shortcuts help overlay
+-- Keyboard shortcuts help overlay (SUPER+F1 avoids es/latam Shift+7 collision)
+hl.bind("SUPER + F1", hl.dsp.exec_cmd("horneroctl hardware keyboard keys"))
 hl.bind("SUPER + question", hl.dsp.exec_cmd("horneroctl hardware keyboard keys"))
 hl.bind("SUPER + slash", hl.dsp.exec_cmd("horneroctl hardware keyboard keys"))
 -- Interactive gaps management (like i3-gaps)
@@ -302,8 +303,8 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("horneroctl capture screenshot --region
 -- ============================================================================
 -- Reload Hyprland
 hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("hyprctl reload"))
--- Exit Hyprland
-hl.bind("SUPER + SHIFT + E", hl.dsp.exit())
+-- Session / power menu (two-step confirmation instead of abrupt exit)
+hl.bind("SUPER + SHIFT + E", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggle session"))
 -- Toggle Bar (Quickshell)
 hl.bind("SUPER + CTRL + B", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggle bar"))
 -- ============================================================================
