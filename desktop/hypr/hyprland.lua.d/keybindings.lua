@@ -21,7 +21,6 @@ local helpers = hornero_helpers
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("exo-open --launch TerminalEmulator"))
 hl.bind("SUPER + T", hl.dsp.exec_cmd("exo-open --launch TerminalEmulator"))
 -- Application launcher (avoid hijacking CTRL+Space used by IDEs/editors)
-hl.bind("SUPER + D", hl.dsp.exec_cmd("horneroctl apps launch"))
 hl.bind("ALT + Space", hl.dsp.exec_cmd("horneroctl apps launch"))
 -- Clipboard manager (native Hornero Clipboard, fallback to horneroctl)
 hl.bind("SUPER + V", hl.dsp.exec_cmd("hornero-clipboard"))
