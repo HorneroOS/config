@@ -110,4 +110,4 @@ def test_hypridle_honors_wayland_dbus_and_systemd_inhibitors():
         )
     assert not re.search(r"(?m)^\s*ignore_inhibit\s*=\s*true\b", hypridle)
     autostart = (ROOT / "desktop/hypr/hyprland.lua.d/autostart.lua").read_text(encoding="utf-8")
-    assert 'hl.exec_cmd("hypridle")' in autostart
+    assert "hypridle" in autostart

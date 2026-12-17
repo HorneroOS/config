@@ -4,7 +4,7 @@
 hl.on("hyprland.start", function()
 	hl.exec_cmd("dex --autostart --environment Hyprland")
 	hl.exec_cmd("pkill -9 kwalletd5 kwalletd6 2>/dev/null || true")
-	hl.exec_cmd("hypridle")
+	hl.exec_cmd("sh -c 'sleep 4; pgrep -u \"$(id -u)\" -x qs >/dev/null 2>&1 || pgrep -u \"$(id -u)\" -x quickshell >/dev/null 2>&1 || ! command -v hypridle >/dev/null 2>&1 || exec hypridle'")
 	hl.exec_cmd("horneroctl hypr plugins install --yes --no-update")
 	hl.exec_cmd("horneroctl hypr layout restore --yes")
 	hl.exec_cmd("horneroctl hypr input restore --yes")
