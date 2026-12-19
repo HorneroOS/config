@@ -177,6 +177,30 @@ class NegativeFixtures(unittest.TestCase):
         self.assertRejected(lambda d: d["palette"].update(accent="#000000"), "non-Signal keys")
         self.assertRejected(lambda d: d["terminal"].pop(), "exactly 16")
 
+    def test_malformed_live_tokens(self) -> None:
+        for key, value, needle in (
+            ("chromatic", [], "chromatic must be an object"),
+            ("minSurfaceAlpha", [], "minSurfaceAlpha must be an object"),
+            ("clearInk", [], "clearInk must have exactly the keys"),
+        ):
+            with self.subTest(key=key):
+                self.assertRejected(lambda d: d.update({key: value}), needle)
+        for value in (True, "0.75", 1.01):
+            with self.subTest(alpha=value):
+                self.assertRejected(
+                    lambda d: d["minSurfaceAlpha"].update(base=value),
+                    "minSurfaceAlpha.base must be a number in 0.5..1.0",
+                )
+        self.assertRejected(lambda d: d["chromatic"].update(version=True), "chromatic.version")
+        self.assertRejected(
+            lambda d: d["chromatic"].update(resolved=[]),
+            "chromatic.resolved must be an object",
+        )
+        self.assertRejected(
+            lambda d: d["clearInk"]["light"].update(glow="#FFFFFF"),
+            "clearInk.light must carry exactly",
+        )
+
     def test_gates(self) -> None:
         self.assertRejected(lambda d: d["palette"].update(ink=d["palette"]["panel"]), "ink on panel")
         self.assertRejected(lambda d: d["palette"].update(focus=d["palette"]["lifted"]), "focus on")

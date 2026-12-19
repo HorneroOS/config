@@ -22,8 +22,8 @@ sys.path.insert(0, str(root / "lib/hornero"))
 import signal_theme as st
 good = json.loads((root / "profiles/themes/hornero-signal-night/theme.json").read_text())
 assert st.validate(good) == []
-def broken(mutate):
-    doc = copy.deepcopy(good); mutate(doc); return st.validate(doc)
+def broken(mutate, level="standard"):
+    doc = copy.deepcopy(good); mutate(doc); return st.validate(doc, level)
 assert broken(lambda d: d["palette"].pop("cue")), "missing role accepted"
 assert broken(lambda d: d["palette"].update(primary="#FFFFFF")), "Material role accepted"
 assert not broken(lambda d: d["palette"].pop("glow")), "optional glow treated as required"
@@ -35,8 +35,30 @@ assert broken(lambda d: d["palette"].update(ruleStrong=d["palette"]["rule"])), "
 assert broken(lambda d: d["palette"].update(onSignal=d["palette"]["signal"])), "unreadable on-pair accepted"
 assert broken(lambda d: d["terminal"].pop()), "15-colour terminal accepted"
 assert broken(lambda d: d.update(schemaVersion=1)), "schema v1 accepted"
+
+# Confirm specific diagnostics, not just that a different gate also failed.
+for level, threshold in (("boosted", 5.5), ("maximum", 7.0)):
+    errors = broken(lambda d: d["palette"].update(inkMuted=d["palette"]["base"]), level)
+    message = f"inkMuted on base = 1.00:1, below {threshold:.2f}:1"
+    assert message in errors, (level, message, errors)
+
+surfaces = ("ground", "sunken", "base", "panel", "raised", "lifted")
+for level in ("boosted", "maximum"):
+    for surface in surfaces:
+        errors = broken(lambda d: d["palette"].update(focus=d["palette"][surface]), level)
+        message = f"focus on {surface} = 1.00:1, below 4.50:1"
+        assert message in errors, (level, surface, errors)
+
+for name in ("Alert", "Phosphor", "Cue"):
+    foreground, background = f"on{name}Well", f"{name.lower()}Well"
+    errors = broken(lambda d: d["palette"].update({foreground: d["palette"][background]}))
+    message = f"{foreground} on {background} = 1.00:1, below 4.50:1"
+    assert message in errors, (name, errors)
+
+errors = broken(lambda d: d.update(chromatic={"engine": "1.0.0", "algorithm": True, "request": {}}))
+assert "chromatic.algorithm must be an integer >= 1" in errors, errors
 PY
-pass "validator rejects missing roles, M3 fields, bad hex, low contrast, short terminals"
+pass "validator rejects malformed tokens, low contrast across surfaces, and short terminals"
 
 # Flagship hex values are the RFC 0001 §3.2 contract (with amendment 3) the shell embeds; they
 # must stay byte-identical (the High Contrast anchors are pinned too).
