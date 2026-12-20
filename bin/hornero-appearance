@@ -140,6 +140,33 @@ _shell_theme_apply() {
 	hornero_apply_theme "$id" "$wallpaper"
 }
 
+_appearance_sync_veasel() {
+	local theme_id="${1:-}"
+	local mode="${2:-}"
+	[[ "${HORNERO_SYNC_VEASEL:-1}" == "0" ]] && return 0
+	local veasel_dir="${HORNERO_VEASEL_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/veasel}"
+	[[ -d $veasel_dir ]] || return 0
+	if [[ -z $mode && -n $theme_id ]]; then
+		local theme_json
+		theme_json="$(_appearance_resolve_theme_json "$theme_id")"
+		if [[ -f $theme_json ]]; then
+			mode="$(_appearance_scheme_field "$theme_json" mode)"
+		fi
+	fi
+	if [[ -z $mode ]]; then
+		local scheme
+		scheme="$(_appearance_resolve_scheme_file)"
+		[[ -f $scheme ]] && mode="$(_appearance_scheme_field "$scheme" mode)"
+	fi
+	local veasel_theme="hornero-signal-night"
+	[[ $mode == "light" ]] && veasel_theme="hornero-signal-day"
+	local tmp="${veasel_dir}/.tui-theme.tmp.$$"
+	if printf '%s\n' "$veasel_theme" >"$tmp" 2>/dev/null; then
+		mv -f "$tmp" "$veasel_dir/tui-theme" 2>/dev/null || rm -f "$tmp" 2>/dev/null || true
+	fi
+	return 0
+}
+
 cmd_theme_apply() {
 	local id="${1:-}"
 	local wallpaper=""
@@ -175,6 +202,7 @@ cmd_theme_apply() {
 				;;
 			*)
 				_wait_appearance_ipc || exit 1
+				_appearance_sync_veasel "$id" || true
 				exit 0
 				;;
 			esac

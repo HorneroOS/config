@@ -312,6 +312,24 @@ open(conf_path, "w", encoding="utf-8").writelines(out)
 PY
 }
 
+# Sync Veasel's TUI/Desktop theme preference to hornero-signal-day /
+# hornero-signal-night matching light/dark mode. Opt-out via
+# HORNERO_SYNC_VEASEL=0. Strict no-op when Veasel's config dir does not exist;
+# never fails if Veasel is not installed.
+_hornero_appearance_sync_veasel() {
+	local mode="${1:-dark}"
+	[[ "${HORNERO_SYNC_VEASEL:-1}" == "0" ]] && return 0
+	local veasel_dir="${HORNERO_VEASEL_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/veasel}"
+	[[ -d $veasel_dir ]] || return 0
+	local veasel_theme="hornero-signal-night"
+	[[ $mode == "light" ]] && veasel_theme="hornero-signal-day"
+	local tmp="${veasel_dir}/.tui-theme.tmp.$$"
+	if printf '%s\n' "$veasel_theme" > "$tmp" 2> /dev/null; then
+		mv -f "$tmp" "$veasel_dir/tui-theme" 2> /dev/null || rm -f "$tmp" 2> /dev/null || true
+	fi
+	return 0
+}
+
 # Pack recipe → canonical gtkColorScheme policy.
 _hornero_appearance_resolve_gtk_color_scheme() {
 	local config_json="${1:-}"
@@ -505,6 +523,7 @@ hornero_apply_theme() {
 	_hornero_appearance_sync_kitty "$theme_id"
 	_hornero_appearance_sync_recolor "$theme_id"
 	_hornero_appearance_sync_qt "$theme_id"
+	_hornero_appearance_sync_veasel "$mode" || true
 
 	local snappy_mgr=""
 	if snappy_mgr="$(_hornero_appearance_resolve_lib_file snappy-switcher-manager.sh 2>/dev/null || true)" && [[ -n $snappy_mgr ]]; then

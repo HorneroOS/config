@@ -531,4 +531,94 @@ bash -c '
   ' || fail "theme switch does not re-theme kitty + recolor atomically ($?)"
 pass "theme switch re-themes kitty + libadwaita recolor"
 
+# 15. Veasel desktop integration: keybindings, window rules, launcher & theme sync.
+grep -Fq 'hl.bind("SUPER + A", hl.dsp.exec_cmd("hornero-veasel desktop"))' \
+  "$TMP_HOME/.config/hypr/hyprland.lua.d/keybindings.lua" \
+  || fail "Hyprland SUPER + A is not wired to hornero-veasel desktop"
+grep -Fq 'hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("hornero-veasel tui"))' \
+  "$TMP_HOME/.config/hypr/hyprland.lua.d/keybindings.lua" \
+  || fail "Hyprland SUPER + SHIFT + A is not wired to hornero-veasel tui"
+grep -Fq 'name = "veasel-desktop"' "$TMP_HOME/.config/hypr/hyprland.lua.d/window-rules.lua" \
+  || fail "Hyprland window-rules.lua missing veasel-desktop rule"
+grep -Fq 'name = "veasel-tui-float"' "$TMP_HOME/.config/hypr/hyprland.lua.d/window-rules.lua" \
+  || fail "Hyprland window-rules.lua missing veasel-tui-float rule"
+grep -Fq 'Mod+A hotkey-overlay-title="Open Veasel AI Workspace" { spawn "hornero-veasel" "desktop"; }' \
+  "$TMP_HOME/.config/niri/config.kdl" \
+  || fail "Niri Mod+A is not wired to hornero-veasel desktop"
+grep -Fq 'Mod+Shift+A hotkey-overlay-title="Open Veasel TUI" { spawn "hornero-veasel" "tui"; }' \
+  "$TMP_HOME/.config/niri/config.kdl" \
+  || fail "Niri Mod+Shift+A is not wired to hornero-veasel tui"
+grep -Fq 'com\.veasel\.desktop' "$TMP_HOME/.config/niri/config.kdl" \
+  || fail "Niri config.kdl missing veasel-desktop window rule"
+grep -Fq 'com\.horneroos\.veasel-tui' "$TMP_HOME/.config/niri/config.kdl" \
+  || fail "Niri config.kdl missing veasel-tui window rule"
+pass "Veasel keybindings and Wayland window rules wired in Hyprland and Niri"
+
+# hornero-veasel launches veasel-desktop when installed, and falls back to terminal veasel when absent.
+VEASEL_STUB_DIR="$TMP_HOME/veasel-stubs"
+mkdir -p "$VEASEL_STUB_DIR"
+cat > "$VEASEL_STUB_DIR/veasel-desktop" <<'STUB'
+#!/usr/bin/env bash
+printf 'desktop\n' >> "$VEASEL_STUB_LOG"
+STUB
+cat > "$VEASEL_STUB_DIR/veasel" <<'STUB'
+#!/usr/bin/env bash
+printf 'cli\n' >> "$VEASEL_STUB_LOG"
+STUB
+cat > "$VEASEL_STUB_DIR/veasel-tui" <<'STUB'
+#!/usr/bin/env bash
+printf 'tui\n' >> "$VEASEL_STUB_LOG"
+STUB
+cat > "$VEASEL_STUB_DIR/kitty" <<'STUB'
+#!/usr/bin/env bash
+printf 'kitty:%s\n' "$*" >> "$VEASEL_STUB_LOG"
+STUB
+chmod +x "$VEASEL_STUB_DIR"/*
+
+VEASEL_LOG="$TMP_HOME/veasel.log"
+: > "$VEASEL_LOG"
+VEASEL_STUB_LOG="$VEASEL_LOG" \
+  HYPRLAND_INSTANCE_SIGNATURE="" NIRI_SOCKET="" \
+  HORNERO_VEASEL_DESKTOP_BIN="$VEASEL_STUB_DIR/veasel-desktop" \
+  "$REPO_ROOT/bin/hornero-veasel" desktop
+grep -Fxq 'desktop' "$VEASEL_LOG" || fail "hornero-veasel desktop did not launch veasel-desktop"
+
+: > "$VEASEL_LOG"
+VEASEL_STUB_LOG="$VEASEL_LOG" \
+  HYPRLAND_INSTANCE_SIGNATURE="" NIRI_SOCKET="" \
+  HORNERO_VEASEL_DESKTOP_BIN="$VEASEL_STUB_DIR/missing-desktop" \
+  HORNERO_VEASEL_BIN="$VEASEL_STUB_DIR/veasel" \
+  HORNERO_TERMINAL_BIN="$VEASEL_STUB_DIR/kitty" \
+  "$REPO_ROOT/bin/hornero-veasel" desktop
+grep -Fq "kitty:--class veasel-tui -e $VEASEL_STUB_DIR/veasel" "$VEASEL_LOG" \
+  || fail "hornero-veasel desktop did not fall back to terminal veasel"
+
+: > "$VEASEL_LOG"
+VEASEL_STUB_LOG="$VEASEL_LOG" \
+  HYPRLAND_INSTANCE_SIGNATURE="" NIRI_SOCKET="" \
+  HORNERO_VEASEL_TUI_BIN="$VEASEL_STUB_DIR/veasel-tui" \
+  HORNERO_TERMINAL_BIN="$VEASEL_STUB_DIR/kitty" \
+  "$REPO_ROOT/bin/hornero-veasel" tui
+grep -Fq "kitty:--class veasel-tui -e $VEASEL_STUB_DIR/veasel-tui" "$VEASEL_LOG" \
+  || fail "hornero-veasel tui did not launch veasel-tui in floating terminal"
+pass "hornero-veasel desktop/fallback/tui launcher paths work"
+
+# Veasel theme sync: strict no-op when ~/.config/veasel is absent; updates tui-theme when present.
+HOME="$TMP_HOME" XDG_CONFIG_HOME="$TMP_HOME/.config" REPO_ROOT="$REPO_ROOT" \
+  bash -c '
+    set -euo pipefail
+    source "$REPO_ROOT/lib/hornero/apply-appearance.sh"
+    rm -rf "$XDG_CONFIG_HOME/veasel"
+    _hornero_appearance_sync_veasel dark
+    [[ ! -e "$XDG_CONFIG_HOME/veasel" ]] || exit 21
+    mkdir -p "$XDG_CONFIG_HOME/veasel"
+    _hornero_appearance_sync_veasel dark
+    [[ "$(cat "$XDG_CONFIG_HOME/veasel/tui-theme")" == "hornero-signal-night" ]] || exit 22
+    _hornero_appearance_sync_veasel light
+    [[ "$(cat "$XDG_CONFIG_HOME/veasel/tui-theme")" == "hornero-signal-day" ]] || exit 23
+    HORNERO_SYNC_VEASEL=0 _hornero_appearance_sync_veasel dark
+    [[ "$(cat "$XDG_CONFIG_HOME/veasel/tui-theme")" == "hornero-signal-day" ]] || exit 24
+  ' || fail "Veasel theme sync hook failed ($?)"
+pass "Veasel theme sync updates tui-theme only when config dir exists and respects opt-out"
+
 echo "test_desktop_integration.sh: ALL GREEN"

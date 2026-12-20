@@ -63,9 +63,10 @@ echo "TEST-PASS: animation profiles have unique leaves and QuickShell layer no_a
 # Parity inventories (frozen from the retired hyprlang tree + audited R1/R2/R4 additions).
 binds=$(grep -c 'hl\.bind' "$HYPR/hyprland.lua.d/keybindings.lua")
 # 145 baseline + 30 numpad workspace binds (KP_End..KP_Insert switch/move/silent)
-# + 2 arrow workspace stepping binds (SUPER + ALT + left/right).
-[[ "$binds" -eq 178 ]] || fail "bind parity: expected 178 hl.bind, got $binds"
-echo "TEST-PASS: bind parity 178/178"
+# + 2 arrow workspace stepping binds (SUPER + ALT + left/right)
+# + 2 Veasel workspace binds (SUPER + A, SUPER + SHIFT + A).
+[[ "$binds" -eq 180 ]] || fail "bind parity: expected 180 hl.bind, got $binds"
+echo "TEST-PASS: bind parity 180/180"
 
 # No global combo is bound twice: Hyprland fires every bind on a combo,
 # so a duplicate silently runs two actions (SUPER + L used to lock AND
@@ -88,9 +89,10 @@ PY
 echo "TEST-PASS: every global combo has exactly one bind"
 
 rules=$(grep -c 'hl\.window_rule' "$HYPR/hyprland.lua.d/window-rules.lua")
-# 46 baseline (incl. zen-youtube-idle) + 3 portal/file-chooser dialog rules.
-[[ "$rules" -eq 49 ]] || fail "window-rule parity: expected 49, got $rules"
-echo "TEST-PASS: window-rule parity 49/49"
+# 46 baseline (incl. zen-youtube-idle) + 3 portal/file-chooser dialog rules
+# + 2 Veasel window rules (veasel-desktop, veasel-tui-float).
+[[ "$rules" -eq 51 ]] || fail "window-rule parity: expected 51, got $rules"
+echo "TEST-PASS: window-rule parity 51/51"
 
 execs=$(grep -c 'hl\.exec_cmd' "$HYPR/hyprland.lua.d/autostart.lua")
 # 18 autostart commands (racing standalone hyprctl setcursor folded into

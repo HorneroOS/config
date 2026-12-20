@@ -354,6 +354,21 @@ window-rule {
     open-floating true
 }
 
+// Veasel Desktop: clean tiling with Signal border-radius compliance.
+window-rule {
+    match app-id=r#"^(com\.veasel\.desktop|veasel-desktop|Veasel)$"#
+    geometry-corner-radius 5
+    clip-to-geometry true
+}
+
+// Keep Veasel TUI in a centered floating window when launched via Super+Shift+A.
+window-rule {
+    match app-id=r#"^(veasel-tui|com\.horneroos\.veasel-tui)$"#
+    open-floating true
+    geometry-corner-radius 5
+    clip-to-geometry true
+}
+
 // Steam, Gamescope, and Wine/Proton games open fullscreen with on-demand VRR,
 // mirroring the Hyprland steam-games rule. Niri has no special:games workspace,
 // so only the fullscreen and VRR intent is shared; compositor-specific
@@ -408,6 +423,8 @@ binds {
     Mod+X hotkey-overlay-title="Open Session Menu" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "session"; }
     Mod+Comma hotkey-overlay-title="Open Hornero Settings" { spawn "horneroctl" "shell" "ipc" "--" "call" "controlCenter" "open" "appearance"; }
     Mod+E hotkey-overlay-title="Open Terminal File Manager" { spawn "horneroctl" "apps" "terminal-file" "--new-window" "--last-dir"; }
+    Mod+A hotkey-overlay-title="Open Veasel AI Workspace" { spawn "hornero-veasel" "desktop"; }
+    Mod+Shift+A hotkey-overlay-title="Open Veasel TUI" { spawn "hornero-veasel" "tui"; }
     Mod+V hotkey-overlay-title="Open Clipboard History" { spawn "hornero-clipboard"; }
     Mod+L hotkey-overlay-title="Lock the Screen" { spawn "horneroctl" "shell" "ipc" "--" "call" "lock" "lock"; }
 

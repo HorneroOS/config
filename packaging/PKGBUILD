@@ -330,6 +330,8 @@ package() {
     "$pkgdir/usr/bin/hornero-clipboard"
   install -Dm755 "$repo_root/bin/hornero-polkit-fallback" \
     "$pkgdir/usr/bin/hornero-polkit-fallback"
+  install -Dm755 "$repo_root/bin/hornero-veasel" \
+    "$pkgdir/usr/bin/hornero-veasel"
   # Hornero Apps trust policy read-only baseline + desktop launcher entries.
   install -Dm644 "$repo_root/desktop/hornero-apps/policy.json" \
     "$pkgdir/usr/share/hornero/apps/policy.json"

@@ -107,6 +107,22 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "veasel-desktop",
+	match = { class = "^(com[.]veasel[.]desktop|veasel-desktop|Veasel)$" },
+	tile = true,
+	opacity = "0.98 0.95",
+})
+
+hl.window_rule({
+	name = "veasel-tui-float",
+	match = { class = "^(veasel-tui|com[.]horneroos[.]veasel-tui)$" },
+	float = true,
+	center = true,
+	size = "80% 85%",
+	opacity = "0.96 0.92",
+})
+
+hl.window_rule({
 	name = "file-operation-progress",
 	match = { title = "^File Operation Progress$" },
 	float = true,

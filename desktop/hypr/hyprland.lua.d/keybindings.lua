@@ -30,6 +30,10 @@ hl.bind("SUPER + F", hl.dsp.exec_cmd("exo-open --launch FileManager"))
 hl.bind("SUPER + E", hl.dsp.exec_cmd("horneroctl apps terminal-file --new-window --last-dir"))
 -- Web browser
 hl.bind("SUPER + W", hl.dsp.exec_cmd("exo-open --launch WebBrowser"))
+-- Veasel AI workspace (desktop app, fallback to terminal)
+hl.bind("SUPER + A", hl.dsp.exec_cmd("hornero-veasel desktop"))
+-- Veasel TUI in a floating terminal
+hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("hornero-veasel tui"))
 -- Dashboard (Quickshell)
 hl.bind("SUPER + D", hl.dsp.exec_cmd("horneroctl shell ipc -- call drawers toggle dashboard"))
 -- Shell layout picker (Quickshell)
