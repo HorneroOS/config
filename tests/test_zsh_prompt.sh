@@ -46,4 +46,23 @@ ff() { env -i HOME="$T" XDG_STATE_HOME="$T/state" PATH="$T/bin:$PATH" "$@" zsh -
 [[ "$(ARGS='--pipe' ff)" == "real-fastfetch --pipe" ]] || fail "fastfetch with arguments must run the real binary"
 [[ "$(ff HORNERO_FETCH=0)" == "real-fastfetch" ]] || fail "HORNERO_FETCH=0 must bypass the card"
 pass "bare fastfetch routes to hornero-fetch; arguments and HORNERO_FETCH=0 bypass it"
+
+# Universal keybindings and quiet PATH guards when optional toolchains are absent
+mkdir -p "$T/empty-bin" "$T/.local/bin"
+ln -s "$(command -v mkdir)" "$T/empty-bin/mkdir"
+stderr_out="$(env -i HOME="$T" XDG_STATE_HOME="$T/state" PATH="$T/empty-bin" \
+  "$(command -v zsh)" -fc "source '$RC'" 2>&1 >/dev/null || true)"
+[[ -z "$stderr_out" ]] || fail "zshrc emitted stderr when optional toolchains are absent: $stderr_out"
+bindings="$(env -i HOME="$T" XDG_STATE_HOME="$T/state" PATH="/usr/bin:/bin" \
+  zsh -fc "source '$RC' 2>/dev/null; bindkey" 2>/dev/null)"
+grep -Fq '"^[[1;5D" backward-word' <<<"$bindings" || fail "Ctrl+Left binding missing"
+grep -Fq '"^[[1;5C" forward-word' <<<"$bindings" || fail "Ctrl+Right binding missing"
+grep -Fq '"^[[H" beginning-of-line' <<<"$bindings" || fail "Home binding missing"
+grep -Fq '"^[[F" end-of-line' <<<"$bindings" || fail "End binding missing"
+grep -Fq '"^[[A" history-beginning-search-backward' <<<"$bindings" || fail "Up history prefix search missing"
+grep -Fq '"^[[B" history-beginning-search-forward' <<<"$bindings" || fail "Down history prefix search missing"
+path_out="$(env -i HOME="$T" XDG_STATE_HOME="$T/state" PATH="/usr/bin:/bin" \
+  zsh -fc "source '$RC' 2>/dev/null; print -r -- \"\$PATH\"" 2>/dev/null)"
+[[ ":$path_out:" == *":$T/.local/bin:"* ]] || fail "local bin dir missing from PATH: $path_out"
+pass "universal keybindings and silent guarded PATH helpers"
 echo "ZSHPROMPT-PASS"

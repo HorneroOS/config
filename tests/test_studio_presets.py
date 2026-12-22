@@ -78,6 +78,17 @@ def test_obs_baseline_is_recording_only_and_not_streaming():
     assert "default.clock.rate = 48000" in pw_conf
     assert "default.clock.quantum = 128" in pw_conf
 
+    jack = presets["pipewire-jack-daw-low-latency"]
+    assert jack["app"] == "pipewire"
+    jack_conf = (PRESETS / "pipewire" / "jack-daw-256-48k.conf").read_text(encoding="utf-8")
+    assert "node.latency = 256/48000" in jack_conf
+
+    routing = presets["pipewire-studio-virtual-routing"]
+    assert routing["app"] == "pipewire"
+    routing_conf = (PRESETS / "pipewire" / "studio-virtual-routing.conf").read_text(encoding="utf-8")
+    assert "libpipewire-module-loopback" in routing_conf
+    assert "priority.session = 0" in routing_conf
+
 
 def test_presets_install_as_data_never_into_app_config():
     profile = (ROOT / "profiles" / "base" / "profile.toml").read_text(encoding="utf-8")

@@ -10,6 +10,30 @@ setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
 setopt AUTO_CD INTERACTIVE_COMMENTS
 export EDITOR="${EDITOR:-nano}"
 export VISUAL="${VISUAL:-$EDITOR}"
+
+# Keep PATH deduplicated automatically and prepend user-local binaries.
+typeset -U path PATH
+[[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
+[[ -d "$HOME/.cargo/bin" ]] && path+=("$HOME/.cargo/bin")
+
+# Universal terminal keybindings (Kitty, Ghostty, Alacritty, Foot, xterm, tmux).
+bindkey '^[[1;5D' backward-word                      # Ctrl+Left
+bindkey '^[[1;5C' forward-word                       # Ctrl+Right
+bindkey '^[Od'    backward-word                      # Ctrl+Left (rxvt)
+bindkey '^[Oc'    forward-word                       # Ctrl+Right (rxvt)
+bindkey '^[[H'    beginning-of-line                  # Home
+bindkey '^[OH'    beginning-of-line                  # Home (app mode)
+bindkey '^[[1~'   beginning-of-line                  # Home (vt)
+bindkey '^[[F'    end-of-line                        # End
+bindkey '^[OF'    end-of-line                        # End (app mode)
+bindkey '^[[4~'   end-of-line                        # End (vt)
+bindkey '^[[3~'   delete-char                        # Delete
+bindkey '^[[A'    history-beginning-search-backward  # Up (prefix search)
+bindkey '^[OA'    history-beginning-search-backward  # Up (app mode)
+bindkey '^[[B'    history-beginning-search-forward   # Down (prefix search)
+bindkey '^[OB'    history-beginning-search-forward   # Down (app mode)
+bindkey '^R'      history-incremental-pattern-search-backward
+
 # Signal prompt: plain zsh, no framework. ANSI palette names only, so it follows
 # the applied terminal theme (3 = signal amber, 4 = cue celeste, 8 = muted ink,
 # 1 = alert). State is never colour alone: a failed command shows "✗ <status>"
@@ -32,7 +56,30 @@ if (( $+commands[hornero-fetch] && $+commands[fastfetch] )); then
     if (( $# == 0 )) && [[ "${HORNERO_FETCH-}" != 0 ]]; then command hornero-fetch; else command fastfetch "$@"; fi
   }
 fi
-# Optional modern CLI ergonomics activate only when installed.
+# Optional modern CLI ergonomics and toolchain PATH helpers (only when installed).
+if command -v go >/dev/null 2>&1; then
+  _hornero_go_bin="$(go env GOBIN 2>/dev/null || true)"
+  _hornero_go_path="$(go env GOPATH 2>/dev/null || true)"
+  [[ -n "$_hornero_go_bin" && -d "$_hornero_go_bin" ]] && path+=("$_hornero_go_bin")
+  [[ -n "$_hornero_go_path" && -d "$_hornero_go_path/bin" ]] && path+=("$_hornero_go_path/bin")
+  unset _hornero_go_bin _hornero_go_path
+fi
+if command -v yarn >/dev/null 2>&1; then
+  _hornero_yarn_bin="$(yarn global bin 2>/dev/null || true)"
+  [[ -n "$_hornero_yarn_bin" && -d "$_hornero_yarn_bin" ]] && path+=("$_hornero_yarn_bin")
+  unset _hornero_yarn_bin
+fi
+for _hornero_fnm_dir in "$HOME/.local/share/fnm" "$HOME/.fnm"; do
+  [[ -d "$_hornero_fnm_dir" ]] && path=("$_hornero_fnm_dir" $path)
+done
+unset _hornero_fnm_dir
+command -v fnm >/dev/null 2>&1 && eval "$(fnm env 2>/dev/null || true)"
+if [[ -d "$HOME/.pyenv/bin" ]]; then
+  export PYENV_ROOT="$HOME/.pyenv"
+  path=("$PYENV_ROOT/bin" $path)
+fi
+command -v pyenv >/dev/null 2>&1 && eval "$(pyenv init - 2>/dev/null || true)"
+command -v rbenv >/dev/null 2>&1 && eval "$(rbenv init - zsh 2>/dev/null || true)"
 command -v eza >/dev/null 2>&1 && alias ls='eza --group-directories-first' ll='eza -la --group-directories-first'
 command -v bat >/dev/null 2>&1 && alias cat='bat --paging=never'
 command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh 2>/dev/null || true)"

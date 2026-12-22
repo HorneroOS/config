@@ -7,13 +7,15 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BALANCED="$REPO_ROOT/desktop/pipewire/pipewire.conf.d/10-hornero-studio-balanced.conf"
 LOW_LATENCY="$REPO_ROOT/desktop/studio-audio/low-latency.conf"
 ADVANCED="$REPO_ROOT/desktop/studio-audio/advanced.conf"
+JACK_LOW_LATENCY="$REPO_ROOT/desktop/studio-audio/jack-daw-low-latency.conf"
+VIRTUAL_ROUTING="$REPO_ROOT/desktop/studio-audio/studio-virtual-routing.conf"
 
 fail() {
   echo "TEST-FAIL: $1" >&2
   exit 1
 }
 
-for file in "$BALANCED" "$LOW_LATENCY" "$ADVANCED"; do
+for file in "$BALANCED" "$LOW_LATENCY" "$ADVANCED" "$JACK_LOW_LATENCY" "$VIRTUAL_ROUTING"; do
   [[ -f "$file" ]] || fail "missing policy file: $file"
 done
 
@@ -39,11 +41,16 @@ fi
 echo "TEST-PASS: templates are opt-in and outside pipewire.conf.d"
 
 # Portable: no device names, personal paths, or the legacy session manager.
-if grep -rEqi 'alsa_input|alsa_output|bluez_output|/home/[a-z]+|pipewire-media-session' \
+if grep -rEqi 'alsa_input|alsa_output|bluez_output|/home/[a-z]+|pipewire-media-session|scarlett|focusrite|guitar|lesson' \
     "$REPO_ROOT/desktop/pipewire" "$REPO_ROOT/desktop/studio-audio"; then
-  fail "Studio audio policy must not contain device names, personal paths, or pipewire-media-session"
+  fail "Studio audio policy must not contain device names, hardware names, personal paths, or pipewire-media-session"
 fi
 echo "TEST-PASS: policy is portable and WirePlumber-based"
+
+# JACK DAW low-latency and virtual routing templates stay opt-in and safe.
+grep -q 'node.latency = 256/48000' "$JACK_LOW_LATENCY" || fail "JACK DAW template missing 256/48000 latency rule"
+grep -q 'priority.session = 0' "$VIRTUAL_ROUTING" || fail "Virtual routing template must set priority.session = 0"
+echo "TEST-PASS: JACK DAW and virtual routing templates are opt-in and non-default"
 
 # Restoration is documented and exact: remove the installed file.
 grep -q 'remove the copy to restore' "$LOW_LATENCY" || fail "Low Latency must document exact restoration"

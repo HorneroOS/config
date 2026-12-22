@@ -38,7 +38,7 @@ EXPECTED = {
     "gtk3", "gtk4", "qt6ct", "qt5ct", "kitty", "foot", "fuzzel",
     "niri", "nvim", "nvim-colorscheme", "zed", "alacritty", "ghostty",
     "vscode", "firefox", "zen", "wezterm", "tmux", "zellij", "btop",
-    "starship", "rofi", "helix", "delta",
+    "starship", "rofi", "helix", "delta", "yazi",
 }
 
 
@@ -173,6 +173,15 @@ class Golden(unittest.TestCase):
         starship = tomllib.loads((GOLDEN / "starship.night.golden").read_text(encoding="utf-8"))
         self.assertEqual(starship["palette"], "hornero_signal")
         self.assertIn("signal", starship["palettes"]["hornero_signal"])
+
+        # Yazi TOML theme
+        yazi_night_text = (GOLDEN / "yazi.night.golden").read_text(encoding="utf-8")
+        yazi_day_text = (GOLDEN / "yazi.day.golden").read_text(encoding="utf-8")
+        self.assertNotEqual(yazi_night_text, yazi_day_text)
+        for mode, text in (("night", yazi_night_text), ("day", yazi_day_text)):
+            yazi = tomllib.loads(text)
+            for section in ("mgr", "tabs", "mode", "status", "filetype"):
+                self.assertIn(section, yazi, f"yazi.{mode} missing [{section}]")
 
         # Foot INI terminal colors
         for mode in ("night", "day"):

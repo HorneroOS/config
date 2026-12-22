@@ -139,7 +139,10 @@ cmp -s "$STAGE/.config/btop/themes/Hornero Dynamic.theme" \
 for app_config in \
   btop/btop.conf \
   cava/config \
-  "cava/themes/Hornero Dynamic"; do
+  "cava/themes/Hornero Dynamic" \
+  yazi/yazi.toml \
+  yazi/keymap.toml \
+  yazi/init.lua; do
   cmp -s "$STAGE/.config/$app_config" "$ROOT/etc/skel/.config/$app_config" \
     && pass "new-user seed $app_config" || fail "new-user seed missing/different: $app_config"
 done
@@ -248,6 +251,12 @@ for pac_file in cachyos-policy.toml cachyos-level1-kernel.conf cachyos-level2-pe
     "$ROOT/usr/share/hornero/pacman/$pac_file" \
     && pass "CachyOS pacman template $pac_file shipped under /usr/share/hornero/pacman" \
     || fail "CachyOS pacman template $pac_file missing/different"
+done
+for hook_file in uv-tools-reinstall.hook pipx-reinstall.hook; do
+  cmp -s "$REPO_ROOT/system/pacman/hooks/$hook_file" \
+    "$ROOT/usr/share/libalpm/hooks/$hook_file" \
+    && pass "Arch Python pacman hook $hook_file shipped under /usr/share/libalpm/hooks" \
+    || fail "Arch Python pacman hook $hook_file missing/different"
 done
 [[ -f "$ROOT/usr/share/hornero/wallpapers/hornero-signal-night/hornero-signal-night-01.png" ]] \
   && [[ -f "$ROOT/etc/skel/.local/state/hornero/wallpaper/path" ]] \

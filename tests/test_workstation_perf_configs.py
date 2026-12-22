@@ -111,3 +111,18 @@ def test_hypridle_honors_wayland_dbus_and_systemd_inhibitors():
     assert not re.search(r"(?m)^\s*ignore_inhibit\s*=\s*true\b", hypridle)
     autostart = (ROOT / "desktop/hypr/hyprland.lua.d/autostart.lua").read_text(encoding="utf-8")
     assert "hypridle" in autostart
+
+
+def test_arch_python_pacman_hooks_are_guarded_and_non_failing():
+    hooks_dir = ROOT / "system/pacman/hooks"
+    for name, tool in (
+        ("uv-tools-reinstall.hook", "uv"),
+        ("pipx-reinstall.hook", "pipx"),
+    ):
+        text = (hooks_dir / name).read_text(encoding="utf-8")
+        assert "[Trigger]" in text
+        assert "[Action]" in text
+        assert "Target = python" in text
+        assert "When = PostTransaction" in text
+        assert f"command -v {tool}" in text
+        assert "|| true" in text

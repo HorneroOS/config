@@ -114,6 +114,7 @@ seed_tree "$SKEL/.config/hypr" "$DEST/.config/hypr"
 seed_tree "$SKEL/.config/ghostty" "$DEST/.config/ghostty"
 seed_tree "$SKEL/.config/btop" "$DEST/.config/btop"
 seed_tree "$SKEL/.config/cava" "$DEST/.config/cava"
+seed_tree "$SKEL/.config/yazi" "$DEST/.config/yazi"
 seed_tree "$SKEL/.config/environment.d" "$DEST/.config/environment.d"
 
 # Thunar custom actions cannot ship at /etc/xdg/Thunar/uca.xml (Arch's

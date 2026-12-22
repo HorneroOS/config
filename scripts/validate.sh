@@ -90,12 +90,14 @@ try:
     json.loads(text)
 except Exception as e: err(f"{ff}: {e}")
 
-# TOML: handlr + base profile + SCX + CachyOS pacman policy
+# TOML: handlr + base profile + Yazi + SCX + CachyOS pacman policy
 for f in (root/"xdg"/"handlr"/"handlr.toml", root/"profiles"/"base"/"profile.toml",
           root/"desktop"/"alacritty"/"alacritty.toml",
           root/"desktop"/"alacritty"/"hornero-signal-night.toml",
           root/"desktop"/"alacritty"/"hornero-signal-day.toml",
           root/"desktop"/"alacritty"/"hornero-colors.toml",
+          root/"desktop"/"yazi"/"yazi.toml",
+          root/"desktop"/"yazi"/"keymap.toml",
           root/"system"/"scx"/"profiles.toml",
           root/"system"/"scx"/"scx_loader.toml",
           root/"system"/"pacman"/"cachyos-policy.toml"):
@@ -577,6 +579,26 @@ for lvl in ("level1", "level2", "level3"):
         if bad in ttext:
             errors.append(f"{tmpl}: forbidden SigLevel directive {bad!r}")
 
+# Arch libalpm pacman hooks: INI with [Trigger] and [Action] sections
+for hook_name in ("uv-tools-reinstall.hook", "pipx-reinstall.hook"):
+    hook_path = root / "system/pacman/hooks" / hook_name
+    if not hook_path.is_file():
+        errors.append(f"missing pacman hook: {hook_path}")
+        continue
+    try:
+        cp = configparser.ConfigParser(strict=False, interpolation=None)
+        cp.optionxform = str
+        cp.read_string(hook_path.read_text())
+        for sec in ("Trigger", "Action"):
+            if sec not in cp:
+                errors.append(f"{hook_path}: missing [{sec}] section")
+        if cp.get("Action", "When", fallback="") != "PostTransaction":
+            errors.append(f"{hook_path}: Action.When must be PostTransaction")
+        if not cp.get("Action", "Exec", fallback="").strip():
+            errors.append(f"{hook_path}: Action.Exec is empty")
+    except Exception as e:
+        errors.append(f"{hook_path}: {e}")
+
 wp_studio = root / "desktop/wireplumber/wireplumber.conf.d/52-hornero-studio-nosuspend.conf"
 wp_text = wp_studio.read_text()
 for needle in ("monitor.alsa.rules", "~alsa_output.*", "~alsa_input.*", "session.suspend-timeout-seconds = 0"):
@@ -593,12 +615,13 @@ else
   fail "Workstation sysctl, systemd preset, slices, SCX, CachyOS pacman templates, and Studio ALSA"
 fi
 
-# --- seed-user.sh missing-only Thunar/Ghostty contract ------------------------
+# --- seed-user.sh missing-only Thunar/Ghostty/Yazi contract -------------------
 if grep -q 'seed_file "\$SHARE/thunar/uca.xml" "\$DEST/.config/Thunar/uca.xml"' "$REPO_ROOT/scripts/seed-user.sh" \
-    && grep -q 'seed_tree "\$SKEL/.config/ghostty" "\$DEST/.config/ghostty"' "$REPO_ROOT/scripts/seed-user.sh"; then
-  pass "seed-user.sh seeds Thunar uca.xml and Ghostty config missing-only"
+    && grep -q 'seed_tree "\$SKEL/.config/ghostty" "\$DEST/.config/ghostty"' "$REPO_ROOT/scripts/seed-user.sh" \
+    && grep -q 'seed_tree "\$SKEL/.config/yazi" "\$DEST/.config/yazi"' "$REPO_ROOT/scripts/seed-user.sh"; then
+  pass "seed-user.sh seeds Thunar uca.xml, Ghostty, and Yazi config missing-only"
 else
-  fail "seed-user.sh missing Thunar uca.xml or Ghostty seeding"
+  fail "seed-user.sh missing Thunar uca.xml, Ghostty, or Yazi seeding"
 fi
 
 # --- hypridle inhibitor contract ---------------------------------------------
