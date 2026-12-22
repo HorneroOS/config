@@ -416,7 +416,8 @@ binds {
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: Hornero default" { spawn-sh "exo-open --launch TerminalEmulator"; }
     Mod+Return hotkey-overlay-title="Open a Terminal: Hornero default" { spawn-sh "exo-open --launch TerminalEmulator"; }
-    Mod+D hotkey-overlay-title="Open Hornero Launcher" { spawn "horneroctl" "apps" "launch"; }
+    Mod+Space hotkey-overlay-title="Open Hornero Launcher" { spawn "horneroctl" "apps" "launch"; }
+    Mod+D hotkey-overlay-title="Open Hornero Dashboard" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "dashboard"; }
     Mod+Shift+D hotkey-overlay-title="Open Hornero Dashboard" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "dashboard"; }
     Mod+Shift+B hotkey-overlay-title="Open Layout Picker" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "layoutPicker"; }
     Mod+N hotkey-overlay-title="Open Notification Center" { spawn "horneroctl" "shell" "ipc" "--" "call" "drawers" "toggle" "sidebar"; }
@@ -653,7 +654,7 @@ binds {
     Mod+Shift+Equal { set-window-height "+10%"; }
 
     // Move the focused window between the floating and the tiling layout.
-    Mod+Space   { toggle-window-floating; }
+    Mod+Shift+Space { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     // Toggle tabbed column display mode.

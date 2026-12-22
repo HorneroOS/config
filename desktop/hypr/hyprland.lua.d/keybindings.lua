@@ -21,7 +21,7 @@ local helpers = hornero_helpers
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("exo-open --launch TerminalEmulator"))
 hl.bind("SUPER + T", hl.dsp.exec_cmd("exo-open --launch TerminalEmulator"))
 -- Application launcher (avoid hijacking CTRL+Space used by IDEs/editors)
-hl.bind("ALT + Space", hl.dsp.exec_cmd("horneroctl apps launch"))
+hl.bind("SUPER + Space", hl.dsp.exec_cmd("horneroctl apps launch"))
 -- Clipboard manager (native Hornero Clipboard, fallback to horneroctl)
 hl.bind("SUPER + V", hl.dsp.exec_cmd("hornero-clipboard"))
 -- File manager (GUI)
@@ -62,7 +62,7 @@ hl.bind("SUPER + SHIFT + Q", hl.dsp.window.kill())
 hl.bind("ALT + Q", hl.dsp.window.kill())
 hl.bind("ALT + F4", hl.dsp.window.kill())
 -- Toggle floating
-hl.bind("SUPER + Space", hl.dsp.window.float())
+hl.bind("SUPER + SHIFT + Space", hl.dsp.window.float())
 -- Toggle fullscreen
 hl.bind("SUPER + M", hl.dsp.window.fullscreen())
 -- Toggle maximize
@@ -78,7 +78,7 @@ hl.bind("SUPER + CTRL + ALT + W", hl.dsp.exec_cmd("horneroctl hypr layout set dw
 -- Pin window (keep on all workspaces)
 hl.bind("SUPER + SHIFT + P", hl.dsp.window.pin())
 -- Focus mode toggle (floating <-> tiled)
-hl.bind("SUPER + SHIFT + Space", hl.dsp.focus({ last = true }))
+hl.bind("SUPER + grave", hl.dsp.focus({ last = true }))
 -- Window switcher (snappy-switcher)
 hl.bind("ALT + Tab", hl.dsp.exec_cmd("horneroctl apps switcher next --yes"))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("horneroctl apps switcher prev --yes"))

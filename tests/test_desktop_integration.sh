@@ -305,6 +305,18 @@ pass "Hyprland and Niri prefer native Hornero Polkit agent with safe polkit-gnom
 if grep -Fq 'copyq-float' "$TMP_HOME/.config/hypr/hyprland.lua.d/window-rules.lua"; then
   fail "retired copyq-float window rule still present"
 fi
+grep -Fq 'hl.bind("SUPER + Space", hl.dsp.exec_cmd("horneroctl apps launch"))' \
+  "$TMP_HOME/.config/hypr/hyprland.lua.d/keybindings.lua" \
+  || fail "Hyprland SUPER + Space is not wired to horneroctl apps launch"
+grep -Fq 'hl.bind("SUPER + SHIFT + Space", hl.dsp.window.float())' \
+  "$TMP_HOME/.config/hypr/hyprland.lua.d/keybindings.lua" \
+  || fail "Hyprland SUPER + SHIFT + Space is not wired to window.float()"
+grep -Fq 'Mod+Space hotkey-overlay-title="Open Hornero Launcher" { spawn "horneroctl" "apps" "launch"; }' \
+  "$TMP_HOME/.config/niri/config.kdl" \
+  || fail "Niri Mod+Space is not wired to horneroctl apps launch"
+grep -Fq 'Mod+Shift+Space { toggle-window-floating; }' \
+  "$TMP_HOME/.config/niri/config.kdl" \
+  || fail "Niri Mod+Shift+Space is not wired to toggle-window-floating"
 grep -Fq 'hl.bind("SUPER + V", hl.dsp.exec_cmd("hornero-clipboard"))' \
   "$TMP_HOME/.config/hypr/hyprland.lua.d/keybindings.lua" \
   || fail "Hyprland SUPER + V is not wired to hornero-clipboard"
