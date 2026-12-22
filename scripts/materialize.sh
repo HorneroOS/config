@@ -113,6 +113,7 @@ install_dir "desktop/fastfetch" "$CONFIG_HOME/fastfetch"
 install_dir "desktop/btop" "$CONFIG_HOME/btop"
 install_dir "desktop/cava" "$CONFIG_HOME/cava"
 install_dir "desktop/thunar" "$CONFIG_HOME/Thunar"
+install_dir "desktop/yazi" "$CONFIG_HOME/yazi" preserve
 install_dir "desktop/alacritty" "$CONFIG_HOME/alacritty"
 install_dir "desktop/ghostty" "$CONFIG_HOME/ghostty"
 # Studio audio policy: Balanced (no override) is active; Low Latency and

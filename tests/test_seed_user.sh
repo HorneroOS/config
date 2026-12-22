@@ -14,7 +14,7 @@ share="$work/share"
 dest="$work/home"
 
 mkdir -p "$skel/.config/hypr/hyprland.lua.d" "$skel/.config/environment.d" \
-  "$skel/.config/ghostty" "$share/thunar" \
+  "$skel/.config/ghostty" "$skel/.config/yazi" "$share/thunar" \
   "$xdg/git" "$share/bin" "$share/wallpapers/hornero-signal-night" \
   "$dest/.config/hypr" "$dest/.local/bin"
 
@@ -22,6 +22,7 @@ printf 'factory entrypoint\n' >"$skel/.config/hypr/hyprland.lua"
 printf 'factory module\n' >"$skel/.config/hypr/hyprland.lua.d/autostart.lua"
 printf 'PATH line\n' >"$skel/.config/environment.d/50-hornero-path.conf"
 printf 'theme = Hornero Dynamic\n' >"$skel/.config/ghostty/config.ghostty"
+printf '[mgr]\nshow_hidden = true\n' >"$skel/.config/yazi/yazi.toml"
 printf '<actions/>\n' >"$share/thunar/uca.xml"
 printf 'factory zshrc\n' >"$skel/.zshrc"
 printf '[user]\n\tname =\n' >"$xdg/git/config"
@@ -52,6 +53,8 @@ grep -qx 'PATH line' "$dest/.config/environment.d/50-hornero-path.conf" || {
   echo "FAIL: environment.d not seeded" >&2; exit 1; }
 grep -qx 'theme = Hornero Dynamic' "$dest/.config/ghostty/config.ghostty" || {
   echo "FAIL: ghostty config.ghostty not seeded" >&2; exit 1; }
+grep -qx 'show_hidden = true' "$dest/.config/yazi/yazi.toml" || {
+  echo "FAIL: yazi yazi.toml not seeded" >&2; exit 1; }
 grep -qx '<actions/>' "$dest/.config/Thunar/uca.xml" || {
   echo "FAIL: Thunar uca.xml not seeded" >&2; exit 1; }
 grep -qx 'factory zshrc' "$dest/.zshrc" || { echo "FAIL: .zshrc not seeded" >&2; exit 1; }
@@ -85,15 +88,18 @@ bash "$script" --dest "$dest" >/dev/null
 [[ $(readlink "$dest/.local/bin/hornero-fake-helper") == "$share/bin/hornero-fake-helper" ]] || {
   echo "FAIL: helper symlink missing/wrong" >&2; exit 1; }
 
-# Pre-existing user wallpaper pointer, Ghostty config, and Thunar uca.xml are preserved.
+# Pre-existing user wallpaper pointer, Ghostty config, Yazi config, and Thunar uca.xml are preserved.
 printf '/tmp/my-custom-wallpaper.png\n' >"$dest/.local/state/hornero/wallpaper/path"
 printf 'theme = custom\n' >"$dest/.config/ghostty/config.ghostty"
+printf '[mgr]\nshow_hidden = false\n' >"$dest/.config/yazi/yazi.toml"
 printf '<actions><custom/></actions>\n' >"$dest/.config/Thunar/uca.xml"
 bash "$script" --dest "$dest" >/dev/null
 grep -qx '/tmp/my-custom-wallpaper.png' "$dest/.local/state/hornero/wallpaper/path" || {
   echo "FAIL: existing user wallpaper pointer was overwritten" >&2; exit 1; }
 grep -qx 'theme = custom' "$dest/.config/ghostty/config.ghostty" || {
   echo "FAIL: existing user ghostty config was overwritten" >&2; exit 1; }
+grep -qx 'show_hidden = false' "$dest/.config/yazi/yazi.toml" || {
+  echo "FAIL: existing user yazi config was overwritten" >&2; exit 1; }
 grep -qx '<actions><custom/></actions>' "$dest/.config/Thunar/uca.xml" || {
   echo "FAIL: existing user Thunar uca.xml was overwritten" >&2; exit 1; }
 

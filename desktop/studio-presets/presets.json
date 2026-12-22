@@ -65,6 +65,38 @@
           "target": ".config/pipewire/pipewire.conf.d/50-hornero-studio-low-latency.conf"
         }
       ]
+    },
+    {
+      "id": "pipewire-jack-daw-low-latency",
+      "app": "pipewire",
+      "version": 1,
+      "title": "PipeWire-JACK DAW low-latency period (256/48000)",
+      "description": "Opt-in PipeWire-JACK drop-in requesting a 256-frame period at 48 kHz only while a matching DAW client (REAPER, Ardour, Carla) runs, without changing global PipeWire defaults.",
+      "source": "HorneroOS/config (original template)",
+      "license": "MIT",
+      "strategy": "create-if-absent",
+      "files": [
+        {
+          "template": "pipewire/jack-daw-256-48k.conf",
+          "target": ".config/pipewire/jack.conf.d/50-hornero-studio-jack-low-latency.conf"
+        }
+      ]
+    },
+    {
+      "id": "pipewire-studio-virtual-routing",
+      "app": "pipewire",
+      "version": 1,
+      "title": "PipeWire virtual studio routing buses",
+      "description": "Opt-in hardware-agnostic virtual loopback endpoints (Studio Voice Bus, Studio Program Bus, Studio Call Return, Studio Backing Track) for DAW, recording, and call routing via a patchbay.",
+      "source": "HorneroOS/config (original template)",
+      "license": "MIT",
+      "strategy": "create-if-absent",
+      "files": [
+        {
+          "template": "pipewire/studio-virtual-routing.conf",
+          "target": ".config/pipewire/pipewire.conf.d/60-hornero-studio-virtual-routing.conf"
+        }
+      ]
     }
   ]
 }

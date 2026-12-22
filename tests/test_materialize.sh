@@ -67,11 +67,15 @@ grep -q '^AutoEnable = true$' "$TMP_HOME/.config/hornero/bluetooth/main.conf" \
   || { echo "TEST-FAIL: BlueZ template AutoEnable" >&2; exit 1; }
 check ".config/hornero/studio-audio/low-latency.conf"
 check ".config/hornero/studio-audio/advanced.conf"
+check ".config/hornero/studio-audio/jack-daw-low-latency.conf"
+check ".config/hornero/studio-audio/studio-virtual-routing.conf"
 check ".config/hornero/studio-presets/presets.json"
 check ".config/hornero/studio-presets/obs-studio/basic.ini"
 check ".config/hornero/studio-presets/obs-studio/vaapi-1080p60.ini"
 check ".config/hornero/studio-presets/obs-studio/nvenc-1080p60.ini"
 check ".config/hornero/studio-presets/pipewire/audio-interface-128-48k.conf"
+check ".config/hornero/studio-presets/pipewire/jack-daw-256-48k.conf"
+check ".config/hornero/studio-presets/pipewire/studio-virtual-routing.conf"
 check ".config/hornero/studio-storage/storage-policy.json"
 check ".config/hornero/apps/policy.json"
 check ".local/share/applications/hornero-apps.desktop"
@@ -99,6 +103,9 @@ check ".config/btop/themes/Hornero Dynamic.theme"
 check ".config/cava/config"
 check ".config/cava/themes/Hornero Dynamic"
 check ".config/Thunar/uca.xml"
+check ".config/yazi/yazi.toml"
+check ".config/yazi/keymap.toml"
+check ".config/yazi/init.lua"
 [[ ! -e "$TMP_HOME/.config/copyq/copyq.conf" ]] \
   && echo "TEST-PASS: retired copyq.conf not materialized" \
   || { echo "TEST-FAIL: retired copyq.conf was materialized" >&2; exit 1; }
@@ -294,6 +301,7 @@ printf '%s\n' '# user edit' >> "$TMP_HOME/.config/wireplumber/wireplumber.conf.d
 printf '%s\n' '-- user monitor edit' >> "$TMP_HOME/.config/hypr/hyprland.lua.d/monitors-user.lua"
 printf '%s\n' '// user niri edit' >> "$TMP_HOME/.config/niri/config.kdl"
 printf '%s\n' '# user kitty edit' >> "$TMP_HOME/.config/kitty/kitty.conf"
+printf '%s\n' '# user yazi edit' >> "$TMP_HOME/.config/yazi/yazi.toml"
 printf '%s\n' '{"verifiedOnly": true}' > "$TMP_HOME/.config/hornero/apps/policy.json"
 mkdir -p "$TMP_HOME/.local/state/hornero/wallpaper"
 printf '%s\n' '/tmp/user-custom-wallpaper.png' > "$TMP_HOME/.local/state/hornero/wallpaper/path"
@@ -308,6 +316,7 @@ for preserved in \
   ".config/hypr/hyprland.lua.d/monitors-user.lua:user monitor edit" \
   ".config/niri/config.kdl:user niri edit" \
   ".config/kitty/kitty.conf:user kitty edit" \
+  ".config/yazi/yazi.toml:user yazi edit" \
   ".config/hornero/apps/policy.json:verifiedOnly" \
   ".local/state/hornero/wallpaper/path:user-custom-wallpaper.png"; do
   rel="${preserved%%:*}"

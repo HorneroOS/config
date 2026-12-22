@@ -155,6 +155,11 @@ target = "{config}/cava"
 source = "desktop/thunar"
 target = "{config}/Thunar"
 
+[modules.yazi]
+source = "desktop/yazi"
+target = "{config}/yazi"
+description = "Curated keyboard-driven terminal file manager defaults (yazi.toml, keymap.toml, init.lua)."
+
 [modules.xdg-defaults]
 source = "desktop/xdg"
 target = "{config}"

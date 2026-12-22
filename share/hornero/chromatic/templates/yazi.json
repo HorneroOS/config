@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "yazi",
+  "template": "yazi.toml.tmpl",
+  "output": "${XDG_CONFIG_HOME}/yazi/theme.toml",
+  "when": "always",
+  "requires": "${XDG_CONFIG_HOME}/yazi"
+}
