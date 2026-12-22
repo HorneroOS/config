@@ -51,6 +51,17 @@ for e in entries:
         by_id.setdefault(e["id"], e)
 missing = [i for i in curated if i not in by_id]
 assert not missing, f"curated Welcome ids without a global binding: {missing}"
+launcher = by_id["exec-launcher"]
+assert launcher["mods"] == ["SUPER"] and launcher["key"] == "Space", (
+    f"exec-launcher must be SUPER + Space, got {launcher['mods']} + {launcher['key']}"
+)
+floating = next(
+    (e for e in entries if e["submap"] == "" and e["dispatcher"] == "togglefloating"),
+    None,
+)
+assert floating is not None and floating["mods"] == ["SUPER", "SHIFT"] and floating["key"] == "Space", (
+    f"togglefloating must be SUPER + SHIFT + Space, got {floating}"
+)
 print(f"SHORTCUTS-TEST-PASS: {len(entries)} entries, {len(curated)} curated ids resolve")
 EOF
 

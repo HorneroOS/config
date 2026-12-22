@@ -21,8 +21,8 @@ during the running session. Install Niri separately to use this backend.
 
 | Key | Hornero action |
 | --- | --- |
-| `Super+D` | Hornero app launcher |
-| `Super+Shift+D` | Dashboard |
+| `Super+Space` | Hornero app launcher |
+| `Super+D` / `Super+Shift+D` | Dashboard |
 | `Super+Shift+B` | Layout Picker |
 | `Super+X` | Session menu |
 | `Super+,` | Appearance in Control Center |
@@ -38,7 +38,7 @@ another tiled terminal column.
 | `Ctrl+Print` | Niri screen capture |
 | `Alt+Print` | Niri focused-window capture |
 
-`Super+Space` toggles a window between floating and tiling, and `Super+Shift+V`
+`Super+Shift+Space` toggles a window between floating and tiling, and `Super+Shift+V`
 moves focus between those groups. The Shell's Layout Picker configures Shell
 surfaces and bars; it does not change Niri's native column layout.
 
