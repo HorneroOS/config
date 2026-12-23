@@ -413,6 +413,7 @@ _hornero_appearance_render_theme() {
 		--kitty-output "$config_home/kitty/hornero-colors.conf" \
 		--alacritty-output "${XDG_CONFIG_HOME:-$HOME/.config}/alacritty/hornero-colors.toml" \
 		--ghostty-output "${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/themes/Hornero Dynamic" \
+		--witty-output "${XDG_CONFIG_HOME:-$HOME/.config}/witty/themes/Hornero Dynamic" \
 		--btop-output "${XDG_CONFIG_HOME:-$HOME/.config}/btop/themes/Hornero Dynamic.theme" \
 		--cava-output "${XDG_CONFIG_HOME:-$HOME/.config}/cava/themes/Hornero Dynamic" \
 		--hyprland-output "$HORNERO_SMART_COLORS_DIR/colors-hyprland.lua" \
@@ -450,6 +451,7 @@ PY
 	else
 		pkill -USR2 -x ghostty > /dev/null 2>&1 || true
 	fi
+	pkill -USR2 -x witty > /dev/null 2>&1 || true
 	if command -v hyprctl > /dev/null 2>&1; then
 		hyprctl reload > /dev/null 2>&1 || true
 	fi

@@ -37,8 +37,8 @@ OUTPUT_RE = re.compile(r"^(\$\{XDG_CONFIG_HOME\}|\$\{XDG_CACHE_HOME\}|\$\{XDG_DA
 EXPECTED = {
     "gtk3", "gtk4", "qt6ct", "qt5ct", "kitty", "foot", "fuzzel",
     "niri", "nvim", "nvim-colorscheme", "zed", "alacritty", "ghostty",
-    "vscode", "firefox", "zen", "wezterm", "tmux", "zellij", "btop",
-    "starship", "rofi", "helix", "delta", "yazi",
+    "witty", "vscode", "firefox", "zen", "wezterm", "tmux", "zellij",
+    "btop", "starship", "rofi", "helix", "delta", "yazi",
 }
 
 

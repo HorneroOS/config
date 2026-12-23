@@ -37,6 +37,7 @@ class SignalRenderTests(unittest.TestCase):
                 "kitty": root / "kitty/colors.conf",
                 "alacritty": root / "alacritty/hornero-colors.toml",
                 "ghostty": root / "ghostty/themes/Hornero Dynamic",
+                "witty": root / "witty/themes/Hornero Dynamic",
                 "btop": root / "btop/themes/Hornero Dynamic.theme",
                 "cava": root / "cava/themes/Hornero Dynamic",
             }
@@ -59,6 +60,9 @@ class SignalRenderTests(unittest.TestCase):
             ghostty = outputs["ghostty"].read_text(encoding="utf-8").splitlines()
             self.assertEqual(sum(line.startswith("palette = ") for line in ghostty), 16)
             self.assertIn(f"selection-background = {p['cueWell']}", ghostty)
+
+            witty = outputs["witty"].read_text(encoding="utf-8").splitlines()
+            self.assertEqual(witty, ghostty)
 
             btop = dict(re.findall(r'^theme\[([^]]+)\]="([^"]*)"$',
                                    outputs["btop"].read_text(encoding="utf-8"), re.M))

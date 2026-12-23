@@ -52,9 +52,22 @@
         "palettePath": "{config}/ghostty/themes/",
         "detail": "A native Ghostty theme with a stable name that Hornero refreshes when a theme is applied.",
         "note": "A packaged system fallback (Signal Night) is available before Hornero writes the user-level theme palette."
+      },
+      {
+        "id": "witty",
+        "name": "Witty",
+        "role": "optional",
+        "package": "witty",
+        "configSource": "desktop/witty/config.witty",
+        "configPath": "{config}/witty/config.witty",
+        "configExample": "theme = Hornero Dynamic",
+        "palette": "Hornero Dynamic",
+        "palettePath": "{config}/witty/themes/",
+        "detail": "A native Witty theme with a stable name that Hornero refreshes when a theme is applied.",
+        "note": "A packaged system fallback (Signal Night) is available before Hornero writes the user-level theme palette."
       }
     ],
-    "note": "Kitty is the Exo/default terminal. Alacritty and Ghostty are optional curated configurations; every terminal palette is rendered from the applied theme's schema-v2 roles."
+    "note": "Kitty is the Exo/default terminal. Alacritty, Ghostty, and Witty are optional curated configurations; every terminal palette is rendered from the applied theme's schema-v2 roles."
   },
   "paletteApplications": [
     {

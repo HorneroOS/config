@@ -116,6 +116,7 @@ install_dir "desktop/thunar" "$CONFIG_HOME/Thunar"
 install_dir "desktop/yazi" "$CONFIG_HOME/yazi" preserve
 install_dir "desktop/alacritty" "$CONFIG_HOME/alacritty"
 install_dir "desktop/ghostty" "$CONFIG_HOME/ghostty"
+install_dir "desktop/witty" "$CONFIG_HOME/witty"
 # Studio audio policy: Balanced (no override) is active; Low Latency and
 # Advanced are opt-in templates outside pipewire.conf.d (docs/STUDIO-AUDIO.md).
 install_dir "desktop/pipewire" "$CONFIG_HOME/pipewire"

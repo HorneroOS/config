@@ -14,6 +14,7 @@ lib/hornero/signal_render.py:
   desktop/alacritty/<id>.toml                 factory night + day
   desktop/alacritty/hornero-colors.toml       factory fallback (night)
   desktop/ghostty/themes/Hornero Dynamic      factory fallback (night)
+  desktop/witty/themes/Hornero Dynamic        factory fallback (night)
   desktop/btop/themes/Hornero Dynamic.theme   factory fallback (night)
   desktop/cava/themes/Hornero Dynamic         factory fallback (night)
   desktop/hypr/hyprland.lua.d/smart-colors.lua  factory borders (night)
@@ -216,6 +217,7 @@ def expected_files(themes: dict[str, dict]) -> dict[Path, str]:
         out[ROOT / "desktop/alacritty" / f"{doc['id']}.toml"] = sr.render_alacritty(doc)
     out[ROOT / "desktop/alacritty/hornero-colors.toml"] = sr.render_alacritty(factory)
     out[ROOT / "desktop/ghostty/themes/Hornero Dynamic"] = sr.render_ghostty(factory)
+    out[ROOT / "desktop/witty/themes/Hornero Dynamic"] = sr.render_witty(factory)
     out[ROOT / "desktop/btop/themes/Hornero Dynamic.theme"] = sr.render_btop(factory)
     out[ROOT / "desktop/cava/themes/Hornero Dynamic"] = sr.render_cava(factory)
     out[ROOT / "desktop/hypr/hyprland.lua.d/smart-colors.lua"] = smart_colors_lua(factory)

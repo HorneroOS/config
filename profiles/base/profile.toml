@@ -75,6 +75,11 @@ source = "desktop/ghostty"
 target = "{config}/ghostty"
 description = "Optional Ghostty defaults and a Hornero Dynamic fallback theme."
 
+[modules.witty]
+source = "desktop/witty"
+target = "{config}/witty"
+description = "Optional Witty defaults and a Hornero Dynamic fallback theme."
+
 [modules.exo]
 source = "desktop/xfce4/helpers.rc"
 target = "{config}/xfce4/helpers.rc"

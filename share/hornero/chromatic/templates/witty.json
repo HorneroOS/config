@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "name": "witty",
+  "template": "hornero-dynamic.tmpl",
+  "output": "${XDG_CONFIG_HOME}/witty/themes/Hornero Dynamic",
+  "when": "always",
+  "requires": "${XDG_CONFIG_HOME}/witty"
+}

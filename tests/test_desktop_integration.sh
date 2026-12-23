@@ -401,6 +401,8 @@ grep -Fq 'live_config_reload = true' "$TMP_HOME/.config/alacritty/alacritty.toml
   || fail "Alacritty generated colors will not live-reload"
 grep -qx 'theme = Hornero Dynamic' "$TMP_HOME/.config/ghostty/config.ghostty" \
   || fail "Ghostty does not select Hornero Dynamic"
+grep -qx 'theme = Hornero Dynamic' "$TMP_HOME/.config/witty/config.witty" \
+  || fail "Witty does not select Hornero Dynamic"
 python3 - "$REPO_ROOT" <<'PY'
 import json, re, sys
 from pathlib import Path
@@ -409,7 +411,7 @@ root = Path(sys.argv[1])
 terminal = json.loads((root / "profiles/factory.json").read_text())["terminal"]
 integrations = terminal["integrations"]
 ids = [integration["id"] for integration in integrations]
-assert ids == ["kitty", "alacritty", "ghostty"], ids
+assert ids == ["kitty", "alacritty", "ghostty", "witty"], ids
 assert terminal["default"] == "kitty"
 assert [item["id"] for item in integrations if item["role"] == "default"] == ["kitty"]
 assert all(item["role"] in {"default", "optional"} for item in integrations)
@@ -492,8 +494,11 @@ night = json.loads((root / "profiles/themes/hornero-signal-night/theme.json").re
 ghostty = dict(re.findall(r"^palette = ([0-9]+)=(#[0-9A-F]{6})$",
                (root / "desktop/ghostty/themes/Hornero Dynamic").read_text(), re.M))
 assert [ghostty[str(i)] for i in range(16)] == night["terminal"]
+witty = dict(re.findall(r"^palette = ([0-9]+)=(#[0-9A-F]{6})$",
+             (root / "desktop/witty/themes/Hornero Dynamic").read_text(), re.M))
+assert [witty[str(i)] for i in range(16)] == night["terminal"]
 PY
-pass "Alacritty static variants and Ghostty fallback match the Signal theme roles"
+pass "Alacritty static variants, Ghostty, and Witty fallbacks match the Signal theme roles"
 # No runtime dependency on ulises-jeremias/dotfiles in anything new or
 # materialized: that repo is a read-only extraction source (provenance
 # mentions in DECISIONS/docs stay allowlisted per AGENTS.md).
@@ -501,6 +506,7 @@ pass "Alacritty static variants and Ghostty fallback match the Signal theme role
 # necessarily spells out the forbidden patterns to assert their absence.
 if grep -rn "git clone.*dotfiles\|curl.*dotfiles\|wget.*dotfiles\|github.com/ulises-jeremias/dotfiles.*clone\|raw.githubusercontent.*dotfiles" \
     "$REPO_ROOT/desktop/kitty" "$REPO_ROOT/desktop/alacritty" "$REPO_ROOT/desktop/ghostty" \
+    "$REPO_ROOT/desktop/witty" \
     "$REPO_ROOT/desktop/hypr" "$REPO_ROOT/desktop/qt6ct" \
     "$REPO_ROOT/profiles/factory.json" "$REPO_ROOT/lib/hornero/signal_render.py" \
     2>/dev/null | grep -v "test_desktop_integration" ; then

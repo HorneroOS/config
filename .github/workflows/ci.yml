@@ -25,6 +25,8 @@ jobs:
           done
       - name: Validate shipped Ghostty config and theme
         run: scripts/validate-ghostty-config.sh
+      - name: Validate shipped Witty config and theme
+        run: scripts/validate-witty-config.sh
 
   validate:
     runs-on: ubuntu-latest
