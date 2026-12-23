@@ -93,7 +93,7 @@ _launch_in_terminal() {
     case "$(basename "$term_override")" in
     kitty) exec "$term_override" --class "$class_name" -e "$cmd" ;;
     alacritty) exec "$term_override" --class "$class_name,$class_name" -e "$cmd" ;;
-    ghostty) exec "$term_override" "--class=com.horneroos.${class_name}" -e "$cmd" ;;
+    ghostty | witty) exec "$term_override" "--class=com.horneroos.${class_name}" -e "$cmd" ;;
     *) exec "$term_override" -e "$cmd" ;;
     esac
   fi
@@ -104,6 +104,8 @@ _launch_in_terminal() {
     exec alacritty --class "$class_name,$class_name" -e "$cmd"
   elif command -v ghostty >/dev/null 2>&1; then
     exec ghostty "--class=com.horneroos.${class_name}" -e "$cmd"
+  elif command -v witty >/dev/null 2>&1; then
+    exec witty "--class=com.horneroos.${class_name}" -e "$cmd"
   elif command -v exo-open >/dev/null 2>&1; then
     exec exo-open --launch TerminalEmulator "$cmd"
   fi

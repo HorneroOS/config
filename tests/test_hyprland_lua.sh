@@ -90,9 +90,9 @@ echo "TEST-PASS: every global combo has exactly one bind"
 
 rules=$(grep -c 'hl\.window_rule' "$HYPR/hyprland.lua.d/window-rules.lua")
 # 46 baseline (incl. zen-youtube-idle) + 3 portal/file-chooser dialog rules
-# + 2 Veasel window rules (veasel-desktop, veasel-tui-float).
-[[ "$rules" -eq 51 ]] || fail "window-rule parity: expected 51, got $rules"
-echo "TEST-PASS: window-rule parity 51/51"
+# + 2 Veasel window rules (veasel-desktop, veasel-tui-float) + 1 Witty opacity rule.
+[[ "$rules" -eq 52 ]] || fail "window-rule parity: expected 52, got $rules"
+echo "TEST-PASS: window-rule parity 52/52"
 
 execs=$(grep -c 'hl\.exec_cmd' "$HYPR/hyprland.lua.d/autostart.lua")
 # 18 autostart commands (racing standalone hyprctl setcursor folded into

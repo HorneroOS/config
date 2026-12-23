@@ -49,6 +49,7 @@ for tid in $OFFICIAL_IDS; do
   for out in "$XDG_STATE_HOME/hornero/signal/scheme.json" \
       "$XDG_CONFIG_HOME/alacritty/hornero-colors.toml" \
       "$XDG_CONFIG_HOME/ghostty/themes/Hornero Dynamic" \
+      "$XDG_CONFIG_HOME/witty/themes/Hornero Dynamic" \
       "$XDG_CONFIG_HOME/btop/themes/Hornero Dynamic.theme" \
       "$XDG_CONFIG_HOME/cava/themes/Hornero Dynamic" \
       "$XDG_CACHE_HOME/hornero/smart-colors/colors-hyprland.lua" \
@@ -59,6 +60,7 @@ for tid in $OFFICIAL_IDS; do
     "$XDG_STATE_HOME/hornero/signal/scheme.json" \
     "$XDG_CONFIG_HOME/alacritty/hornero-colors.toml" \
     "$XDG_CONFIG_HOME/ghostty/themes/Hornero Dynamic" \
+    "$XDG_CONFIG_HOME/witty/themes/Hornero Dynamic" \
     "$XDG_CONFIG_HOME/btop/themes/Hornero Dynamic.theme" \
     "$XDG_CONFIG_HOME/cava/themes/Hornero Dynamic" \
     "$XDG_CACHE_HOME/hornero/smart-colors/colors-hyprland.lua" \
@@ -84,17 +86,19 @@ assert alacritty["colors"]["primary"]["foreground"] == p["ink"]
 ghostty = Path(sys.argv[4]).read_text(encoding="utf-8")
 for index in range(16):
     assert f"palette = {index}={term[index]}" in ghostty
-btop = dict(re.findall(r'^theme\[([^]]+)\]="([^"]*)"$', Path(sys.argv[5]).read_text(), re.M))
+witty = Path(sys.argv[5]).read_text(encoding="utf-8")
+assert witty == ghostty
+btop = dict(re.findall(r'^theme\[([^]]+)\]="([^"]*)"$', Path(sys.argv[6]).read_text(), re.M))
 assert btop["main_fg"] == p["ink"] and btop["hi_fg"] == p["signal"]
 cava = configparser.ConfigParser(interpolation=None)
-cava.read(sys.argv[6], encoding="utf-8")
+cava.read(sys.argv[7], encoding="utf-8")
 assert cava["color"]["background"].strip("'") == p["base"]
-hypr = Path(sys.argv[7]).read_text(encoding="utf-8").lower()
+hypr = Path(sys.argv[8]).read_text(encoding="utf-8").lower()
 assert p["signal"].lstrip("#").lower() in hypr and p["rule"].lstrip("#").lower() in hypr
-lock = Path(sys.argv[8]).read_text(encoding="utf-8").lower()
+lock = Path(sys.argv[9]).read_text(encoding="utf-8").lower()
 assert f"$hs_ground = rgba({p['ground'].lstrip('#').lower()}ff)" in lock
 assert "{" not in lock, "hyprlock cache must hold variables only"
-recolor = Path(sys.argv[9]).read_text(encoding="utf-8")
+recolor = Path(sys.argv[10]).read_text(encoding="utf-8")
 assert f"@define-color accent_bg_color {p['signal']};" in recolor
 assert f"@define-color window_bg_color {p['base']};" in recolor
 PY

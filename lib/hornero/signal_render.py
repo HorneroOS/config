@@ -11,8 +11,8 @@ to refresh the user's "Hornero Dynamic" copies when a theme is applied.
     python3 signal_render.py --theme <theme.json|scheme.json> \
         [--personality <id>] [--personalities-file P] \
         [--kitty-output P] [--alacritty-output P] [--ghostty-output P] \
-        [--btop-output P] [--cava-output P] [--hyprland-output P] \
-        [--hyprlock-output P] [--niri-output P] \
+        [--witty-output P] [--btop-output P] [--cava-output P] \
+        [--hyprland-output P] [--hyprlock-output P] [--niri-output P] \
         [--hyprland-appearance-output P] [--gtk-personality-output P] \
         [--scheme-output P]
 
@@ -156,6 +156,10 @@ def render_ghostty(theme: dict) -> str:
         f"selection-foreground = {_p(theme, 'onCueWell')}",
     ))
     return "\n".join(lines) + "\n"
+
+
+def render_witty(theme: dict) -> str:
+    return render_ghostty(theme)
 
 
 def render_btop(theme: dict) -> str:
@@ -696,6 +700,7 @@ RENDERERS = {
     "kitty": render_kitty,
     "alacritty": render_alacritty,
     "ghostty": render_ghostty,
+    "witty": render_witty,
     "btop": render_btop,
     "cava": render_cava,
     "hyprland": render_hyprland,

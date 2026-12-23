@@ -21,7 +21,7 @@
 #
 # auto = full ANSI art when the terminal is >= 90 columns, compact art from 60,
 # no logo below that. Image logos are never chosen by auto: ask for them with
-# --logo image (kitty graphics protocol: kitty, ghostty, wezterm; falls back to
+# --logo image (kitty graphics protocol: kitty, ghostty, witty, wezterm; falls back to
 # ANSI art in terminals without it, e.g. alacritty).
 #
 # Customising (precedence: command line > environment > user file > default):
@@ -150,7 +150,8 @@ cols="${COLUMNS:-}"
 
 kitty_graphics() {
   [[ -n ${KITTY_WINDOW_ID:-} || ${TERM:-} == xterm-kitty || ${TERM:-} == xterm-ghostty \
-     || ${TERM_PROGRAM:-} == ghostty || ${TERM_PROGRAM:-} == WezTerm ]]
+     || ${TERM:-} == xterm-witty || ${TERM_PROGRAM:-} == ghostty \
+     || ${TERM_PROGRAM:-} == witty || ${TERM_PROGRAM:-} == WezTerm ]]
 }
 
 if [[ $logo == auto ]]; then

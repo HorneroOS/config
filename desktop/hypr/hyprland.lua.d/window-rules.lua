@@ -206,6 +206,12 @@ hl.window_rule({
 })
 
 hl.window_rule({
+	name = "witty-opacity",
+	match = { class = "^com[.]witty_terminal[.]witty$" },
+	opacity = "0.95 0.85",
+})
+
+hl.window_rule({
 	name = "thunar-opacity",
 	match = { class = "^thunar$" },
 	opacity = "0.95 0.90",

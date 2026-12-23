@@ -112,6 +112,7 @@ seed_symlink() {
 # user then opts into factory modules via horneroctl config refresh-hypr.
 seed_tree "$SKEL/.config/hypr" "$DEST/.config/hypr"
 seed_tree "$SKEL/.config/ghostty" "$DEST/.config/ghostty"
+seed_tree "$SKEL/.config/witty" "$DEST/.config/witty"
 seed_tree "$SKEL/.config/btop" "$DEST/.config/btop"
 seed_tree "$SKEL/.config/cava" "$DEST/.config/cava"
 seed_tree "$SKEL/.config/yazi" "$DEST/.config/yazi"

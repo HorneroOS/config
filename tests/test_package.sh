@@ -56,7 +56,7 @@ for entry in "$STAGE"/.config/*; do
   fi
   [[ "$base" == niri ]] && continue
   [[ "$base" == wireplumber ]] && continue
-  [[ "$base" == alacritty || "$base" == ghostty ]] && continue
+  [[ "$base" == alacritty || "$base" == ghostty || "$base" == witty ]] && continue
   [[ -e "$ROOT/etc/xdg/$base" ]] || fail "installed tree missing /etc/xdg/$base"
 done
 # Niri uses its compositor-specific system fallback path, rather than the
@@ -104,7 +104,7 @@ done
 # /etc/xdg/hornero/shell.json is sourced from shell/shell.default.json (not
 # the staged HOME) and asserted separately below, so the hornero dir is
 # excluded here; materialize.sh never stages .config/hornero/*.
-diff -r "$STAGE/.config" "$ROOT/etc/xdg" --exclude=gtkrc-2.0 --exclude=hornero --exclude=systemd --exclude=niri --exclude=alacritty --exclude=ghostty --exclude=uca.xml --exclude=wireplumber >/dev/null 2>&1 \
+diff -r "$STAGE/.config" "$ROOT/etc/xdg" --exclude=gtkrc-2.0 --exclude=hornero --exclude=systemd --exclude=niri --exclude=alacritty --exclude=ghostty --exclude=witty --exclude=uca.xml --exclude=wireplumber >/dev/null 2>&1 \
   && pass "staged .config matches /etc/xdg" \
   || fail "staged .config differs from /etc/xdg"
 [[ -f "$STAGE/.config/Thunar/uca.xml" ]] \
@@ -128,6 +128,12 @@ cmp -s "$STAGE/.config/ghostty/config.ghostty" \
 cmp -s "$STAGE/.config/ghostty/themes/Hornero Dynamic" \
   "$ROOT/usr/share/ghostty/themes/Hornero Dynamic" \
   && pass "Ghostty system theme fallback" || fail "Ghostty system theme missing/different"
+cmp -s "$STAGE/.config/witty/config.witty" \
+  "$ROOT/etc/skel/.config/witty/config.witty" \
+  && pass "Witty new-user config seed" || fail "Witty skel config missing/different"
+cmp -s "$STAGE/.config/witty/themes/Hornero Dynamic" \
+  "$ROOT/usr/share/witty/themes/Hornero Dynamic" \
+  && pass "Witty system theme fallback" || fail "Witty system theme missing/different"
 diff -r "$STAGE/.config/hypr" "$ROOT/etc/skel/.config/hypr" >/dev/null 2>&1 \
   && pass "Hyprland new-user config seed" || fail "Hyprland skel config missing/different"
 [ -f "$ROOT/etc/skel/.config/hypr/hyprland.lua.d/helpers.lua" ] \
@@ -146,9 +152,9 @@ for app_config in \
   cmp -s "$STAGE/.config/$app_config" "$ROOT/etc/skel/.config/$app_config" \
     && pass "new-user seed $app_config" || fail "new-user seed missing/different: $app_config"
 done
-[[ ! -e "$ROOT/etc/xdg/alacritty" && ! -e "$ROOT/etc/xdg/ghostty" ]] \
+[[ ! -e "$ROOT/etc/xdg/alacritty" && ! -e "$ROOT/etc/xdg/ghostty" && ! -e "$ROOT/etc/xdg/witty" ]] \
   && pass "terminal configs use upstream-supported system locations" \
-  || fail "Alacritty/Ghostty config was staged under unsupported /etc/xdg"
+  || fail "Alacritty/Ghostty/Witty config was staged under unsupported /etc/xdg"
 cmp -s "$STAGE/.gtkrc-2.0" "$ROOT/etc/xdg/gtkrc-2.0" \
   && pass "gtkrc-2.0 skeleton" || fail "gtkrc-2.0 skeleton"
 # Factory shell default (path-contract row 6): system location only, byte-

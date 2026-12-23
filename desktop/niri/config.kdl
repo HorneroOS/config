@@ -347,8 +347,8 @@ window-rule {
 }
 
 // Keep Yazi in a centered floating window when launched from the configured
-// terminal. Ghostty requires a reverse-DNS application ID; Kitty and Alacritty
-// keep the shared yazi-popup ID.
+// terminal. Ghostty and Witty require a reverse-DNS application ID; Kitty and
+// Alacritty keep the shared yazi-popup ID.
 window-rule {
     match app-id=r#"^(yazi-popup|com\.horneroos\.yazi-popup)$"#
     open-floating true
