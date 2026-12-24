@@ -66,7 +66,7 @@ previews, or Hyprland window geometry picker. See
 [`docs/NIRI.md`](docs/NIRI.md) and the Shell's
 [`docs/COMPOSITORS.md`](https://github.com/HorneroOS/shell/blob/main/docs/COMPOSITORS.md).
 
-Curated from generic dotfiles material: Hyprland, Niri, Kitty, Alacritty,
+Curated from generic dotfiles material: Hyprland, Niri, Witty, Kitty, Alacritty,
 Ghostty, GTK 2/3, Qt6ct, fontconfig, fastfetch, btop, cava, Thunar,
 handlr, git-minus-identity, 26 Hornero Signal theme packs (schema v2: five
 Signal Night/Day/High Contrast/Dusk/Alabaster flagships, twelve Hornero Originals and nine
@@ -75,9 +75,9 @@ implementation libraries and the `hornero-gtk-theme`-family CLI adapters.
 See `docs/DECISIONS.md` for the full copied / excluded-as-personal /
 deferred accounting.
 
-Kitty remains the default terminal selected by Exo. Alacritty and Ghostty
+Witty is the default terminal selected by Exo. Kitty, Alacritty, and Ghostty
 receive optional Hornero configurations. Every native theme (GTK 3/4,
-libadwaita, Qt6ct, Kitty, Alacritty, Ghostty, btop, Cava, Hyprland borders,
+libadwaita, Qt6ct, Witty, Kitty, Alacritty, Ghostty, btop, Cava, Hyprland borders,
 hyprlock) is generated from the applied theme's Hornero Signal roles
 (`profiles/themes/tokens.schema.json`, schema v2), so terminal work, system
 monitoring, and audio visualization share the active desktop look.

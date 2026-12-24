@@ -98,14 +98,14 @@ _launch_in_terminal() {
     esac
   fi
 
-  if command -v kitty >/dev/null 2>&1; then
+  if command -v witty >/dev/null 2>&1; then
+    exec witty "--class=com.horneroos.${class_name}" -e "$cmd"
+  elif command -v kitty >/dev/null 2>&1; then
     exec kitty --class "$class_name" -e "$cmd"
   elif command -v alacritty >/dev/null 2>&1; then
     exec alacritty --class "$class_name,$class_name" -e "$cmd"
   elif command -v ghostty >/dev/null 2>&1; then
     exec ghostty "--class=com.horneroos.${class_name}" -e "$cmd"
-  elif command -v witty >/dev/null 2>&1; then
-    exec witty "--class=com.horneroos.${class_name}" -e "$cmd"
   elif command -v exo-open >/dev/null 2>&1; then
     exec exo-open --launch TerminalEmulator "$cmd"
   fi

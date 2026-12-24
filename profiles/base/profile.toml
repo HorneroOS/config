@@ -61,9 +61,15 @@ source = "desktop/wayland-sessions"
 target = "{data}/wayland-sessions"
 description = "Greeter session entries for all 7 compositors; TryExec hides uninstalled ones."
 
+[modules.witty]
+source = "desktop/witty"
+target = "{config}/witty"
+description = "Default Witty terminal configuration and Hornero Dynamic fallback theme."
+
 [modules.kitty]
 source = "desktop/kitty"
 target = "{config}/kitty"
+description = "Optional Kitty defaults and per-theme Hornero palettes."
 
 [modules.alacritty]
 source = "desktop/alacritty"
@@ -75,15 +81,10 @@ source = "desktop/ghostty"
 target = "{config}/ghostty"
 description = "Optional Ghostty defaults and a Hornero Dynamic fallback theme."
 
-[modules.witty]
-source = "desktop/witty"
-target = "{config}/witty"
-description = "Optional Witty defaults and a Hornero Dynamic fallback theme."
-
 [modules.exo]
 source = "desktop/xfce4/helpers.rc"
 target = "{config}/xfce4/helpers.rc"
-description = "Hornero default application helpers (Kitty terminal)."
+description = "Hornero default application helpers (Witty terminal)."
 
 [modules.bluetooth]
 source = "desktop/bluetooth"

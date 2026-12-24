@@ -16,7 +16,7 @@ typeset -U path PATH
 [[ -d "$HOME/.local/bin" ]] && path=("$HOME/.local/bin" $path)
 [[ -d "$HOME/.cargo/bin" ]] && path+=("$HOME/.cargo/bin")
 
-# Universal terminal keybindings (Kitty, Ghostty, Alacritty, Foot, xterm, tmux).
+# Universal terminal keybindings (Witty, Kitty, Ghostty, Alacritty, Foot, xterm, tmux).
 bindkey '^[[1;5D' backward-word                      # Ctrl+Left
 bindkey '^[[1;5C' forward-word                       # Ctrl+Right
 bindkey '^[Od'    backward-word                      # Ctrl+Left (rxvt)

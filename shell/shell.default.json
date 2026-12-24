@@ -101,7 +101,7 @@
     "language": "auto",
     "apps": {
       "terminal": [
-        "kitty"
+        "witty"
       ],
       "audio": [
         "pavucontrol"
@@ -766,7 +766,9 @@
     },
     "superHold": {
       "enabled": true,
-      "holdMs": 600
+      "holdMs": 600,
+      "tapLauncher": true,
+      "tapMaxMs": 300
     }
   },
   "lock": {

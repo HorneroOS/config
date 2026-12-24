@@ -2,7 +2,7 @@
 #
 # Curated, keyboard-driven terminal file manager defaults.
 # Image previews use the adapter supported by the active terminal
-# (Kitty/Ghostty use native graphics protocols; Alacritty uses ueberzugpp).
+# (Witty/Kitty/Ghostty use native graphics protocols; Alacritty uses ueberzugpp).
 
 [mgr]
 ratio          = [2, 4, 4]

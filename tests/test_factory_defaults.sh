@@ -23,7 +23,7 @@ git config --file "$TMP_HOME/.config/git/config" core.editor | grep -qx "nano" \
 pass "editor contract (SUDO_EDITOR + git core.editor = nano)"
 
 # Session baseline for non-Hyprland sessions.
-grep -qx "TERMINAL=kitty" "$CFG/environment.d/20-hornero-session.conf" \
+grep -qx "TERMINAL=witty" "$CFG/environment.d/20-hornero-session.conf" \
   || fail "session baseline missing TERMINAL"
 grep -q 'PATH=${HOME}/.local/bin' "$CFG/environment.d/20-hornero-session.conf" \
   || fail "session baseline missing ~/.local/bin PATH entry"
