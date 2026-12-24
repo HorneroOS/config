@@ -32,7 +32,8 @@ ships; it does not install btop or Cava.
 | Default | Ships as | Lands at |
 |---|---|---|
 | Hyprland borders/groups/shadow | `desktop/hypr/hyprland.lua.d/smart-colors.lua` (generated from Signal Night roles) + `static.lua` geometry (1 px borders, 5 px corners, no blur) | `{config}/hypr/…` → `/etc/xdg/hypr/…` |
-| Kitty palette | `desktop/kitty/<theme-id>.conf` for every theme (generated); `kitty.conf` includes `hornero-signal-night.conf` | `{config}/kitty/…` → `/etc/xdg/kitty/…` |
+| Witty (default) | `desktop/witty/config.witty` selects `Hornero Dynamic`; the package seeds new homes and installs a Signal Night system theme fallback | `{config}/witty/...`; `/etc/skel/.config/witty/...`; `/usr/share/witty/themes/...` |
+| Kitty (optional) | `desktop/kitty/<theme-id>.conf` for every theme (generated); `kitty.conf` includes `hornero-signal-night.conf` | `{config}/kitty/…` → `/etc/xdg/kitty/…` |
 | Alacritty (optional) | `desktop/alacritty/alacritty.toml` imports `hornero-signal-night.toml` then the applied theme's `hornero-colors.toml` | `{config}/alacritty/…` → `/etc/alacritty/…` |
 | Ghostty (optional) | `desktop/ghostty/config.ghostty` selects `Hornero Dynamic`; the package seeds new homes and installs a Signal Night system theme fallback | `{config}/ghostty/…`; `/etc/skel/.config/ghostty/…`; `/usr/share/ghostty/themes/…` |
 | Qt6 style/fonts/palette | `desktop/qt6ct/qt6ct.conf` (Fusion, IBM Plex, Signal Night scheme) + generated `colors/<theme-id>.conf`; `desktop/qt5ct/` for Qt5; the `QT_QPA_PLATFORMTHEME=qt6ct:qt5ct` pin; the live palette is applied by `horneroctl appearance sync-qt` (docs/QT_DECISION.md) | `{config}/qt6ct/…` → `/etc/xdg/qt6ct/…` |
@@ -41,7 +42,7 @@ ships; it does not install btop or Cava.
 | Lock fallback | `desktop/hypr/hyprlock.conf` (generated; Signal Night variables, matte ground, Plex) | `{config}/hypr/hyprlock.conf` |
 | Wallpaper | procedural source `assets/brand/wallpaper/hornero-signal-night.svg` | rendered into the package at build time; regional photo defaults are shipped as licensed JPEG assets |
 | Editor contract | `desktop/environmentd/10-hornero-editor.conf` (`EDITOR`/`VISUAL`/`SUDO_EDITOR=nano`) + git `core.editor=nano` | `{config}/environment.d/…` → `/etc/skel/.config/environment.d/…` |
-| Session baseline | `desktop/environmentd/20-hornero-session.conf` (XDG dirs, `~/.local/bin` PATH, `TERMINAL=kitty`; no `BROWSER` until a factory browser is chosen) | same environment.d path, all session types |
+| Session baseline | `desktop/environmentd/20-hornero-session.conf` (XDG dirs, `~/.local/bin` PATH, `TERMINAL=witty`; no `BROWSER` until a factory browser is chosen) | same environment.d path, all session types |
 | Fonts | IBM Plex Sans / Mono (Kitty, GTK, Qt, hyprlock); `desktop/fontconfig/fonts.conf` sans/mono aliases prefer IBM Plex with Noto CJK/emoji fallbacks | `{config}/kitty`, `{config}/fontconfig` |
 | XDG defaults | `desktop/xdg/mimeapps.list` (Thunar for directories) + `user-dirs.dirs` | `{config}/mimeapps.list`, `{config}/user-dirs.dirs` |
 | Monitor overrides | `desktop/hypr/hyprland.lua.d/monitors-user.lua`, loaded after the generic `monitors.lua` fallback | `{config}/hypr/hyprland.lua.d/monitors-user.lua` |
@@ -85,7 +86,7 @@ qt6ct `colors/<id>.conf`, a GTK tree for Hornero collection themes) and
 fragment. Applying a theme (`horneroctl appearance theme apply <id>`, or
 `hornero-appearance theme apply <id>` with the shell down) writes the live
 scheme at `${XDG_STATE_HOME}/hornero/signal/scheme.json`, switches the Kitty
-include, qt6ct palette and libadwaita recolour, and renders Alacritty,
+include, qt6ct palette and libadwaita recolour, and renders Witty, Alacritty,
 Ghostty, btop, Cava, Hyprland and hyprlock colours from the theme's roles
 (`lib/hornero/signal_render.py`). Every output is validated before any file
 is replaced. Changing the wallpaper only moves the wallpaper.

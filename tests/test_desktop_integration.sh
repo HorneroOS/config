@@ -151,7 +151,7 @@ grep -Fq 'class = "^(yazi-popup|com\\.horneroos\\.yazi-popup)$"' \
 grep -Fq 'match app-id=r#"^(yazi-popup|com\.horneroos\.yazi-popup)$"#' \
   "$TMP_HOME/.config/niri/config.kdl" \
   || fail "Niri Yazi popup rule does not recognize Ghostty's application ID"
-grep -qx 'TerminalEmulator=kitty' "$TMP_HOME/.config/xfce4/helpers.rc" \
+grep -qx 'TerminalEmulator=witty' "$TMP_HOME/.config/xfce4/helpers.rc" \
   || fail "Exo default terminal is missing from the materialized Hornero profile"
 pass "Niri, Hyprland and Thunar use the package-owned default terminal"
 
@@ -393,7 +393,7 @@ fi
 pass "SUPER+V / Mod+V wire to native Hornero Clipboard with clean horneroctl fallback"
 
 # Optional terminal configs use their native lookup paths and all share the
-# same dynamic Hornero palette output. Kitty remains Exo's default terminal.
+# same dynamic Hornero palette output. Witty is Exo's default terminal.
 grep -Fq 'import = ["hornero-signal-night.toml", "hornero-colors.toml"]' \
   "$TMP_HOME/.config/alacritty/alacritty.toml" \
   || fail "Alacritty does not import its static and generated palette files"
@@ -411,9 +411,9 @@ root = Path(sys.argv[1])
 terminal = json.loads((root / "profiles/factory.json").read_text())["terminal"]
 integrations = terminal["integrations"]
 ids = [integration["id"] for integration in integrations]
-assert ids == ["kitty", "alacritty", "ghostty", "witty"], ids
-assert terminal["default"] == "kitty"
-assert [item["id"] for item in integrations if item["role"] == "default"] == ["kitty"]
+assert ids == ["witty", "kitty", "alacritty", "ghostty"], ids
+assert terminal["default"] == "witty"
+assert [item["id"] for item in integrations if item["role"] == "default"] == ["witty"]
 assert all(item["role"] in {"default", "optional"} for item in integrations)
 assert all(item["package"] == item["id"] for item in integrations)
 package_metadata = (root / "packaging/PKGBUILD").read_text()
@@ -444,7 +444,7 @@ for integration in integrations:
         )
     assert integration["detail"] and integration["note"]
 PY
-pass "factory terminal catalogue matches installed configs and Kitty remains the default"
+pass "factory terminal catalogue matches installed configs and Witty is the default"
 python3 - "$REPO_ROOT" <<'PY'
 import json, re, sys
 from pathlib import Path

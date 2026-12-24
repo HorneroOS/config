@@ -60,8 +60,8 @@ role values change.
 | < 60 | no logo, percentages instead of meters |
 | output is a pipe or file | no art (plain rows) |
 
-`--logo image` draws a PNG with the kitty graphics protocol in kitty, ghostty
-and wezterm (`TERM=xterm-kitty`, `TERM_PROGRAM=ghostty|WezTerm`). Terminals
+`--logo image` draws a PNG with the kitty graphics protocol in witty, kitty, ghostty
+and wezterm (`TERM=xterm-witty|xterm-kitty`, `TERM_PROGRAM=witty|ghostty|WezTerm`). Terminals
 without a protocol (alacritty, plain xterm, tty) fall back to the ANSI art. By
 default the PNG is rasterised once from `art/hornero-nest.svg` into
 `$XDG_CACHE_HOME/hornero/fastfetch/` with `rsvg-convert`. Images carry fixed
