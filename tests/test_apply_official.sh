@@ -29,9 +29,19 @@ export XDG_CONFIG_HOME="$TMP_HOME/.config"
 export XDG_STATE_HOME="$TMP_HOME/.local/state"
 export XDG_CACHE_HOME="$TMP_HOME/.cache"
 export HORNERO_THEMES_DIR="$REPO_ROOT/profiles/themes"
-# Hermetic PATH: the apply chain probes for helper CLIs (hornero-gtk-theme,
-# hyprctl, notify-send); ambient developer binaries must not leak in.
-export PATH="$TMP_HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+# Hermetic PATH with stubbed pkill to verify live SIGUSR2 reload for Witty
+# without signalling any host terminal processes.
+PKILL_STUB_DIR="$TMP_HOME/stub-bin"
+PKILL_LOG="$TMP_HOME/pkill.log"
+mkdir -p "$PKILL_STUB_DIR"
+cat > "$PKILL_STUB_DIR/pkill" <<'STUB'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$HORNERO_TEST_PKILL_LOG"
+exit 0
+STUB
+chmod +x "$PKILL_STUB_DIR/pkill"
+export HORNERO_TEST_PKILL_LOG="$PKILL_LOG"
+export PATH="$PKILL_STUB_DIR:$TMP_HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 
 bash "$REPO_ROOT/scripts/materialize.sh" --dest "$TMP_HOME" >/dev/null \
   || fail "materialize failed"
@@ -40,8 +50,11 @@ bash "$REPO_ROOT/scripts/materialize.sh" --dest "$TMP_HOME" >/dev/null \
 source "$REPO_ROOT/lib/hornero/apply-appearance.sh"
 
 for tid in $OFFICIAL_IDS; do
+  : > "$PKILL_LOG"
   hornero_apply_theme "$tid" >/dev/null 2>&1 \
     || fail "apply failed for official theme $tid"
+  grep -Fxq -- '-USR2 -x witty' "$PKILL_LOG" \
+    || fail "apply of $tid did not send SIGUSR2 live reload to witty"
   [[ -f "$XDG_STATE_HOME/hornero/wallpaper/path" ]] \
     || fail "no wallpaper pointer after applying $tid"
   grep -qx "include $tid.conf" "$XDG_CONFIG_HOME/kitty/kitty.conf" \

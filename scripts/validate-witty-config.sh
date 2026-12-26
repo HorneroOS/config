@@ -28,3 +28,21 @@ export XDG_CONFIG_HOME="$REPO_ROOT/desktop"
 echo "WITTY-CONFIG-PASS: $CONFIG"
 "$WITTY_BIN" +validate-config --config-file="$THEME"
 echo "WITTY-CONFIG-PASS: $THEME"
+
+# Verify Witty's default XDG discovery reads config.witty (not config) and
+# resolves theme = Hornero Dynamic into live palette keys.
+"$WITTY_BIN" +validate-config
+SHOW_OUT="$("$WITTY_BIN" +show-config)"
+grep -Fq 'theme = Hornero Dynamic' <<<"$SHOW_OUT" || {
+  echo "WITTY-CONFIG-FAIL: default XDG lookup did not resolve theme = Hornero Dynamic from config.witty" >&2
+  exit 1
+}
+grep -Fq 'font-family = IBM Plex Mono' <<<"$SHOW_OUT" || {
+  echo "WITTY-CONFIG-FAIL: default XDG lookup did not load font-family from config.witty" >&2
+  exit 1
+}
+grep -Fq 'background = #141b24' <<<"$SHOW_OUT" || {
+  echo "WITTY-CONFIG-FAIL: default XDG lookup did not resolve Hornero Dynamic background color" >&2
+  exit 1
+}
+echo "WITTY-CONFIG-PASS: default XDG auto-discovery (config.witty + Hornero Dynamic)"
