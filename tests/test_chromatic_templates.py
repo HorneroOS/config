@@ -269,6 +269,30 @@ class Golden(unittest.TestCase):
             "${XDG_CONFIG_HOME}/btop/themes/Hornero Dynamic.theme",
         )
 
+        # Witty native Hornero Dynamic Chromatic template contract
+        witty_manifest = manifests()["witty"]
+        self.assertEqual(
+            witty_manifest["output"],
+            "${XDG_CONFIG_HOME}/witty/themes/Hornero Dynamic",
+        )
+        self.assertEqual(witty_manifest["when"], "always")
+        self.assertEqual(witty_manifest["requires"], "${XDG_CONFIG_HOME}/witty")
+        witty_night = (GOLDEN / "witty.night.golden").read_text(encoding="utf-8")
+        witty_day = (GOLDEN / "witty.day.golden").read_text(encoding="utf-8")
+        self.assertNotEqual(witty_night, witty_day)
+        for mode, text in (("night", witty_night), ("day", witty_day)):
+            palette_lines = re.findall(r"^palette = (\d+)=#[0-9A-Fa-f]{6}$", text, re.M)
+            self.assertEqual(len(palette_lines), 16, f"witty.{mode} missing 16 ANSI palette entries")
+            for key in (
+                "background",
+                "foreground",
+                "cursor-color",
+                "cursor-text",
+                "selection-background",
+                "selection-foreground",
+            ):
+                self.assertRegex(text, rf"(?m)^{key} = #[0-9A-Fa-f]{{6}}$", f"witty.{mode} missing {key}")
+
 
 if __name__ == "__main__":
     unittest.main()
