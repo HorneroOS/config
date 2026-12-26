@@ -672,18 +672,26 @@ pass "hornero-veasel desktop/fallback/tui launcher paths work for Witty and Kitt
 # hornero-fetch detects Witty for native Kitty graphics protocol image logos.
 FETCH_STUB_DIR="$TMP_HOME/fetch-stubs"
 FETCH_LOG="$TMP_HOME/fetch.log"
+FETCH_IMG="$TMP_HOME/witty-logo.png"
 mkdir -p "$FETCH_STUB_DIR"
+printf 'PNG' > "$FETCH_IMG"
 cat > "$FETCH_STUB_DIR/fastfetch" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" > "$HORNERO_TEST_FETCH_LOG"
 STUB
 chmod +x "$FETCH_STUB_DIR/fastfetch"
-TERM=xterm-witty TERM_PROGRAM=witty \
+TERM=xterm-witty TERM_PROGRAM=witty HORNERO_FETCH_ASSUME_TTY=1 \
   HOME="$TMP_HOME" XDG_CONFIG_HOME="$TMP_HOME/.config" XDG_DATA_HOME="$TMP_HOME/.local/share" \
   HORNERO_TEST_FETCH_LOG="$FETCH_LOG" PATH="$FETCH_STUB_DIR:/usr/bin:/bin" \
-  "$REPO_ROOT/bin/hornero-fetch" --logo image
+  "$REPO_ROOT/bin/hornero-fetch" --logo image --image "$FETCH_IMG"
 grep -Fq -- '--logo-type kitty-direct' "$FETCH_LOG" \
   || fail "hornero-fetch did not enable kitty-direct image logo in Witty"
+TERM=xterm-256color TERM_PROGRAM=alacritty HORNERO_FETCH_ASSUME_TTY=1 \
+  HOME="$TMP_HOME" XDG_CONFIG_HOME="$TMP_HOME/.config" XDG_DATA_HOME="$TMP_HOME/.local/share" \
+  HORNERO_TEST_FETCH_LOG="$FETCH_LOG" PATH="$FETCH_STUB_DIR:/usr/bin:/bin" \
+  "$REPO_ROOT/bin/hornero-fetch" --logo image --image "$FETCH_IMG"
+grep -Fq -- '--logo-type file-raw' "$FETCH_LOG" \
+  || fail "hornero-fetch did not fall back to ANSI logo outside Kitty-graphics terminals"
 pass "hornero-fetch detects Witty Kitty graphics protocol"
 
 # Veasel theme sync: strict no-op when ~/.config/veasel is absent; updates tui-theme when present.
