@@ -399,10 +399,35 @@ grep -Fq 'import = ["hornero-signal-night.toml", "hornero-colors.toml"]' \
   || fail "Alacritty does not import its static and generated palette files"
 grep -Fq 'live_config_reload = true' "$TMP_HOME/.config/alacritty/alacritty.toml" \
   || fail "Alacritty generated colors will not live-reload"
+grep -Fq 'padding = { x = 15, y = 15 }' "$TMP_HOME/.config/alacritty/alacritty.toml" \
+  && grep -Fq 'opacity = 1.0' "$TMP_HOME/.config/alacritty/alacritty.toml" \
+  && grep -Fq 'decorations = "None"' "$TMP_HOME/.config/alacritty/alacritty.toml" \
+  && grep -Fq 'history = 10000' "$TMP_HOME/.config/alacritty/alacritty.toml" \
+  && grep -Fq 'save_to_clipboard = true' "$TMP_HOME/.config/alacritty/alacritty.toml" \
+  || fail "Alacritty config drifted from Hornero visual/performance parity"
+grep -qx 'repaint_delay 6' "$TMP_HOME/.config/kitty/kitty.conf" \
+  && grep -qx 'input_delay 1' "$TMP_HOME/.config/kitty/kitty.conf" \
+  && grep -qx 'sync_to_monitor yes' "$TMP_HOME/.config/kitty/kitty.conf" \
+  && grep -qx 'scrollback_lines 10000' "$TMP_HOME/.config/kitty/kitty.conf" \
+  && grep -qx 'confirm_os_window_close 0' "$TMP_HOME/.config/kitty/kitty.conf" \
+  && grep -qx 'shell_integration no-cursor' "$TMP_HOME/.config/kitty/kitty.conf" \
+  || fail "Kitty config drifted from Hornero low-latency/ergonomic parity"
 grep -qx 'theme = Hornero Dynamic' "$TMP_HOME/.config/ghostty/config.ghostty" \
   || fail "Ghostty does not select Hornero Dynamic"
 grep -qx 'theme = Hornero Dynamic' "$TMP_HOME/.config/witty/config.witty" \
   || fail "Witty does not select Hornero Dynamic"
+for _tcfg in "$TMP_HOME/.config/witty/config.witty" "$TMP_HOME/.config/ghostty/config.ghostty"; do
+  grep -qx 'window-vsync = true' "$_tcfg" \
+    && grep -qx 'resize-overlay = never' "$_tcfg" \
+    && grep -qx 'scrollbar = never' "$_tcfg" \
+    && grep -qx 'clipboard-trim-trailing-spaces = true' "$_tcfg" \
+    || fail "$_tcfg drifted from Hornero performance/ergonomic parity"
+done
+grep -Fq 'match app-id=r#"^(kitty|Alacritty|com\.mitchellh\.ghostty|com\.witty_terminal\.witty)$"# is-focused=true' \
+  "$TMP_HOME/.config/niri/config.kdl" \
+  && grep -Fq 'match app-id=r#"^(kitty|Alacritty|com\.mitchellh\.ghostty|com\.witty_terminal\.witty)$"# is-focused=false' \
+    "$TMP_HOME/.config/niri/config.kdl" \
+  || fail "Niri config.kdl missing matched active/inactive terminal opacity rules"
 python3 - "$REPO_ROOT" <<'PY'
 import json, re, sys
 from pathlib import Path

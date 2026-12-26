@@ -20,21 +20,30 @@ cursor-style-blink = false
 background-opacity = 1.0
 unfocused-split-opacity = 0.85
 
-# Frameless Wayland tiling & generous Hornero padding (matches Kitty 15px).
+# Frameless Wayland tiling, tear-free frame pacing, and Hornero padding (15px).
 window-decoration = false
 window-padding-x = 15
 window-padding-y = 15
 window-padding-balance = true
 window-padding-color = background
 window-theme = auto
+window-vsync = true
+resize-overlay = never
+async-backend = auto
+scrollbar = never
 confirm-close-surface = false
+window-inherit-working-directory = true
+split-inherit-working-directory = true
+tab-inherit-working-directory = true
 
 # Scrollback, mouse, links, clipboard, and silent bell.
 scrollback-limit = 10000000
+scroll-to-bottom = keystroke,no-output
 mouse-hide-while-typing = false
 mouse-scroll-multiplier = precision:1,discrete:3
 link-url = true
 copy-on-select = clipboard
+clipboard-trim-trailing-spaces = true
 bell-features = no-system,no-audio,attention,title,no-border
 
 # Shell integration (preserves steady block cursor while enabling title/cwd/sudo).

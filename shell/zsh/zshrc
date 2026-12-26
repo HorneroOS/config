@@ -1,13 +1,44 @@
 # HorneroOS factory Zsh baseline.
-# Minimal and fast: completion, history, prompt. Your own ~/.zshrc
-# replaces this file entirely; package upgrades never overwrite a
-# user-edited copy seeded at account creation (see materialize.sh).
-autoload -Uz compinit && compinit -C
+# Minimal and fast: cached daily completion, history, prompt, and cached tool
+# hooks. Your own ~/.zshrc replaces this file entirely; package upgrades never
+# overwrite a user-edited copy seeded at account creation (see materialize.sh).
+
+# XDG cache/state directories (hermetic when HOME/ZDOTDIR are overridden).
+_hornero_zsh_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+[[ -d "$_hornero_zsh_cache" ]] || mkdir -p "$_hornero_zsh_cache"
+_hornero_zcompdump="${ZDOTDIR:+$ZDOTDIR/.zcompdump}"
+: "${_hornero_zcompdump:=$_hornero_zsh_cache/zcompdump-${ZSH_VERSION}}"
+
+# Cached daily completion init: full scan once per 24h, fast -C otherwise,
+# plus asynchronous zcompile of zcompdump when missing or stale.
+autoload -Uz compinit
+() {
+  setopt local_options extended_glob
+  local -a _fresh=( "$_hornero_zcompdump"(Nmh-24) )
+  if (( ${#_fresh} )); then
+    compinit -C -d "$_hornero_zcompdump"
+  else
+    compinit -i -d "$_hornero_zcompdump"
+  fi
+  if [[ -s "$_hornero_zcompdump" && ( ! -s "${_hornero_zcompdump}.zwc" || "$_hornero_zcompdump" -nt "${_hornero_zcompdump}.zwc" ) ]]; then
+    { zcompile "$_hornero_zcompdump" 2>/dev/null; } &!
+  fi
+}
+
+# Fast completion menu styling and case-insensitive matching.
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' use-cache on
+zstyle ':completion:*' cache-path "$_hornero_zsh_cache/zcompcache"
+
+# Snappy interactive ergonomics and deduplicated shared history.
+KEYTIMEOUT=1
 HISTFILE="${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history"
-mkdir -p "${HISTFILE:h}"
-HISTSIZE=10000; SAVEHIST=10000
-setopt HIST_IGNORE_DUPS HIST_IGNORE_SPACE SHARE_HISTORY
-setopt AUTO_CD INTERACTIVE_COMMENTS
+[[ -d "${HISTFILE:h}" ]] || mkdir -p "${HISTFILE:h}"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt HIST_IGNORE_ALL_DUPS HIST_FIND_NO_DUPS HIST_REDUCE_BLANKS HIST_IGNORE_SPACE SHARE_HISTORY
+setopt AUTO_CD INTERACTIVE_COMMENTS NO_BEEP
 export EDITOR="${EDITOR:-nano}"
 export VISUAL="${VISUAL:-$EDITOR}"
 
@@ -48,6 +79,7 @@ else
   PROMPT="%F{8}%n@%m%f %F{4}%~%f%(?.. %B%F{1}${_hornero_fail}%?%f%b) %B%F{3}%#%f%b "
   unset _hornero_fail
 fi
+
 # `fastfetch` with no arguments shows the HorneroOS card through hornero-fetch
 # (terminal-aware logo, user knobs; docs/FASTFETCH.md). Any argument, or
 # HORNERO_FETCH=0, runs the real fastfetch untouched.
@@ -56,36 +88,78 @@ if (( $+commands[hornero-fetch] && $+commands[fastfetch] )); then
     if (( $# == 0 )) && [[ "${HORNERO_FETCH-}" != 0 ]]; then command hornero-fetch; else command fastfetch "$@"; fi
   }
 fi
+
+# Cache shell init scripts keyed by command binary mtime so package upgrades
+# regenerate automatically while warm shell startups spawn zero subprocesses.
+_hornero_cached_eval() {
+  local name="$1" bin="$2"
+  shift 2
+  local cache="$_hornero_zsh_cache/init-${name}.zsh"
+  if [[ ! -s "$cache" || "$bin" -nt "$cache" ]]; then
+    local out
+    out="$("$@" 2>/dev/null)" || return 0
+    [[ -n "$out" ]] || return 0
+    print -r -- "$out" >| "$cache"
+    { zcompile "$cache" 2>/dev/null; } &!
+  fi
+  source "$cache"
+}
+
 # Optional modern CLI ergonomics and toolchain PATH helpers (only when installed).
-if command -v go >/dev/null 2>&1; then
-  _hornero_go_bin="$(go env GOBIN 2>/dev/null || true)"
-  _hornero_go_path="$(go env GOPATH 2>/dev/null || true)"
-  [[ -n "$_hornero_go_bin" && -d "$_hornero_go_bin" ]] && path+=("$_hornero_go_bin")
-  [[ -n "$_hornero_go_path" && -d "$_hornero_go_path/bin" ]] && path+=("$_hornero_go_path/bin")
-  unset _hornero_go_bin _hornero_go_path
+if (( $+commands[go] )); then
+  _hornero_go_cache="$_hornero_zsh_cache/path-go.zsh"
+  _hornero_go_env="${GOENV:-${XDG_CONFIG_HOME:-$HOME/.config}/go/env}"
+  if [[ ! -s "$_hornero_go_cache" || "$commands[go]" -nt "$_hornero_go_cache" || ( -f "$_hornero_go_env" && "$_hornero_go_env" -nt "$_hornero_go_cache" ) ]]; then
+    _hornero_go_bin="$(go env GOBIN 2>/dev/null || true)"
+    _hornero_go_path="$(go env GOPATH 2>/dev/null || true)"
+    {
+      [[ -n "$_hornero_go_bin" ]] && printf '[[ -d %q ]] && path+=(%q)\n' "$_hornero_go_bin" "$_hornero_go_bin"
+      [[ -n "$_hornero_go_path" ]] && printf '[[ -d %q ]] && path+=(%q)\n' "$_hornero_go_path/bin" "$_hornero_go_path/bin"
+    } >| "$_hornero_go_cache"
+    unset _hornero_go_bin _hornero_go_path
+  fi
+  [[ -s "$_hornero_go_cache" ]] && source "$_hornero_go_cache"
+  unset _hornero_go_cache _hornero_go_env
 fi
-if command -v yarn >/dev/null 2>&1; then
-  _hornero_yarn_bin="$(yarn global bin 2>/dev/null || true)"
-  [[ -n "$_hornero_yarn_bin" && -d "$_hornero_yarn_bin" ]] && path+=("$_hornero_yarn_bin")
-  unset _hornero_yarn_bin
+
+if (( $+commands[yarn] )); then
+  _hornero_yarn_cache="$_hornero_zsh_cache/path-yarn.zsh"
+  if [[ ! -s "$_hornero_yarn_cache" || "$commands[yarn]" -nt "$_hornero_yarn_cache" || ( -f "$HOME/.yarnrc" && "$HOME/.yarnrc" -nt "$_hornero_yarn_cache" ) ]]; then
+    _hornero_yarn_bin="$(yarn global bin 2>/dev/null || true)"
+    if [[ -n "$_hornero_yarn_bin" ]]; then
+      printf '[[ -d %q ]] && path+=(%q)\n' "$_hornero_yarn_bin" "$_hornero_yarn_bin" >| "$_hornero_yarn_cache"
+    fi
+    unset _hornero_yarn_bin
+  fi
+  [[ -s "$_hornero_yarn_cache" ]] && source "$_hornero_yarn_cache"
+  unset _hornero_yarn_cache
 fi
+
 for _hornero_fnm_dir in "$HOME/.local/share/fnm" "$HOME/.fnm"; do
   [[ -d "$_hornero_fnm_dir" ]] && path=("$_hornero_fnm_dir" $path)
 done
 unset _hornero_fnm_dir
-command -v fnm >/dev/null 2>&1 && eval "$(fnm env 2>/dev/null || true)"
+if (( $+commands[fnm] )); then
+  _hornero_fnm_env="$(fnm env --shell zsh 2>/dev/null || true)"
+  [[ -n "$_hornero_fnm_env" ]] && eval "${(F)${(f)_hornero_fnm_env}:#rehash}"
+  unset _hornero_fnm_env
+fi
+
 if [[ -d "$HOME/.pyenv/bin" ]]; then
   export PYENV_ROOT="$HOME/.pyenv"
   path=("$PYENV_ROOT/bin" $path)
 fi
-command -v pyenv >/dev/null 2>&1 && eval "$(pyenv init - 2>/dev/null || true)"
-command -v rbenv >/dev/null 2>&1 && eval "$(rbenv init - zsh 2>/dev/null || true)"
-command -v eza >/dev/null 2>&1 && alias ls='eza --group-directories-first' ll='eza -la --group-directories-first'
-command -v bat >/dev/null 2>&1 && alias cat='bat --paging=never'
-command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh 2>/dev/null || true)"
-command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
-command -v starship >/dev/null 2>&1 && eval "$(starship init zsh)"
-command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
-command -v mise >/dev/null 2>&1 && eval "$(mise activate zsh)"
+(( $+commands[pyenv] )) && _hornero_cached_eval pyenv "$commands[pyenv]" pyenv init - zsh --no-rehash
+(( $+commands[rbenv] )) && _hornero_cached_eval rbenv "$commands[rbenv]" rbenv init - --no-rehash zsh
+(( $+commands[eza] )) && alias ls='eza --group-directories-first' ll='eza -la --group-directories-first'
+(( $+commands[bat] )) && alias cat='bat --paging=never'
+(( $+commands[fzf] )) && _hornero_cached_eval fzf "$commands[fzf]" fzf --zsh
+(( $+commands[zoxide] )) && _hornero_cached_eval zoxide "$commands[zoxide]" zoxide init zsh
+(( $+commands[starship] )) && _hornero_cached_eval starship "$commands[starship]" starship init zsh
+(( $+commands[direnv] )) && _hornero_cached_eval direnv "$commands[direnv]" direnv hook zsh
+(( $+commands[mise] )) && _hornero_cached_eval mise "$commands[mise]" mise activate zsh
 [[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 [[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+unset _hornero_zsh_cache _hornero_zcompdump
+unfunction _hornero_cached_eval 2>/dev/null || true

@@ -354,6 +354,18 @@ window-rule {
     open-floating true
 }
 
+// Match Hyprland terminal opacity (0.95 active / 0.85 inactive) across all
+// four HorneroOS terminals so terminal configs stay opaque (1.0) without
+// double-attenuation.
+window-rule {
+    match app-id=r#"^(kitty|Alacritty|com\.mitchellh\.ghostty|com\.witty_terminal\.witty)$"# is-focused=true
+    opacity 0.95
+}
+window-rule {
+    match app-id=r#"^(kitty|Alacritty|com\.mitchellh\.ghostty|com\.witty_terminal\.witty)$"# is-focused=false
+    opacity 0.85
+}
+
 // Veasel Desktop: clean tiling with Signal border-radius compliance.
 window-rule {
     match app-id=r#"^(com\.veasel\.desktop|veasel-desktop|Veasel)$"#

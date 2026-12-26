@@ -65,4 +65,34 @@ path_out="$(env -i HOME="$T" XDG_STATE_HOME="$T/state" PATH="/usr/bin:/bin" \
   zsh -fc "source '$RC' 2>/dev/null; print -r -- \"\$PATH\"" 2>/dev/null)"
 [[ ":$path_out:" == *":$T/.local/bin:"* ]] || fail "local bin dir missing from PATH: $path_out"
 pass "universal keybindings and silent guarded PATH helpers"
+
+# Performance & ergonomics contract: KEYTIMEOUT=1, 50k history, daily zcompdump,
+# binary-mtime cached tool init, and clean shell namespace.
+perf_out="$(env -i HOME="$T" XDG_CACHE_HOME="$T/cache" XDG_STATE_HOME="$T/state" PATH="/usr/bin:/bin" \
+  zsh -fc "source '$RC' 2>/dev/null; print -r -- \"\$KEYTIMEOUT:\$HISTSIZE:\$SAVEHIST:\$options[histignorealldups]:\$options[beep]:\$+functions[_hornero_cached_eval]\"" 2>/dev/null)"
+[[ "$perf_out" == "1:50000:50000:on:off:0" ]] || fail "unexpected zsh perf/ergonomics state: $perf_out"
+zcomp_found=0
+for zc in "$T/cache/zsh/zcompdump-"*; do
+  [[ -s "$zc" ]] && zcomp_found=1
+done
+[[ "$zcomp_found" -eq 1 ]] || fail "cached zcompdump was not created under XDG_CACHE_HOME/zsh"
+mkdir -p "$T/cache-bin"
+cat > "$T/cache-bin/zoxide" <<'EOF'
+#!/bin/sh
+printf '1\n' >> "${HORNERO_ZOXIDE_CALLS:?}"
+printf 'typeset -g HORNERO_ZOXIDE_LOADED=1\n'
+EOF
+chmod +x "$T/cache-bin/zoxide"
+: > "$T/zoxide-calls"
+env -i HOME="$T" XDG_CACHE_HOME="$T/cache2" XDG_STATE_HOME="$T/state" \
+  HORNERO_ZOXIDE_CALLS="$T/zoxide-calls" PATH="$T/cache-bin:/usr/bin:/bin" \
+  zsh -fc "source '$RC' 2>/dev/null; [[ \"\${HORNERO_ZOXIDE_LOADED-}\" == 1 ]]" 2>/dev/null \
+  || fail "cached zoxide init did not execute on cold run"
+env -i HOME="$T" XDG_CACHE_HOME="$T/cache2" XDG_STATE_HOME="$T/state" \
+  HORNERO_ZOXIDE_CALLS="$T/zoxide-calls" PATH="$T/cache-bin:/usr/bin:/bin" \
+  zsh -fc "source '$RC' 2>/dev/null; [[ \"\${HORNERO_ZOXIDE_LOADED-}\" == 1 ]]" 2>/dev/null \
+  || fail "cached zoxide init did not execute on warm run"
+[[ "$(wc -l < "$T/zoxide-calls")" -eq 1 ]] \
+  || fail "cached zoxide init ran more than once across warm start"
+pass "cached daily compinit, binary-mtime eval cache, and interactive ergonomics"
 echo "ZSHPROMPT-PASS"
