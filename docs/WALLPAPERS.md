@@ -23,13 +23,14 @@ This yields 2560×1440 derivatives for the licensed tier. Website previews are s
 
 ## License provenance & size budget audit
 
-Use `scripts/validate-wallpapers.py --audit-licenses` (and `--json` for machine-readable output) to inspect the split between verified licensed photos, first-party MIT procedural SVG wallpapers, and unverified legacy collection files with exact byte totals:
+Use `scripts/validate-wallpapers.py --audit-licenses` (and `--json` for machine-readable output) to inspect the split across review statuses (`verified`, `ai-generated`, `pending-review`) and first-party MIT procedural SVG wallpapers with exact byte totals:
 
-- **Verified licensed tier**: 3 CC BY 2.0 photographs (`1.98 MiB` / `2,071,389 B`, 100% by count, 100% by size).
-- **First-party procedural originals**: 2 MIT SVG wallpapers in `assets/brand/wallpaper/` (`16.1 KiB` / `16,474 B`).
-- **Unverified legacy collection**: 0 `license=unknown` files (`0 B`; all 48 unverified assets removed in `HorneroOS/config#182`).
+- **Verified licensed tier**: 4 photographs (3 CC BY 2.0 theme defaults + 1 CC BY-SA 4.0 Wikimedia aerial photo, `3.17 MiB` / `3,319,476 B`).
+- **AI-generated tier**: 13 assets (`9.31 MiB` / `9,763,299 B`) with explicit `sourceHint` and `reviewNotes`.
+- **Pending-review tier**: 32 curated assets (`16.97 MiB` / `17,789,693 B`) tracked explicitly in `wallpaper-collection.json` and `WALLPAPER-CREDITS.md` for follow-up clearance or replacement.
+- **First-party procedural originals**: 5 MIT SVG wallpapers in `assets/brand/wallpaper/`.
 
-By default `scripts/validate-wallpapers.py` rejects any `"license": "unknown"` or unapproved license, missing `attribution`, or file exceeding `2 MiB` (`2,097,152 B`). Flags `--max-unverified-bytes N` and `--max-file-bytes N` remain available for stricter overrides.
+By default `scripts/validate-wallpapers.py` requires an explicit `reviewStatus` on every entry, approved redistributable licenses + attribution on `verified` entries, explicit `sourceHint` + `reviewNotes` on `ai-generated` and `pending-review` entries, and enforces size budgets (`<= 2 MiB` static rasters, `<= 5 MiB` animated GIFs). Flags `--max-unverified-bytes N` and `--max-file-bytes N` remain available for stricter overrides.
 
 ## Collection audit
 
