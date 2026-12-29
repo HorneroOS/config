@@ -9,10 +9,12 @@ pkgrel=1
 pkgdesc="HorneroOS curated desktop defaults: Hornero Signal themes, compositor, terminal, GTK/Qt, fonts, XDG handlers"
 arch=('any')
 url="https://github.com/HorneroOS/config"
-license=('MIT' 'CC-BY-2.0')
+license=('MIT' 'CC-BY-2.0' 'CC-BY-SA-4.0')
 # Wallpaper licenses: the 5 procedural Hornero Signal SVG wallpapers in
-# assets/brand/wallpaper/ are MIT, and the 3 Argentine photographs in
-# assets/wallpapers/ (see wallpaper-provenance.json) are CC-BY-2.0.
+# assets/brand/wallpaper/ are MIT; verified Argentine photographs in
+# assets/wallpapers/ are CC-BY-2.0 and CC-BY-SA-4.0 (see
+# wallpaper-provenance.json and WALLPAPER-CREDITS.md); curated gallery
+# assets carry explicit reviewStatus tags in wallpaper-collection.json.
 # python: lib/hornero/signal_theme.py + signal_render.py render every native
 # theme format from the schema-v2 roles at apply time (stdlib only).
 # ttf-ibm-plex: RFC 0001 §3.3 families (IBM Plex Sans / Mono / Sans Condensed)
