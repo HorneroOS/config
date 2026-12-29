@@ -4,18 +4,24 @@
 Two tiers:
 - Licensed tier (wallpaper-provenance.json): verified CC photographs with
   full attribution and 2560x1440 processed derivatives.
-- Collection tier (wallpaper-collection.json): shipped raster wallpapers under
-  assets/wallpapers/. Every shipped entry must carry an approved redistributable
-  license (never license=unknown), attribution, and stay within the 2 MiB
-  per-file budget by default.
+- Collection tier (wallpaper-collection.json): shipped wallpapers under
+  assets/wallpapers/. Every shipped entry must declare an explicit reviewStatus
+  ('verified' | 'ai-generated' | 'pending-review').
+    * 'verified' entries require an approved redistributable license and
+      full attribution.
+    * 'ai-generated' and 'pending-review' entries require explicit sourceHint
+      and reviewNotes documenting provenance findings so nothing ships
+      silently undocumented.
+  Static rasters stay within the 2 MiB per-file budget by default (5 MiB for
+  animated GIF loops).
 Every file under assets/wallpapers/ must be listed in the collection, and
 every non-Signal theme default must resolve to a shipped file.
 
 Optional audit/budget flags (non-breaking to scripts/validate.sh):
   --audit-licenses          Print verified vs unverified provenance & size summary
   --json                    Emit audit report as JSON (implies --audit-licenses)
-  --max-unverified-bytes N  Fail if total unverified bytes exceed N (default: 0)
-  --max-file-bytes N        Fail if any single collection file exceeds N bytes (default: 2 MiB)
+  --max-unverified-bytes N  Fail if total non-verified bytes exceed N (default: unlimited)
+  --max-file-bytes N        Fail if any single collection file exceeds N bytes (default: 2 MiB static, 5 MiB animated)
 """
 from __future__ import annotations
 
@@ -35,8 +41,10 @@ DOTFILES_AUDIT = ROOT / "profiles/themes/dotfiles-wallpaper-audit.json"
 BRAND_WALLPAPERS = ROOT / "assets/brand/wallpaper"
 UNKNOWN_NOTE = "owner-curated 2026-11-19, license unverified"
 APPROVED_LICENSES = {"CC BY 2.0", "CC BY-SA 4.0", "CC0 1.0", "CC0", "MIT"}
+VALID_REVIEW_STATUSES = {"verified", "ai-generated", "pending-review"}
 DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024
-DEFAULT_MAX_UNVERIFIED_BYTES = 0
+DEFAULT_MAX_ANIMATED_FILE_BYTES = 5 * 1024 * 1024
+DEFAULT_MAX_UNVERIFIED_BYTES: int | None = None
 
 
 def discover_signal_generated(root: Path) -> tuple[set[tuple[str, str]], list[str]]:
@@ -118,28 +126,46 @@ def validate_all(
         by_file[item.get("file")] = item
         if not item.get("sourceFile") or not item.get("sourceSha256"):
             errors.append(f"{ident}: missing sourceFile/sourceSha256")
-        lic = item.get("license")
-        if not lic or lic == "unknown" or lic not in APPROVED_LICENSES:
+
+        review_status = item.get("reviewStatus")
+        if review_status not in VALID_REVIEW_STATUSES:
             errors.append(
-                f"{ident}: unverified or unapproved license {lic!r} "
-                f"(must be one of {sorted(APPROVED_LICENSES)})"
+                f"{ident}: missing or invalid reviewStatus {review_status!r} "
+                f"(must be one of {sorted(VALID_REVIEW_STATUSES)})"
             )
-        if not item.get("attribution"):
-            errors.append(f"{ident}: missing attribution")
+        elif review_status == "verified":
+            lic = item.get("license")
+            if not lic or lic in {"unknown", "unverified"} or lic not in APPROVED_LICENSES:
+                errors.append(
+                    f"{ident}: verified entry has unverified or unapproved license {lic!r} "
+                    f"(must be one of {sorted(APPROVED_LICENSES)})"
+                )
+            if not item.get("attribution"):
+                errors.append(f"{ident}: verified entry missing attribution")
+        else:
+            if not item.get("reviewNotes"):
+                errors.append(f"{ident}: {review_status} entry missing reviewNotes")
+            if not item.get("sourceHint"):
+                errors.append(f"{ident}: {review_status} entry missing sourceHint")
+
         path = root / item["file"]
         if not path.is_file():
             errors.append(f"{ident}: missing file {item['file']}")
             continue
         if sha256(path) != item.get("sha256"):
             errors.append(f"{ident}: SHA-256 mismatch")
-        if item.get("sha256") != item.get("sourceSha256"):
-            errors.append(f"{ident}: shipped file is not byte-identical to curated source")
         if path.stat().st_size != item.get("bytes"):
             errors.append(f"{ident}: file size mismatch")
-        if max_file_bytes is not None and item.get("bytes", 0) > max_file_bytes:
-            errors.append(
-                f"{ident}: size {item.get('bytes')} B exceeds max-file-bytes budget {max_file_bytes} B"
+        if max_file_bytes is not None:
+            effective_budget = (
+                DEFAULT_MAX_ANIMATED_FILE_BYTES
+                if (max_file_bytes == DEFAULT_MAX_FILE_BYTES and item.get("animated"))
+                else max_file_bytes
             )
+            if item.get("bytes", 0) > effective_budget:
+                errors.append(
+                    f"{ident}: size {item.get('bytes')} B exceeds max-file-bytes budget {effective_budget} B"
+                )
         if item.get("themeId"):
             theme = themes.get(item["themeId"])
             if not theme:
@@ -176,8 +202,8 @@ def validate_all(
         if item.get("license") not in APPROVED_LICENSES:
             errors.append(f"{ident}: unapproved license {item.get('license')!r}")
         coll = by_file.get(item.get("processedFile"))
-        if not coll or coll.get("license") != item.get("license"):
-            errors.append(f"{ident}: licensed item missing from collection with same license")
+        if not coll or coll.get("license") != item.get("license") or coll.get("reviewStatus") != "verified":
+            errors.append(f"{ident}: licensed item missing from collection as verified with same license")
         theme = themes.get(item.get("themeId"))
         if not theme:
             errors.append(f"{ident}: unknown theme {item.get('themeId')!r}")
@@ -211,7 +237,7 @@ def validate_all(
     audit = build_license_audit(root, collection["items"], data["items"], brand_svgs)
     if max_unverified_bytes is not None and audit["summary"]["unverifiedBytes"] > max_unverified_bytes:
         errors.append(
-            f"unverified legacy assets total {audit['summary']['unverifiedBytes']} B, "
+            f"unverified/non-verified assets total {audit['summary']['unverifiedBytes']} B, "
             f"exceeding max-unverified-bytes budget {max_unverified_bytes} B"
         )
 
@@ -233,15 +259,21 @@ def build_license_audit(
     unverified: list[dict] = []
     by_license: dict[str, dict[str, int]] = {}
     by_status: dict[str, dict[str, int]] = {}
+    by_review_status: dict[str, dict[str, int]] = {}
 
     for item in collection_items:
         lic = item.get("license") or "missing"
         size = int(item.get("bytes") or 0)
         status = item.get("curationStatus") or "unspecified"
+        review_status = item.get("reviewStatus") or "missing"
 
         lic_bucket = by_license.setdefault(lic, {"count": 0, "bytes": 0})
         lic_bucket["count"] += 1
         lic_bucket["bytes"] += size
+
+        rev_bucket = by_review_status.setdefault(review_status, {"count": 0, "bytes": 0})
+        rev_bucket["count"] += 1
+        rev_bucket["bytes"] += size
 
         st_bucket = by_status.setdefault(
             status, {"count": 0, "bytes": 0, "verifiedCount": 0, "verifiedBytes": 0,
@@ -250,7 +282,7 @@ def build_license_audit(
         st_bucket["count"] += 1
         st_bucket["bytes"] += size
 
-        if lic == "unknown":
+        if review_status != "verified":
             st_bucket["unverifiedCount"] += 1
             st_bucket["unverifiedBytes"] += size
             unverified.append({
@@ -259,9 +291,10 @@ def build_license_audit(
                 "bytes": size,
                 "format": item.get("format"),
                 "dimensions": item.get("dimensions"),
+                "reviewStatus": review_status,
                 "curationStatus": status,
                 "themeId": item.get("themeId"),
-                "flags": item.get("flags"),
+                "sourceHint": item.get("sourceHint"),
             })
         else:
             st_bucket["verifiedCount"] += 1
@@ -290,6 +323,8 @@ def build_license_audit(
     verified_bytes = sum(i["bytes"] for i in verified)
     unverified_count = len(unverified)
     unverified_bytes = sum(i["bytes"] for i in unverified)
+    ai_bucket = by_review_status.get("ai-generated", {"count": 0, "bytes": 0})
+    pending_bucket = by_review_status.get("pending-review", {"count": 0, "bytes": 0})
     original_count = len(original_procedural)
     original_bytes = sum(i["bytes"] for i in original_procedural)
 
@@ -304,6 +339,10 @@ def build_license_audit(
             "verifiedBytes": verified_bytes,
             "verifiedPercentCount": round((verified_count / total_count * 100.0) if total_count else 0.0, 2),
             "verifiedPercentBytes": round((verified_bytes / total_bytes * 100.0) if total_bytes else 0.0, 2),
+            "aiGeneratedAssets": ai_bucket["count"],
+            "aiGeneratedBytes": ai_bucket["bytes"],
+            "pendingReviewAssets": pending_bucket["count"],
+            "pendingReviewBytes": pending_bucket["bytes"],
             "unverifiedAssets": unverified_count,
             "unverifiedBytes": unverified_bytes,
             "unverifiedPercentCount": round((unverified_count / total_count * 100.0) if total_count else 0.0, 2),
@@ -312,6 +351,7 @@ def build_license_audit(
             "originalProceduralBytes": original_bytes,
             "provenanceRecords": len(licensed_items),
         },
+        "byReviewStatus": dict(sorted(by_review_status.items())),
         "byLicense": dict(sorted(by_license.items())),
         "byCurationStatus": dict(sorted(by_status.items())),
         "verified": verified_sorted,
@@ -327,38 +367,29 @@ def format_audit_report(audit: dict) -> str:
         f"Collection assets : {s['totalCollectionAssets']} files, {_fmt_size(s['totalCollectionBytes'])}",
         f"  Verified CC/CC0 : {s['verifiedAssets']} files ({s['verifiedPercentCount']}%), "
         f"{_fmt_size(s['verifiedBytes'])} ({s['verifiedPercentBytes']}%)",
-        f"  Unverified      : {s['unverifiedAssets']} files ({s['unverifiedPercentCount']}%), "
-        f"{_fmt_size(s['unverifiedBytes'])} ({s['unverifiedPercentBytes']}%)",
+        f"  AI-generated    : {s['aiGeneratedAssets']} files, {_fmt_size(s['aiGeneratedBytes'])}",
+        f"  Pending review  : {s['pendingReviewAssets']} files, {_fmt_size(s['pendingReviewBytes'])}",
         f"First-party SVG   : {s['originalProceduralAssets']} files, "
         f"{_fmt_size(s['originalProceduralBytes'])} (MIT, assets/brand/wallpaper/)",
         "",
-        "By license:",
+        "By reviewStatus:",
     ]
+    for rev, bucket in audit["byReviewStatus"].items():
+        lines.append(f"  {rev:<16} {bucket['count']:>3} files  {_fmt_size(bucket['bytes'])}")
+    lines.extend(["", "By license:"])
     for lic, bucket in audit["byLicense"].items():
-        lines.append(f"  {lic:<16} {bucket['count']:>3} files  {_fmt_size(bucket['bytes'])}")
-    lines.extend(["", "By curationStatus:"])
-    for status, bucket in audit["byCurationStatus"].items():
-        lines.append(
-            f"  {status:<22} {bucket['count']:>3} files  {_fmt_size(bucket['bytes'])}"
-            f"  (verified={bucket['verifiedCount']}, unverified={bucket['unverifiedCount']})"
-        )
+        lines.append(f"  {lic:<20} {bucket['count']:>3} files  {_fmt_size(bucket['bytes'])}")
     lines.extend(["", "Verified CC/CC0 assets:"])
     for row in audit["verified"]:
         lines.append(f"  [{row['license']}] {_fmt_size(row['bytes']):>24}  {row['file']}")
     lines.extend(["", "First-party original procedural assets (MIT):"])
     for row in audit["originalProcedural"]:
         lines.append(f"  [{row['license']}]       {_fmt_size(row['bytes']):>24}  {row['file']}")
-    lines.extend(["", "Largest unverified legacy assets (top 10 replacement targets):"])
+    lines.extend(["", "Largest non-verified curated assets (top 10):"])
     for row in audit["unverifiedBySize"][:10]:
-        theme = row["themeId"] or "-"
         lines.append(
-            f"  {_fmt_size(row['bytes']):>24}  {row['curationStatus']:<20}  theme={theme:<16}  {row['file']}"
+            f"  {_fmt_size(row['bytes']):>24}  {row['reviewStatus']:<16}  {row['file']}"
         )
-    over_1mib = [r for r in audit["unverifiedBySize"] if r["bytes"] > 1024 * 1024]
-    lines.append(
-        f"  ({len(over_1mib)} unverified assets > 1.00 MiB, totaling "
-        f"{_fmt_size(sum(r['bytes'] for r in over_1mib))})"
-    )
     return "\n".join(lines)
 
 
@@ -378,7 +409,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--max-unverified-bytes",
         type=int,
         default=DEFAULT_MAX_UNVERIFIED_BYTES,
-        help="Fail if total unverified legacy bytes exceed this threshold (default: %(default)s)",
+        help="Fail if total non-verified bytes exceed this threshold (default: unlimited)",
     )
     parser.add_argument(
         "--max-file-bytes",

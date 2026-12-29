@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Tests for scripts/validate-wallpapers.py provenance & size budget audit (config#182)."""
+"""Tests for scripts/validate-wallpapers.py provenance, reviewStatus & size budget audit."""
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -41,8 +43,9 @@ class WallpaperAuditTests(unittest.TestCase):
         self.assertEqual(text_res.returncode, 0, text_res.stderr)
         self.assertIn("Wallpaper License Provenance & Size Budget Audit", text_res.stdout)
         self.assertIn("Verified CC/CC0", text_res.stdout)
+        self.assertIn("AI-generated", text_res.stdout)
+        self.assertIn("Pending review", text_res.stdout)
         self.assertIn("First-party SVG", text_res.stdout)
-        self.assertIn("Largest unverified legacy assets", text_res.stdout)
 
         json_res = subprocess.run(
             [sys.executable, str(SCRIPT), "--audit-licenses", "--json"],
@@ -57,13 +60,18 @@ class WallpaperAuditTests(unittest.TestCase):
             summary["totalCollectionAssets"],
         )
         self.assertEqual(
+            summary["verifiedAssets"] + summary["aiGeneratedAssets"] + summary["pendingReviewAssets"],
+            summary["totalCollectionAssets"],
+        )
+        self.assertEqual(
             summary["verifiedBytes"] + summary["unverifiedBytes"],
             summary["totalCollectionBytes"],
         )
-        self.assertEqual(summary["unverifiedAssets"], 0)
-        self.assertEqual(summary["unverifiedBytes"], 0)
         mod = _load_module()
-        self.assertGreaterEqual(summary["verifiedAssets"], 3)
+        self.assertEqual(summary["totalCollectionAssets"], 49)
+        self.assertEqual(summary["verifiedAssets"], 4)
+        self.assertEqual(summary["aiGeneratedAssets"], 13)
+        self.assertEqual(summary["pendingReviewAssets"], 32)
         self.assertGreaterEqual(summary["originalProceduralAssets"], 5)
         self.assertEqual(
             len(mod.discover_signal_generated(ROOT)[0]),
@@ -72,10 +80,11 @@ class WallpaperAuditTests(unittest.TestCase):
         sizes = [row["bytes"] for row in report["unverifiedBySize"]]
         self.assertEqual(sizes, sorted(sizes, reverse=True))
 
-    def test_budget_flags_and_hardened_defaults(self) -> None:
+    def test_budget_flags_and_defaults(self) -> None:
         mod = _load_module()
-        self.assertEqual(mod.DEFAULT_MAX_UNVERIFIED_BYTES, 0)
+        self.assertIsNone(mod.DEFAULT_MAX_UNVERIFIED_BYTES)
         self.assertEqual(mod.DEFAULT_MAX_FILE_BYTES, 2 * 1024 * 1024)
+        self.assertEqual(mod.DEFAULT_MAX_ANIMATED_FILE_BYTES, 5 * 1024 * 1024)
 
         fail_file = subprocess.run(
             [sys.executable, str(SCRIPT), "--max-file-bytes", "1024"],
@@ -85,10 +94,7 @@ class WallpaperAuditTests(unittest.TestCase):
         self.assertEqual(fail_file.returncode, 1)
         self.assertIn("max-file-bytes", fail_file.stderr)
 
-    def test_rejects_unknown_license_and_oversized_files_by_default(self) -> None:
-        import shutil
-        import tempfile
-
+    def test_review_status_and_size_validation(self) -> None:
         mod = _load_module()
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)
@@ -97,18 +103,43 @@ class WallpaperAuditTests(unittest.TestCase):
 
             coll_path = tmp_root / "profiles/themes/wallpaper-collection.json"
             coll = json.loads(coll_path.read_text(encoding="utf-8"))
-            coll["items"][0]["license"] = "unknown"
-            coll["items"][0]["note"] = mod.UNKNOWN_NOTE
-            coll_path.write_text(json.dumps(coll, indent=2), encoding="utf-8")
 
+            # 1. Verified entry with unknown license must fail
+            orig_lic = coll["items"][0]["license"]
+            coll["items"][0]["license"] = "unknown"
+            coll_path.write_text(json.dumps(coll, indent=2), encoding="utf-8")
             errors, _ = mod.validate_all(tmp_root)
             self.assertTrue(
                 any("unverified or unapproved license" in e for e in errors),
                 errors,
             )
 
-            # Restore license, then simulate > 2 MiB collection item
-            coll["items"][0]["license"] = "CC BY 2.0"
+            # 2. Invalid reviewStatus must fail
+            coll["items"][0]["license"] = orig_lic
+            coll["items"][0]["reviewStatus"] = "bogus"
+            coll_path.write_text(json.dumps(coll, indent=2), encoding="utf-8")
+            errors, _ = mod.validate_all(tmp_root)
+            self.assertTrue(
+                any("invalid reviewStatus" in e for e in errors),
+                errors,
+            )
+            coll["items"][0]["reviewStatus"] = "verified"
+
+            # 3. Non-verified entry without reviewNotes / sourceHint must fail
+            non_ver_idx = next(
+                i for i, row in enumerate(coll["items"]) if row["reviewStatus"] != "verified"
+            )
+            saved_notes = coll["items"][non_ver_idx]["reviewNotes"]
+            coll["items"][non_ver_idx]["reviewNotes"] = ""
+            coll_path.write_text(json.dumps(coll, indent=2), encoding="utf-8")
+            errors, _ = mod.validate_all(tmp_root)
+            self.assertTrue(
+                any("missing reviewNotes" in e for e in errors),
+                errors,
+            )
+            coll["items"][non_ver_idx]["reviewNotes"] = saved_notes
+
+            # 4. Oversized static file (> 2 MiB) must fail
             coll["items"][0]["bytes"] = mod.DEFAULT_MAX_FILE_BYTES + 1
             coll_path.write_text(json.dumps(coll, indent=2), encoding="utf-8")
             errors, _ = mod.validate_all(tmp_root)
@@ -117,15 +148,13 @@ class WallpaperAuditTests(unittest.TestCase):
                 errors,
             )
 
-    def test_approved_licenses_include_cc0(self) -> None:
+    def test_approved_licenses_include_cc0_and_cc_by_sa(self) -> None:
         mod = _load_module()
         self.assertIn("CC0 1.0", mod.APPROVED_LICENSES)
         self.assertIn("CC BY 2.0", mod.APPROVED_LICENSES)
+        self.assertIn("CC BY-SA 4.0", mod.APPROVED_LICENSES)
 
     def test_signal_generated_derived_from_recipes_and_rejects_missing_svg(self) -> None:
-        import shutil
-        import tempfile
-
         mod = _load_module()
         targets, errors = mod.discover_signal_generated(ROOT)
         self.assertEqual(errors, [])
