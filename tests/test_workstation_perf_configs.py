@@ -91,8 +91,8 @@ def test_scx_profiles_cover_seven_canonical_modes_without_conflicts():
     assert "scx.service" in profiles_doc["mutually_exclusive_services"]
     assert "scx_loader.service" in profiles_doc["mutually_exclusive_services"]
     assert "ananicy-cpp.service" in profiles_doc["mutually_exclusive_services"]
-    # scx_loader baseline must not activate an SCX scheduler by default (balanced = native EEVDF).
-    assert not loader_doc.get("default_sched")
+    # scx_loader baseline must omit default_sched (balanced = native EEVDF; empty string is invalid in scx_loader).
+    assert "default_sched" not in loader_doc
 
     profiles = profiles_doc["profiles"]
     assert set(profiles) == CANONICAL_PERF_PROFILES

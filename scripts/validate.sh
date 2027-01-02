@@ -564,7 +564,7 @@ if set(scx_profiles.get("profiles", {})) != expected_profiles:
 if scx_profiles.get("native_fallback") != "eevdf":
     errors.append("system/scx/profiles.toml native_fallback must be eevdf")
 scx_loader = tomllib.loads((root / "system/scx/scx_loader.toml").read_text())
-if scx_loader.get("default_sched"):
+if "default_sched" in scx_loader:
     errors.append(
         "system/scx/scx_loader.toml must not set default_sched "
         "(balanced defaults to native EEVDF)"
