@@ -44,10 +44,7 @@ allowlist = [
   "linux-cachyos-nvidia-open",
   "linux-cachyos-lts-nvidia-open",
   "linux-cachyos-bore-nvidia-open",
-  "linux-cachyos-hardened-nvidia-open",
   "linux-cachyos-eac-nvidia-open",
-  "linux-cachyos-zfs",
-  "linux-cachyos-eac-zfs",
 ]
 
 [levels.level2]

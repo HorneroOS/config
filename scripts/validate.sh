@@ -564,9 +564,25 @@ if set(scx_profiles.get("profiles", {})) != expected_profiles:
 if scx_profiles.get("native_fallback") != "eevdf":
     errors.append("system/scx/profiles.toml native_fallback must be eevdf")
 scx_loader = tomllib.loads((root / "system/scx/scx_loader.toml").read_text())
+if "default_sched" in scx_loader:
+    errors.append(
+        "system/scx/scx_loader.toml must not set default_sched "
+        "(balanced defaults to native EEVDF)"
+    )
 for pid, pdata in scx_profiles.get("profiles", {}).items():
     sched = pdata.get("scx_scheduler")
-    if sched not in scx_loader.get("scheds", {}):
+    if pid == "balanced":
+        if sched != "":
+            errors.append(
+                f"system/scx/profiles.toml[balanced]: expected empty scx_scheduler "
+                f"(native EEVDF), got {sched!r}"
+            )
+        if pdata.get("scx_mode") != "":
+            errors.append(
+                f"system/scx/profiles.toml[balanced]: expected empty scx_mode "
+                f"(native EEVDF), got {pdata.get('scx_mode')!r}"
+            )
+    elif sched not in scx_loader.get("scheds", {}):
         errors.append(f"system/scx/profiles.toml[{pid}]: scheduler {sched!r} missing from scx_loader.toml")
 
 # CachyOS 3-level pacman templates & policy
@@ -574,6 +590,31 @@ pac_policy = tomllib.loads((root / "system/pacman/cachyos-policy.toml").read_tex
 if pac_policy.get("sig_level") != "Required DatabaseOptional":
     errors.append("cachyos-policy.toml must enforce SigLevel = Required DatabaseOptional")
 levels = pac_policy.get("levels", {})
+expected_l1_allowlist = {
+    "linux-cachyos",
+    "linux-cachyos-headers",
+    "linux-cachyos-lts",
+    "linux-cachyos-lts-headers",
+    "linux-cachyos-bore",
+    "linux-cachyos-bore-headers",
+    "linux-cachyos-hardened",
+    "linux-cachyos-hardened-headers",
+    "linux-cachyos-eac",
+    "linux-cachyos-eac-headers",
+    "linux-cachyos-nvidia-open",
+    "linux-cachyos-lts-nvidia-open",
+    "linux-cachyos-bore-nvidia-open",
+    "linux-cachyos-eac-nvidia-open",
+    "cachyos-keyring",
+    "cachyos-mirrorlist",
+    "cachyos-eac-signing-key",
+    "systemd-boot-cachyos-signed",
+}
+if set(levels.get("level1", {}).get("allowlist", [])) != expected_l1_allowlist:
+    errors.append(
+        "cachyos-policy.toml[level1]: allowlist drifted from canonical catalogue "
+        f"(got {sorted(levels.get('level1', {}).get('allowlist', []))})"
+    )
 for lvl in ("level1", "level2", "level3"):
     if lvl not in levels:
         errors.append(f"cachyos-policy.toml missing {lvl}")

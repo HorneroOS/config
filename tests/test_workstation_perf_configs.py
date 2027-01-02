@@ -17,6 +17,44 @@ CANONICAL_PERF_PROFILES = {
     "battery",
 }
 
+CANONICAL_PROFILE_SCHEDULERS = {
+    "balanced": "",
+    "performance": "scx_bpfland",
+    "development": "scx_rusty",
+    "studio": "scx_lavd",
+    "gaming": "scx_lavd",
+    "competitive-gaming": "scx_flash",
+    "battery": "scx_cosmos",
+}
+
+CANONICAL_CACHYOS_LEVEL1_ALLOWLIST = {
+    "linux-cachyos",
+    "linux-cachyos-headers",
+    "linux-cachyos-lts",
+    "linux-cachyos-lts-headers",
+    "linux-cachyos-bore",
+    "linux-cachyos-bore-headers",
+    "linux-cachyos-hardened",
+    "linux-cachyos-hardened-headers",
+    "linux-cachyos-eac",
+    "linux-cachyos-eac-headers",
+    "linux-cachyos-nvidia-open",
+    "linux-cachyos-lts-nvidia-open",
+    "linux-cachyos-bore-nvidia-open",
+    "linux-cachyos-eac-nvidia-open",
+    "cachyos-keyring",
+    "cachyos-mirrorlist",
+    "cachyos-eac-signing-key",
+    "systemd-boot-cachyos-signed",
+}
+
+CANONICAL_CACHYOS_LEVEL2_ALLOWLIST = {
+    "scx-scheds",
+    "scx-tools",
+    "cachyos-rate-mirrors",
+    "ananicy-cpp",
+}
+
 
 def test_sysctl_every_setting_documented_with_measurement_tradeoff_and_restore():
     sysctl_path = ROOT / "system/sysctl.d/99-hornero-workstation.conf"
@@ -53,6 +91,8 @@ def test_scx_profiles_cover_seven_canonical_modes_without_conflicts():
     assert "scx.service" in profiles_doc["mutually_exclusive_services"]
     assert "scx_loader.service" in profiles_doc["mutually_exclusive_services"]
     assert "ananicy-cpp.service" in profiles_doc["mutually_exclusive_services"]
+    # scx_loader baseline must omit default_sched (balanced = native EEVDF; empty string is invalid in scx_loader).
+    assert "default_sched" not in loader_doc
 
     profiles = profiles_doc["profiles"]
     assert set(profiles) == CANONICAL_PERF_PROFILES
@@ -61,8 +101,15 @@ def test_scx_profiles_cover_seven_canonical_modes_without_conflicts():
 
     for pid, p in profiles.items():
         sched = p["scx_scheduler"]
-        assert sched in loader_doc["scheds"], f"{pid} references unknown scx_loader sched {sched}"
-        assert p["scx_mode"] in {"Auto", "Gaming", "LowLatency", "PowerSave", "Server"}
+        assert sched == CANONICAL_PROFILE_SCHEDULERS[pid], (
+            f"{pid}: expected scx_scheduler={CANONICAL_PROFILE_SCHEDULERS[pid]!r}, got {sched!r}"
+        )
+        if pid == "balanced":
+            assert sched == "", "balanced profile must use native EEVDF (empty scx_scheduler)"
+            assert p["scx_mode"] == "", "balanced profile must not set an scx_mode"
+        else:
+            assert sched in loader_doc["scheds"], f"{pid} references unknown scx_loader sched {sched}"
+            assert p["scx_mode"] in {"Auto", "Gaming", "LowLatency", "PowerSave", "Server"}
         assert p["power_profile"] in {"balanced", "performance", "power-saver"}
 
     # Neither preset may enable conflicting scheduler services simultaneously.
@@ -88,6 +135,20 @@ def test_cachyos_pacman_three_levels_preserve_siglevel_and_arch_userspace():
     assert levels["level3"]["requires_isa_probe"] is True
     assert levels["level3"]["requires_snapshot_plan"] is True
 
+    l1_allowlist = levels["level1"]["allowlist"]
+    assert len(l1_allowlist) == len(set(l1_allowlist)), "duplicate packages in level1 allowlist"
+    assert set(l1_allowlist) == CANONICAL_CACHYOS_LEVEL1_ALLOWLIST
+    for excluded in (
+        "linux-cachyos-hardened-nvidia-open",
+        "linux-cachyos-zfs",
+        "linux-cachyos-eac-zfs",
+    ):
+        assert excluded not in l1_allowlist, f"out-of-allowlist package present in level1: {excluded}"
+
+    l2_allowlist = levels["level2"]["allowlist"]
+    assert len(l2_allowlist) == len(set(l2_allowlist)), "duplicate packages in level2 allowlist"
+    assert set(l2_allowlist) == CANONICAL_CACHYOS_LEVEL2_ALLOWLIST
+
     for lvl_name, lvl in levels.items():
         assert lvl["default_enabled"] is False, f"{lvl_name} must not be enabled by default"
         assert lvl["requires_confirmation"] is True
@@ -96,7 +157,11 @@ def test_cachyos_pacman_three_levels_preserve_siglevel_and_arch_userspace():
         assert "TrustAll" not in tmpl
         assert "SigLevel = Never" not in tmpl
         assert "SigLevel = Optional" not in tmpl
-        if lvl_name in {"level1", "level2"}:
+        if lvl_name == "level1":
+            assert "BELOW [core], [extra], and [multilib]" in tmpl
+            assert "zfs" not in tmpl.lower()
+            assert "linux-cachyos-hardened-nvidia-open" not in tmpl
+        elif lvl_name == "level2":
             assert "BELOW [core], [extra], and [multilib]" in tmpl
         else:
             assert "EXPLICIT OPT-IN ONLY" in tmpl
@@ -126,3 +191,12 @@ def test_arch_python_pacman_hooks_are_guarded_and_non_failing():
         assert "When = PostTransaction" in text
         assert f"command -v {tool}" in text
         assert "|| true" in text
+
+
+if __name__ == "__main__":
+    test_sysctl_every_setting_documented_with_measurement_tradeoff_and_restore()
+    test_scx_profiles_cover_seven_canonical_modes_without_conflicts()
+    test_cachyos_pacman_three_levels_preserve_siglevel_and_arch_userspace()
+    test_hypridle_honors_wayland_dbus_and_systemd_inhibitors()
+    test_arch_python_pacman_hooks_are_guarded_and_non_failing()
+    print("test_workstation_perf_configs.py: ALL GREEN")

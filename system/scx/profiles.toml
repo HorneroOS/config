@@ -32,13 +32,15 @@ mutually_exclusive_services = [
 [profiles.balanced]
 id = "balanced"
 title = "Balanced"
-scx_scheduler = "scx_cosmos"
-scx_mode = "Auto"
+# Empty scx_scheduler / scx_mode selects native Linux EEVDF (no SCX scheduler),
+# matching HorneroOS/hornero editions/catalogue.yaml and installer system-allowlist.yaml.
+scx_scheduler = ""
+scx_mode = ""
 power_profile = "balanced"
 audio_mode = "balanced"
 gamemode = false
 default = true
-description = "General desktop responsiveness with low idle power draw across mixed workloads."
+description = "Default native Linux EEVDF scheduler with balanced power profile and low idle power draw."
 
 [profiles.performance]
 id = "performance"

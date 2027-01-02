@@ -2,8 +2,13 @@
 # Installed to /usr/share/hornero/scx/scx_loader.toml (reference template;
 # never overwrites /usr/share/scx_loader/config.toml or /etc/scx_loader.toml
 # unless explicitly applied by an admin or horneroctl perf).
+#
+# The default `balanced` profile uses native Linux EEVDF (no SCX scheduler),
+# so `default_sched` is intentionally unset here. Applying a non-balanced
+# profile (or editing /etc/scx_loader.toml) sets `default_sched` explicitly
+# to one of the [scheds.*] entries below.
 
-default_sched = "scx_cosmos"
+# default_sched = "scx_bpfland"
 default_mode = "Auto"
 allow_custom_scheds = false
 
