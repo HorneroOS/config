@@ -168,11 +168,23 @@
     "wallpaperTransition": "circular",
     "wallpaperTransitionOrigin": "cursor",
     "wallpaperTransitionMs": 650,
+    "perScreenWallpapers": {},
     "desktopClock": {
       "enabled": true,
       "scale": 1.0,
       "position": "bottom-right",
+      "fx": -1,
+      "fy": -1,
       "invertColors": false,
+      "timeFormat": "auto",
+      "showSeconds": false,
+      "showDate": true,
+      "layout": "horizontal",
+      "align": "left",
+      "fontWeight": 500,
+      "surface": "inherit",
+      "cornerRadius": -1,
+      "customColor": "",
       "background": {
         "enabled": false,
         "opacity": 0.7,
@@ -189,7 +201,19 @@
       "autoHide": true,
       "blur": false,
       "rounding": 1,
-      "spacing": 1
+      "spacing": 1,
+      "layoutMode": "split-bottom",
+      "fx": 0.5,
+      "fy": 1.0,
+      "width": 720,
+      "height": 220,
+      "bands": 0,
+      "style": "bars",
+      "direction": "bottom",
+      "peakHold": false,
+      "colorRole": "phosphor",
+      "customColor": "",
+      "opacity": 0.6
     },
     "video": {
       "enabled": true,
@@ -211,6 +235,10 @@
   "bar": {
     "persistent": true,
     "showOnHover": true,
+    "revealDelayMs": 0,
+    "hideDelayMs": 180,
+    "revealEdgePx": 6,
+    "hideMiddleOnDesktop": false,
     "clearStyle": "auto",
     "clearInk": {
       "strength": 1,
@@ -302,6 +330,7 @@
       "activeTrail": true,
       "trailRatio": 1.6,
       "showUnoccupied": true,
+      "activeOnly": false,
       "gapBreaks": true,
       "activeInset": 4,
       "perMonitorWorkspaces": true,
@@ -312,12 +341,16 @@
       "specialWorkspaceIcons": []
     },
     "activeWindow": {
-      "inverted": false
+      "compact": false,
+      "inverted": false,
+      "maxWidth": 0,
+      "showIcon": true
     },
     "tray": {
       "background": false,
       "recolour": true,
       "compact": false,
+      "iconSize": 0,
       "iconSubs": [],
       "hiddenIcons": []
     },
@@ -325,6 +358,7 @@
       "background": false,
       "recolour": true,
       "compact": false,
+      "iconSize": 0,
       "iconSubs": [],
       "hiddenIcons": [],
       "itemMaxWidth": 160,
@@ -344,6 +378,8 @@
     "clock": {
       "showIcon": true,
       "showDate": false,
+      "showSeconds": false,
+      "dateFormat": "ddd d MMM",
       "background": false
     },
     "sizes": {
@@ -354,6 +390,7 @@
       "batteryWidth": 250,
       "networkWidth": 320,
       "kbLayoutWidth": 320,
+      "popoutScale": 1.0,
       "autoDensity": true,
       "densityScale": 1,
       "contentScale": 1.25,
@@ -374,7 +411,22 @@
   "dashboard": {
     "enabled": true,
     "showOnHover": true,
+    "align": "center",
+    "scale": 1.0,
+    "paneWidth": 968,
+    "columns": 3,
     "composition": "console",
+    "hiddenTiles": [],
+    "tileSpans": {},
+    "tileOrder": [],
+    "tabOrder": [],
+    "hiddenTabs": [],
+    "quickTogglesOrder": [
+      "night",
+      "game",
+      "record"
+    ],
+    "hiddenQuickToggles": [],
     "mediaUpdateInterval": 500,
     "resourceUpdateInterval": 1000,
     "sensorUpdateInterval": 2000,
@@ -434,7 +486,10 @@
   "launcher": {
     "enabled": true,
     "showOnHover": false,
+    "edge": "bottom",
     "align": "center",
+    "searchPosition": "bottom",
+    "showCategoryBar": true,
     "maxShown": 8,
     "maxWallpapers": 9,
     "specialPrefix": "@",
@@ -681,6 +736,7 @@
   },
   "notifs": {
     "expire": true,
+    "edge": "top",
     "align": "right",
     "defaultExpireTimeout": 5000,
     "clearThreshold": 0.3,
@@ -698,7 +754,9 @@
   "osd": {
     "enabled": true,
     "hideDelay": 2000,
+    "edge": "right",
     "align": "center",
+    "enableVolume": true,
     "enableBrightness": true,
     "enableMicrophone": true,
     "sizes": {
@@ -710,6 +768,17 @@
     "enabled": true,
     "dragThreshold": 30,
     "vimKeybinds": false,
+    "align": "center",
+    "confirmDestructiveOnly": false,
+    "actionsOrder": [
+      "lock",
+      "suspend",
+      "logout",
+      "shutdown",
+      "hibernate",
+      "reboot"
+    ],
+    "hiddenActions": [],
     "icons": {
       "lock": "lock",
       "suspend": "moon",
@@ -776,6 +845,13 @@
     "enableFprint": true,
     "maxFprintTries": 3,
     "diagonalRule": false,
+    "layout": "signal-classic",
+    "clockScale": 1.0,
+    "showMediaCard": true,
+    "showWeather": true,
+    "showSystemBadges": true,
+    "blurWallpaper": true,
+    "scrimOpacity": 0.45,
     "sizes": {
       "heightMult": 0.7,
       "ratio": 1.7777777777777777,
@@ -784,7 +860,32 @@
   },
   "utilities": {
     "enabled": true,
+    "showOnHover": true,
+    "align": "right",
     "maxToasts": 4,
+    "toastCorner": "bottom-right",
+    "cardOrder": [],
+    "cardDensity": {},
+    "hiddenCards": [],
+    "toggleSpans": {},
+    "toggleOrder": [
+      "wifi",
+      "bluetooth",
+      "microphone",
+      "networkSettings",
+      "gaming",
+      "dnd",
+      "vpn"
+    ],
+    "hiddenToggles": [],
+    "toggleColumns": 4,
+    "showCaptureStrip": true,
+    "tabOrder": [
+      "controls",
+      "tools",
+      "window"
+    ],
+    "hiddenTabs": [],
     "sizes": {
       "width": 430,
       "toastWidth": 430
@@ -813,6 +914,7 @@
   "sidebar": {
     "enabled": true,
     "showOnHover": true,
+    "edge": "right",
     "hoverIntentMs": 240,
     "dragThreshold": 80,
     "sizes": {
@@ -847,6 +949,16 @@
     "quickTiles": [],
     "desktopWidgetSlots": {},
     "desktopWidgets": {},
+    "desktopWidgetEnabled": {},
+    "desktopWidgetStyles": {},
+    "desktopSurfaceStyle": "solid",
+    "desktopSnapGrid": true,
+    "desktopGridSize": 8,
+    "desktopShowGrid": false,
+    "desktopGridStyle": "dots",
+    "desktopSnapGuides": true,
+    "desktopSafeMargin": 0,
+    "desktopLayoutPresets": {},
     "dashboardLayout": {},
     "safeMode": false,
     "storeRefreshOnOpen": true,
